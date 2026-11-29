@@ -14,10 +14,15 @@ export interface ContestRow {
   division?: string;
 }
 
-export const endsAt = (c: Pick<ContestRow, "starts_at" | "duration_minutes">) =>
-  new Date(new Date(c.starts_at).getTime() + c.duration_minutes * 60_000);
+type Timing = Pick<ContestRow, "starts_at" | "duration_minutes"> & { ended_at?: string | null };
+/** End of the round: the planned end, or the moment staff ended it early. */
+export const endsAt = (c: Timing) => {
+  const planned = new Date(c.starts_at).getTime() + c.duration_minutes * 60_000;
+  const early = c.ended_at ? new Date(c.ended_at).getTime() : Infinity;
+  return new Date(Math.min(planned, early));
+};
 
-export function contestPhase(c: Pick<ContestRow, "starts_at" | "duration_minutes">, now = Date.now()) {
+export function contestPhase(c: Timing, now = Date.now()) {
   if (now < new Date(c.starts_at).getTime()) return "upcoming" as const;
   if (now < endsAt(c).getTime()) return "running" as const;
   return "finished" as const;

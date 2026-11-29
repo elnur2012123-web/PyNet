@@ -26,7 +26,7 @@ export function AdminConsole({ roleName, username, permissions }: { role: string
   const TABS = ([
     { id: "moderation", label: "Moderation", icon: Gavel, show: true },
     { id: "team", label: "Team & roles", icon: Users, show: true },
-    { id: "arena", label: "Contests & problems", icon: Swords, show: can("host_contests") || can("create_problems") || can("edit_problems") || can("review_cheating") },
+    { id: "arena", label: "Contests & problems", icon: Swords, show: can("host_contests") || can("create_problems") || can("edit_problems") || can("review_cheating") || can("end_contests") },
     { id: "announcements", label: "Announcements", icon: Megaphone, show: can("post_announcements") },
     { id: "plans", label: "Plans", icon: Crown, show: can("give_plans") },
     { id: "suggestions", label: "Suggestions", icon: Lightbulb, show: can("read_suggestions") },

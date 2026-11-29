@@ -14,6 +14,7 @@ import { DivisionChip } from "@/components/arena/DivisionChip";
 import { divisionOf } from "@/lib/arena/divisions";
 import { getStaff } from "@/lib/server/moderation";
 import { ContestAnnouncements } from "@/components/announcements/ContestAnnouncements";
+import { EndContestButton } from "@/components/arena/EndContestButton";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,9 @@ export default async function ContestLayout({ children, params }: { children: Re
   if (!data) notFound();
   const { contest: c } = data;
   const phase = contestPhase(c);
-  const canPost = Boolean(data.me && (await getStaff().catch(() => null))?.can("host_contests"));
+  const staff = data.me ? await getStaff().catch(() => null) : null;
+  const canPost = Boolean(staff?.can("host_contests"));
+  const canEnd = Boolean(staff?.can("end_contests"));
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
       <div className="min-w-0 space-y-4">
@@ -38,6 +41,7 @@ export default async function ContestLayout({ children, params }: { children: Re
             {phase === "running" && <><p className="font-semibold text-success"><T k="Contest is running" /></p><p className="text-lg"><Countdown to={endsAt(c).toISOString()} /></p><p className="text-xs text-muted"><T k="left" /></p></>}
             {phase === "finished" && <p className="font-semibold"><T k="Contest is over" /></p>}
             {phase !== "finished" && <RegisterButton contestId={c.id} registered={data.registered} canUnregister={phase === "upcoming"} />}
+            {phase === "running" && canEnd && <EndContestButton contestId={c.id} title={c.title} />}
           </div>
         </SideBox>
         <SideBox title={tx("Round info")}>

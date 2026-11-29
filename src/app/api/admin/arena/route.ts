@@ -46,8 +46,25 @@ export async function POST(req: Request) {
   if (!body) return error("Invalid request");
 
   const need = body.action === "create_problem" ? "create_problems"
-    : body.action === "get_problem" || body.action === "update_problem" ? "edit_problems" : "host_contests";
-  if (!staff.can(need)) return error(need === "create_problems" ? "Your role can't create problems." : need === "edit_problems" ? "Your role can't edit problems." : "Your role can't host contests.", 403);
+    : body.action === "get_problem" || body.action === "update_problem" ? "edit_problems"
+    : body.action === "end_contest" ? "end_contests" : "host_contests";
+  if (!staff.can(need)) return error(need === "create_problems" ? "Your role can't create problems." : need === "edit_problems" ? "Your role can't edit problems." : need === "end_contests" ? "Your role can't end contests." : "Your role can't host contests.", 403);
+
+  if (body.action === "end_contest") {
+    const id = Number(body.id);
+    const { data: c } = await admin.from("contests").select("id, title, starts_at, duration_minutes").eq("id", id).maybeSingle();
+    if (!c) return error("Round not found", 404);
+    const start = new Date(c.starts_at).getTime(), now = Date.now();
+    if (start > now) return error("This round hasn't started yet. Delete it or change its time instead.");
+    if (start + c.duration_minutes * 60_000 <= now) return error("This round has already ended.");
+    // Whole minutes, rounded up; ended_at stops contest submissions right now.
+    const played = Math.max(1, Math.ceil((now - start) / 60_000));
+    const { error: e } = await admin.from("contests").update({ duration_minutes: played, ended_at: new Date(now).toISOString() }).eq("id", id);
+    if (e) return error(/ended_at|duration/.test(e.message) ? "Run the migration 0026_end_contest_now.sql in Supabase first." : "Could not end the round.", 500);
+    await admin.from("contest_announcements").insert({ contest_id: id, body: "The round was ended early by the organisers. Thank you for taking part!", lang: "en", created_by: user.id }).then(() => null, () => null);
+    await admin.from("moderation_log").insert({ actor_id: user.id, action: "contest_end", details: `#${id} ${c.title} — ended after ${played} min (was ${c.duration_minutes})` }).then(() => null, () => null);
+    return json({ ok: true, minutes: played });
+  }
 
   if (body.action === "create_contest") {
     const title = str(body.title, 100).trim();

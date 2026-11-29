@@ -763,3 +763,31 @@ reset role;
 delete from contests where id in (99006, 99007);
 delete from problems where id in (99006, 99007);
 select 'CONTEST PROBLEM ACCESS TESTS PASSED' as result;
+
+-- end contest now (migration 0026)
+reset role;
+insert into roles (id, name, color, rank, permissions) values ('coordinator_e', 'Coordinator E', 'teal', 30, '{}') on conflict (id) do nothing;
+\i supabase/migrations/0026_end_contest_now.sql
+do $$ begin
+  if not ('end_contests' = any(public.all_permissions())) then raise exception 'end_contests missing'; end if;
+  if not exists (select 1 from roles where id = 'founder' and 'end_contests' = any(permissions)) then raise exception 'founder cannot end contests'; end if;
+  if not exists (select 1 from roles where id = 'co_founder' and 'end_contests' = any(permissions)) then raise exception 'co-founder cannot end contests'; end if;
+  if not exists (select 1 from roles where id = 'coordinator_e' and 'end_contests' = any(permissions)) then raise exception 'coordinator cannot end contests'; end if;
+  if exists (select 1 from roles where id = 'admin' and 'end_contests' = any(permissions)) then raise exception 'admin got end_contests by default'; end if;
+end $$;
+insert into contests (id, title, starts_at, duration_minutes) values (99008, 'Short', now() - interval '3 minutes', 60);
+update contests set duration_minutes = 3, ended_at = now() where id = 99008;   -- what "End contest now" does
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  begin
+    update contests set duration_minutes = 1 where id = 99008;
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+do $$ begin
+  if (select duration_minutes from contests where id = 99008) <> 3 then raise exception 'a user changed a round'; end if;
+end $$;
+delete from contests where id = 99008;
+delete from roles where id = 'coordinator_e';
+select 'END CONTEST TESTS PASSED' as result;

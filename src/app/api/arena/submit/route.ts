@@ -59,9 +59,10 @@ export async function POST(req: Request) {
   let contestId: number | null = null;
   if (body.contestId !== undefined && body.contestId !== null) {
     const cid = Number(body.contestId);
-    const { data: c } = await admin.from("contests").select("id, starts_at, duration_minutes").eq("id", cid).maybeSingle();
+    const { data: c } = await admin.from("contests").select("*").eq("id", cid).maybeSingle();
     const { data: cp } = await admin.from("contest_problems").select("letter").eq("contest_id", cid).eq("problem_id", problemId).maybeSingle();
-    if (c && cp && contestPhase(c as ContestRow) === "running") {
+    // ended_at: the round was ended early; from that moment submissions are practice.
+    if (c && cp && contestPhase(c as ContestRow) === "running" && !(c.ended_at && new Date(c.ended_at).getTime() <= Date.now())) {
       contestId = cid;
       await admin.from("contest_registrations").upsert({ contest_id: cid, user_id: ctx.user.id }, { onConflict: "contest_id,user_id", ignoreDuplicates: true });
     }

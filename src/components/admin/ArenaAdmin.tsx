@@ -94,6 +94,11 @@ export function ArenaAdmin({ permissions }: { permissions: string[] }) {
     } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
     setBusy(null);
   };
+  const endRound = async (c: C) => {
+    if (!confirm(`End "${c.title}" now? Submissions stop counting at once and the final standings are calculated. This can't be undone.`)) return;
+    try { const j = await post({ action: "end_contest", id: c.id }); setMsg({ ok: true, text: `Round #${c.id} ended after ${j.minutes} min.` }); load(); }
+    catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
+  };
   const deleteRound = async (id: number) => {
     if (!confirm("Delete this round? This can't be undone.")) return;
     try { await post({ action: "delete_contest", id }); load(); } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
@@ -120,6 +125,18 @@ export function ArenaAdmin({ permissions }: { permissions: string[] }) {
       <h2 className="text-xl font-semibold">Arena</h2>
       {can("review_cheating") && <CheatDetector canBan={can("ban_users")} />}
       {msg && <p className={`card p-3 text-sm ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</p>}
+      {can("end_contests") && !can("host_contests") && (
+        <section className="card space-y-2 p-5">
+          <h3 className="font-semibold">Running rounds</h3>
+          {contests.filter((c) => phaseOf(c) === "running").map((c) => (
+            <div key={c.id} className="flex items-center justify-between gap-2 text-sm">
+              <Link href={`/contests/${c.id}`} className="link">{c.title}</Link>
+              <button onClick={() => endRound(c)} className="btn-danger btn-sm">End contest now</button>
+            </div>
+          ))}
+          {!contests.some((c) => phaseOf(c) === "running") && <p className="text-sm text-muted">No round is running right now.</p>}
+        </section>
+      )}
       <div className="grid gap-6 lg:grid-cols-2">
         {can("host_contests") && <section id="round-form" className={`card space-y-3 p-5 ${editing ? "ring-2 ring-accent/40" : ""}`}>
           {editing ? (
@@ -188,6 +205,7 @@ export function ArenaAdmin({ permissions }: { permissions: string[] }) {
                       <span className="min-w-0 truncate"><Link href={`/contests/${c.id}`} className="link">{c.title}</Link> <span className={`text-xs ${ph === "running" ? "text-success" : "text-muted"}`}>· {PHASE_LABEL[ph]}</span></span>
                       <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
                         {new Date(c.starts_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                        {ph === "running" && can("end_contests") && <button onClick={() => endRound(c)} className="rounded-md border border-danger/40 px-1.5 py-0.5 font-semibold text-danger hover:bg-danger/10" title="End contest now">End now</button>}
                         <button onClick={() => startEdit(c)} className="hover:text-fg" aria-label="Edit round" title="Edit round"><Pencil className="h-4 w-4" /></button>
                         {ph === "upcoming" && <button onClick={() => deleteRound(c.id)} className="text-danger" aria-label="Delete round" title="Delete round"><Trash2 className="h-4 w-4" /></button>}
                       </span>

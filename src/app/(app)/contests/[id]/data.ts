@@ -15,7 +15,7 @@ export const loadContest = cache(async (id: number) => {
   if (!sb || !Number.isInteger(id)) return null;
   // Ratings of finished rounds are applied after the page is sent, so nobody waits for it.
   after(() => finalizeFinishedContests().catch(() => null));
-  const { data: c } = await sb.from("contests").select("id, title, description, starts_at, duration_minutes, rated, rating_applied, created_by, division").eq("id", id).maybeSingle();
+  const { data: c } = await sb.from("contests").select("*").eq("id", id).maybeSingle();
   if (!c) return null;
   const me = (await getCurrentUser())?.user.id ?? null;
   const [{ count }, reg, probs, stand, author, staff] = await Promise.all([

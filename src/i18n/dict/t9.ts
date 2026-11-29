@@ -92,4 +92,8 @@ export const T9: [string, string, string][] = [
   ["ends at", "tugash vaqti", "закончится в"],
   ["The round is running. Register to see the problems.", "Raund ketmoqda. Masalalarni koʻrish uchun roʻyxatdan oʻting.", "Раунд идёт. Зарегистрируйтесь, чтобы увидеть задачи."],
   ["Use the Register button on the right — you can still join now. After the round ends, everyone can open the problems for practice.", "Oʻngdagi «Roʻyxatdan oʻtish» tugmasini bosing — hozir ham qoʻshilish mumkin. Raund tugagach, masalalarni hamma mashq uchun ochishi mumkin.", "Нажмите кнопку регистрации справа — присоединиться ещё можно. После окончания раунда задачи сможет открыть любой для практики."],
+  // end contest now
+  ["End contest now", "Musobaqani hozir tugatish", "Завершить соревнование сейчас"],
+  ["End this round now?", "Bu raund hozir tugatilsinmi?", "Завершить этот раунд сейчас?"],
+  ["Submissions stop counting at once and the final standings are calculated. This can't be undone.", "Yechimlar darhol hisobga olinmay qoʻyadi va yakuniy natijalar hisoblanadi. Buni ortga qaytarib boʻlmaydi.", "Решения сразу перестают засчитываться, и подводятся итоговые результаты. Это нельзя отменить."],
 ];
