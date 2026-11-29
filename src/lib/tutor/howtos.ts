@@ -1,16 +1,17 @@
 import type { GlossaryEntry } from "./glossary";
+import { HOWTOS2 } from "./howtos2";
 
 const py = (s: string) => "```python\n" + s.trim() + "\n```";
 const h = (id: string, title: string, keywords: string[], code: string, explain: string, lesson?: string): GlossaryEntry =>
   ({ id: `howto-${id}`, title, keywords, lesson, answer: `**${title}**\n\n${py(code)}\n\n${explain}` });
 
 /** Common "how do I…" tasks with a ready-to-run answer. */
-export const HOWTOS: GlossaryEntry[] = [
+const HOWTOS1: GlossaryEntry[] = [
   h("reverse-string", "How to reverse a string", ["reverse string", "reverse", "backwards", "flip"], 'word = "python"\nprint(word[::-1])   # nohtyp', "`[::-1]` is slicing with a step of -1: it walks through the string from the end to the start. It works on lists too.", "m4-slicing"),
   h("reverse-list", "How to reverse a list", ["reverse list", "reverse"], "nums = [1, 2, 3]\nnums.reverse()       # changes the list\nprint(nums)          # [3, 2, 1]\nprint(nums[::-1])    # makes a reversed copy", "Use `.reverse()` to flip the list itself, or `[::-1]` to get a reversed copy and keep the original.", "m8-sort-reverse"),
   h("sort-list", "How to sort a list", ["sort", "sorting", "order", "ascending", "descending"], "scores = [70, 95, 82]\nscores.sort()                # [70, 82, 95]\nscores.sort(reverse=True)    # [95, 82, 70]\nnames = sorted([\"Zoe\", \"ana\"], key=str.lower)  # new list", "`.sort()` sorts the list in place. `sorted()` returns a new sorted list. Add `reverse=True` for largest-first, and `key=` to sort by something else (like length).", "m8-sort-reverse"),
   h("sum-list", "How to add up numbers in a list", ["sum", "total", "add up"], "prices = [3.5, 2, 7.25]\nprint(sum(prices))               # 12.75\nprint(sum(prices) / len(prices)) # average", "`sum()` adds everything. Divide by `len()` to get the average.", "m8-sort-reverse"),
-  h("max-min", "How to find the biggest or smallest number", ["biggest", "largest", "smallest", "maximum", "minimum", "max", "min"], "nums = [4, 9, 2]\nprint(max(nums))   # 9\nprint(min(nums))   # 2", "`max()` and `min()` work on lists, tuples and even strings.", "m8-sort-reverse"),
+  h("max-min", "How to find the biggest or smallest number", ["biggest", "largest", "smallest", "maximum", "minimum", "max", "min", "max in a list"], "nums = [4, 9, 2]\nprint(max(nums))   # 9\nprint(min(nums))   # 2", "`max()` and `min()` work on lists, tuples and even strings.", "m8-sort-reverse"),
   h("count", "How to count things", ["count", "how many", "occurrences", "frequency"], 'text = "banana"\nprint(text.count("a"))          # 3\nnums = [1, 2, 2, 3]\nprint(nums.count(2))            # 2\nfrom collections import Counter\nprint(Counter("banana"))        # counts every letter', "`.count()` counts one value. `Counter` counts everything at once.", "m8-dictionaries"),
   h("read-number", "How to read a number from the user", ["read number", "input number", "number input", "convert input"], 'age = int(input("Your age: "))       # whole number\nprice = float(input("Price: "))      # decimal\nprint(age + 1)', "`input()` always gives text, so wrap it in `int()` or `float()` before doing math.", "m5-number-input"),
   h("check-even", "How to check if a number is even or odd", ["even", "odd"], 'n = 7\nif n % 2 == 0:\n    print("Even")\nelse:\n    print("Odd")', "`n % 2` is the remainder after dividing by 2: 0 means even, 1 means odd.", "m6-else"),
@@ -37,3 +38,5 @@ export const HOWTOS: GlossaryEntry[] = [
   h("current-date", "How to get today's date or time", ["date", "datetime", "current date", "current time", "strftime"], 'from datetime import date, datetime\nprint(date.today())\nprint(datetime.now().strftime("%H:%M"))', "The `datetime` module handles dates. `strftime` formats them as text.", "m12-datetime-os"),
   h("install-python", "How to install Python", ["install python", "download python", "setup python"], "# 1. Go to python.org/downloads\n# 2. Download Python 3 and run the installer\n# 3. On Windows, tick \"Add python.exe to PATH\"\n# 4. Check it works in a terminal:\n#    python --version", "No install is needed to learn on PyNest — the editor runs Python in your browser. Install it when you want to build projects on your own computer.", "m1-setup"),
 ];
+
+export const HOWTOS: GlossaryEntry[] = [...HOWTOS1, ...HOWTOS2];

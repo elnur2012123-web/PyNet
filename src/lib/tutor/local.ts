@@ -97,6 +97,9 @@ const PY_VOCAB = new Set<string>([
   ...DOCS.filter((d) => !d.id.startsWith("howto-")).flatMap((d) => terms(d.title)),
   ...GLOSSARY.flatMap((g) => g.keywords.map((k) => k.toLowerCase())),
   ...REFERENCE.flatMap((g) => g.keywords.flatMap((k) => k.toLowerCase().split(/\s+/))),
+  // single, distinctive words from the how-to answers ("factorial", "palindrome", "fizzbuzz")
+  ...HOWTOS.flatMap((g) => g.keywords.filter((k) => !/\s/.test(k)).map((k) => k.toLowerCase())),
+  ..."timer calculator game games password average vowels prime".split(" "),
 ]);
 
 const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
@@ -116,10 +119,19 @@ function score(d: Doc, groups: string[][]) {
   return s;
 }
 
+/** Questions where word order matters ("list to string" vs "string to list"): go straight to the answer. */
+const ROUTES: [RegExp, string][] = [
+  [/\b(list|array)s?\b.*\b(to|into)\b (a )?(string|text)\b|\bjoin\b.*\blist\b/i, "howto-list-to-string"],
+  [/\b(string|text|word|sentence)s?\b.*\b(to|into)\b (a )?list\b/i, "howto-string-to-list"],
+  [/\buntil\b.*\b(quit|exit|stop)\b|\bkeep asking\b/i, "howto-loop-until-quit"],
+  [/\bcount\b.*\bwords?\b|\bhow many words\b/i, "howto-count-words"],
+];
 function search(q: string, kinds?: Doc["kind"][], limit = 3, min = 5) {
   const groups = termGroups(q);
+  const route = ROUTES.find(([re]) => re.test(q))?.[1];
+  const howQuestion = /^\s*how\b/i.test(q);
   return DOCS.filter((d) => !kinds || kinds.includes(d.kind))
-    .map((d) => ({ d, s: score(d, groups) }))
+    .map((d) => ({ d, s: score(d, groups) + (d.id === route ? 20 : 0) + (howQuestion && d.id.startsWith("howto-") ? 2 : 0) }))
     .filter((r) => r.s >= min)
     .sort((a, b) => b.s - a.s)
     .slice(0, limit);

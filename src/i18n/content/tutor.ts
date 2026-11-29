@@ -2939,5 +2939,725 @@ export const TUTOR: [string, string, string][] = [
   "Ask PyBuddy in Oʻzbekcha, Ўзбекча or Русский — \"oʻzgaruvchi nima?\", \"tushunmadim\", \"что такое список?\" — and it answers in your language. Code stays in English, exactly as Python writes it. It also remembers your code: paste it, then just say \"ishlamayapti\" or \"не работает\". Free accounts get 15 messages a day, Pro 100 and Max 400.",
   "PyBuddy’dan oʻzbekcha (lotin yoki kirill) yoki ruscha soʻrang — «oʻzgaruvchi nima?», «tushunmadim», «что такое список?» — u sizning tilingizda javob beradi. Kod esa Python qanday yozsa, xuddi shunday ingliz tilida qoladi. U kodingizni ham eslab qoladi: uni joylashtiring, keyin shunchaki «ishlamayapti» deng. Bepul hisobda kuniga 15 ta xabar, Pro’da 100 ta, Max’da 400 ta.",
   "Спрашивайте PyBuddy по-узбекски (латиницей или кириллицей) или по-русски — «oʻzgaruvchi nima?», «tushunmadim», «что такое список?» — и он ответит на вашем языке. Код остаётся на английском, ровно так, как его пишет Python. А ещё он помнит ваш код: вставьте его и просто напишите «не работает». В бесплатном аккаунте 15 сообщений в день, в Pro — 100, в Max — 400."
+ ],
+ [
+  "How to check if a number is prime",
+  "Son tub ekanini qanday tekshirish mumkin",
+  "Как проверить, простое ли число"
+ ],
+ [
+  "**How to check if a number is prime**",
+  "**Son tub ekanini qanday tekshirish mumkin**",
+  "**Как проверить, простое ли число**"
+ ],
+ [
+  "A prime number has no divisors except 1 and itself. We try every divisor from 2 up to the square root of `n`; if one divides evenly (`n % d == 0`), it isn't prime. 0 and 1 are not prime.",
+  "Tub sonning 1 va oʻzidan boshqa boʻluvchisi yoʻq. Biz 2 dan `n` ning kvadrat ildizigacha boʻlgan har bir boʻluvchini sinab koʻramiz; agar biri qoldiqsiz boʻlsa (`n % d == 0`), son tub emas. 0 va 1 tub son emas.",
+  "У простого числа нет делителей, кроме 1 и самого себя. Мы пробуем каждый делитель от 2 до квадратного корня из `n`; если какой-то делит без остатка (`n % d == 0`), число не простое. 0 и 1 — не простые числа."
+ ],
+ [
+  "How to check if a word is a palindrome",
+  "Soʻz palindrom ekanini qanday tekshirish mumkin",
+  "Как проверить, является ли слово палиндромом"
+ ],
+ [
+  "**How to check if a word is a palindrome**",
+  "**Soʻz palindrom ekanini qanday tekshirish mumkin**",
+  "**Как проверить, является ли слово палиндромом**"
+ ],
+ [
+  "A palindrome reads the same forwards and backwards. `[::-1]` reverses the text; `.lower()` makes `L` and `l` count as the same letter.",
+  "Palindrom oldindan ham, orqadan ham bir xil oʻqiladi. `[::-1]` matnni teskari qiladi; `.lower()` esa `L` va `l` ni bir xil harf deb hisoblashga yordam beradi.",
+  "Палиндром читается одинаково слева направо и справа налево. `[::-1]` переворачивает текст, а `.lower()` делает так, чтобы `L` и `l` считались одной буквой."
+ ],
+ [
+  "How to swap two variables",
+  "Ikki oʻzgaruvchining qiymatini qanday almashtirish mumkin",
+  "Как поменять местами две переменные"
+ ],
+ [
+  "**How to swap two variables**",
+  "**Ikki oʻzgaruvchining qiymatini qanday almashtirish mumkin**",
+  "**Как поменять местами две переменные**"
+ ],
+ [
+  "`a, b = b, a` swaps in one line: Python builds the pair `(b, a)` first, then unpacks it into `a` and `b`. No extra variable needed.",
+  "`a, b = b, a` bitta qatorda almashtiradi: Python avval `(b, a)` juftligini tuzadi, keyin uni `a` va `b` ga ajratib beradi. Qoʻshimcha oʻzgaruvchi kerak emas.",
+  "`a, b = b, a` меняет их местами в одну строку: Python сначала собирает пару `(b, a)`, а потом раскладывает её в `a` и `b`. Дополнительная переменная не нужна."
+ ],
+ [
+  "How to make a simple calculator",
+  "Oddiy kalkulyatorni qanday yasash mumkin",
+  "Как сделать простой калькулятор"
+ ],
+ [
+  "**How to make a simple calculator**",
+  "**Oddiy kalkulyatorni qanday yasash mumkin**",
+  "**Как сделать простой калькулятор**"
+ ],
+ [
+  "Read two numbers with `float(input())`, read the operation as text, then use `if`/`elif` to do the right math. Checking `b != 0` stops a ZeroDivisionError. Module 15 has a full calculator project.",
+  "Ikki sonni `float(input())` bilan oʻqing, amalni matn sifatida oʻqing, keyin kerakli hisobni bajarish uchun `if`/`elif` dan foydalaning. `b != 0` tekshiruvi ZeroDivisionError xatosining oldini oladi. 15-modulda toʻliq kalkulyator loyihasi bor.",
+  "Прочитайте два числа через `float(input())`, прочитайте операцию как текст, а затем с помощью `if`/`elif` выполните нужное вычисление. Проверка `b != 0` защищает от ZeroDivisionError. В модуле 15 есть полный проект калькулятора."
+ ],
+ [
+  "How to print a multiplication table",
+  "Karra jadvalini qanday chiqarish mumkin",
+  "Как вывести таблицу умножения"
+ ],
+ [
+  "**How to print a multiplication table**",
+  "**Karra jadvalini qanday chiqarish mumkin**",
+  "**Как вывести таблицу умножения**"
+ ],
+ [
+  "`range(1, 11)` gives 1 to 10. Each round prints one line of the table. Put another `for` loop around it to print the tables for 1 to 10.",
+  "`range(1, 11)` 1 dan 10 gacha sonlarni beradi. Har bir aylanishda jadvalning bitta qatori chiqadi. 1 dan 10 gacha boʻlgan barcha jadvallarni chiqarish uchun uni yana bitta `for` sikli ichiga oling.",
+  "`range(1, 11)` даёт числа от 1 до 10. Каждый проход выводит одну строку таблицы. Оберните это ещё одним циклом `for`, чтобы вывести таблицы для чисел от 1 до 10."
+ ],
+ [
+  "How to solve FizzBuzz",
+  "FizzBuzz masalasini qanday yechish mumkin",
+  "Как решить FizzBuzz"
+ ],
+ [
+  "**How to solve FizzBuzz**",
+  "**FizzBuzz masalasini qanday yechish mumkin**",
+  "**Как решить FizzBuzz**"
+ ],
+ [
+  "FizzBuzz is a classic exercise: multiples of 3 say Fizz, multiples of 5 say Buzz, multiples of both say FizzBuzz. Check `% 15` first — otherwise 15 would stop at Fizz.",
+  "FizzBuzz — mashhur mashq: 3 ga karralilar Fizz, 5 ga karralilar Buzz, ikkalasiga ham karralilar FizzBuzz deydi. Avval `% 15` ni tekshiring — aks holda 15 uchun faqat Fizz chiqadi.",
+  "FizzBuzz — классическое упражнение: для чисел, кратных 3, пишем Fizz, кратных 5 — Buzz, кратных и тому и другому — FizzBuzz. Сначала проверяйте `% 15` — иначе 15 остановится на Fizz."
+ ],
+ [
+  "How to calculate a factorial",
+  "Faktorialni qanday hisoblash mumkin",
+  "Как вычислить факториал"
+ ],
+ [
+  "**How to calculate a factorial**",
+  "**Faktorialni qanday hisoblash mumkin**",
+  "**Как вычислить факториал**"
+ ],
+ [
+  "The factorial of 5 (written 5!) is 1 × 2 × 3 × 4 × 5 = 120. Multiply step by step in a loop, or use `math.factorial()`. It's also a classic example of recursion.",
+  "5 ning faktoriali (5! deb yoziladi) 1 × 2 × 3 × 4 × 5 = 120 ga teng. Siklda qadamma-qadam koʻpaytiring yoki `math.factorial()` dan foydalaning. Bu rekursiyaning ham mashhur misoli.",
+  "Факториал 5 (пишется 5!) — это 1 × 2 × 3 × 4 × 5 = 120. Умножайте шаг за шагом в цикле или используйте `math.factorial()`. Это ещё и классический пример рекурсии."
+ ],
+ [
+  "How to print the Fibonacci sequence",
+  "Fibonachchi ketma-ketligini qanday chiqarish mumkin",
+  "Как вывести последовательность Фибоначчи"
+ ],
+ [
+  "**How to print the Fibonacci sequence**",
+  "**Fibonachchi ketma-ketligini qanday chiqarish mumkin**",
+  "**Как вывести последовательность Фибоначчи**"
+ ],
+ [
+  "Each number is the sum of the two before it. `a, b = b, a + b` moves one step along the sequence: the new `a` is the old `b`, the new `b` is their sum.",
+  "Har bir son oʻzidan oldingi ikkita sonning yigʻindisiga teng. `a, b = b, a + b` ketma-ketlik boʻylab bir qadam yuradi: yangi `a` — eski `b`, yangi `b` esa ularning yigʻindisi.",
+  "Каждое число равно сумме двух предыдущих. `a, b = b, a + b` делает один шаг по последовательности: новое `a` — это старое `b`, а новое `b` — их сумма."
+ ],
+ [
+  "How to make a countdown",
+  "Teskari sanoqni qanday qilish mumkin",
+  "Как сделать обратный отсчёт"
+ ],
+ [
+  "**How to make a countdown**",
+  "**Teskari sanoqni qanday qilish mumkin**",
+  "**Как сделать обратный отсчёт**"
+ ],
+ [
+  "`range(10, 0, -1)` counts down from 10 to 1 (the stop value 0 is not included). Add `time.sleep(1)` inside the loop to wait one second between numbers (on your own computer).",
+  "`range(10, 0, -1)` 10 dan 1 gacha teskari sanaydi (toʻxtash qiymati 0 kirmaydi). Sonlar orasida bir soniya kutish uchun sikl ichiga `time.sleep(1)` qoʻshing (oʻz kompyuteringizda).",
+  "`range(10, 0, -1)` считает от 10 до 1 (конечное значение 0 не включается). Добавьте в цикл `time.sleep(1)`, чтобы между числами была пауза в одну секунду (на своём компьютере)."
+ ],
+ [
+  "How to make a random password",
+  "Tasodifiy parolni qanday yaratish mumkin",
+  "Как сгенерировать случайный пароль"
+ ],
+ [
+  "**How to make a random password**",
+  "**Tasodifiy parolni qanday yaratish mumkin**",
+  "**Как сгенерировать случайный пароль**"
+ ],
+ [
+  "`string.ascii_letters` and `string.digits` give all letters and digits. `random.choice()` picks one character; we do it 12 times and `join` them. Module 15 has a full password generator project.",
+  "`string.ascii_letters` va `string.digits` barcha harf va raqamlarni beradi. `random.choice()` bitta belgini tanlaydi; buni 12 marta qilib, `join` bilan birlashtiramiz. 15-modulda toʻliq parol generatori loyihasi bor.",
+  "`string.ascii_letters` и `string.digits` дают все буквы и цифры. `random.choice()` выбирает один символ; делаем это 12 раз и соединяем через `join`. В модуле 15 есть полный проект генератора паролей."
+ ],
+ [
+  "How to make a simple game",
+  "Oddiy oʻyinni qanday yasash mumkin",
+  "Как сделать простую игру"
+ ],
+ [
+  "**How to make a simple game**",
+  "**Oddiy oʻyinni qanday yasash mumkin**",
+  "**Как сделать простую игру**"
+ ],
+ [
+  "Most first games are built from `random`, `input()`, `if` and a loop. Start with this guessing game, then add a `while` loop so the player can keep guessing. Module 15 has guided game projects: number guessing, rock-paper-scissors and a text adventure.",
+  "Koʻpchilik birinchi oʻyinlar `random`, `input()`, `if` va sikldan quriladi. Shu son topish oʻyinidan boshlang, keyin oʻyinchi qayta-qayta taxmin qila olishi uchun `while` sikli qoʻshing. 15-modulda yoʻl-yoʻriqli oʻyin loyihalari bor: son topish, tosh-qaychi-qogʻoz va matnli sarguzasht.",
+  "Большинство первых игр строится из `random`, `input()`, `if` и цикла. Начните с этой игры «угадай число», а потом добавьте цикл `while`, чтобы игрок мог угадывать снова. В модуле 15 есть игровые проекты с подсказками: «угадай число», «камень, ножницы, бумага» и текстовое приключение."
+ ],
+ [
+  "How to find the average",
+  "Oʻrtacha qiymatni qanday topish mumkin",
+  "Как найти среднее значение"
+ ],
+ [
+  "**How to find the average**",
+  "**Oʻrtacha qiymatni qanday topish mumkin**",
+  "**Как найти среднее значение**"
+ ],
+ [
+  "The average is the total divided by how many there are: `sum()` / `len()`. Check that the list isn't empty first, or you'll divide by zero.",
+  "Oʻrtacha qiymat — umumiy yigʻindini sonlar miqdoriga boʻlish: `sum()` / `len()`. Avval roʻyxat boʻsh emasligini tekshiring, aks holda nolga boʻlib qoʻyasiz.",
+  "Среднее — это сумма, делённая на количество: `sum()` / `len()`. Сначала проверьте, что список не пустой, иначе будет деление на ноль."
+ ],
+ [
+  "How to count the vowels in a text",
+  "Matndagi unli harflarni qanday sanash mumkin",
+  "Как посчитать гласные в тексте"
+ ],
+ [
+  "**How to count the vowels in a text**",
+  "**Matndagi unli harflarni qanday sanash mumkin**",
+  "**Как посчитать гласные в тексте**"
+ ],
+ [
+  "Loop over every character and check it with `in`. `.lower()` makes capital vowels count too. To count one letter, `text.count(\"a\")` is quicker.",
+  "Har bir belgini aylanib chiqing va uni `in` bilan tekshiring. `.lower()` katta unlilarni ham hisobga oladi. Bitta harfni sanash uchun `text.count(\"a\")` tezroq.",
+  "Переберите каждый символ и проверьте его через `in`. `.lower()` позволяет учесть и заглавные гласные. Чтобы посчитать одну букву, быстрее `text.count(\"a\")`."
+ ],
+ [
+  "How to count the words in a sentence",
+  "Gapdagi soʻzlarni qanday sanash mumkin",
+  "Как посчитать слова в предложении"
+ ],
+ [
+  "**How to count the words in a sentence**",
+  "**Gapdagi soʻzlarni qanday sanash mumkin**",
+  "**Как посчитать слова в предложении**"
+ ],
+ [
+  "`split()` cuts the sentence at the spaces and gives a list of words; `len()` counts them.",
+  "`split()` gapni boʻsh joylardan boʻlib, soʻzlar roʻyxatini beradi; `len()` esa ularni sanaydi.",
+  "`split()` разрезает предложение по пробелам и даёт список слов; `len()` их считает."
+ ],
+ [
+  "How to get the even numbers from a list",
+  "Roʻyxatdan juft sonlarni qanday ajratib olish mumkin",
+  "Как получить чётные числа из списка"
+ ],
+ [
+  "**How to get the even numbers from a list**",
+  "**Roʻyxatdan juft sonlarni qanday ajratib olish mumkin**",
+  "**Как получить чётные числа из списка**"
+ ],
+ [
+  "`n % 2 == 0` is True for even numbers. The list comprehension keeps only the numbers that pass the test. Use `!= 0` for the odd ones.",
+  "`n % 2 == 0` juft sonlar uchun True boʻladi. List comprehension faqat shu tekshiruvdan oʻtgan sonlarni qoldiradi. Toq sonlar uchun `!= 0` dan foydalaning.",
+  "`n % 2 == 0` равно True для чётных чисел. Генератор списка оставляет только числа, прошедшие проверку. Для нечётных используйте `!= 0`."
+ ],
+ [
+  "How to reverse the digits of a number",
+  "Son raqamlarini qanday teskari qilish mumkin",
+  "Как перевернуть цифры числа"
+ ],
+ [
+  "**How to reverse the digits of a number**",
+  "**Son raqamlarini qanday teskari qilish mumkin**",
+  "**Как перевернуть цифры числа**"
+ ],
+ [
+  "The easy way: turn the number into text, reverse it with `[::-1]`, and turn it back with `int()`. The math way uses `% 10` (last digit) and `// 10` (remove the last digit).",
+  "Oson yoʻli: sonni matnga aylantiring, `[::-1]` bilan teskari qiling va `int()` bilan qaytadan songa aylantiring. Matematik yoʻl esa `% 10` (oxirgi raqam) va `// 10` (oxirgi raqamni olib tashlash) dan foydalanadi.",
+  "Простой способ: превратите число в текст, переверните через `[::-1]` и верните обратно через `int()`. Математический способ использует `% 10` (последняя цифра) и `// 10` (убрать последнюю цифру)."
+ ],
+ [
+  "How to add up the digits of a number",
+  "Son raqamlarining yigʻindisini qanday topish mumkin",
+  "Как сложить цифры числа"
+ ],
+ [
+  "**How to add up the digits of a number**",
+  "**Son raqamlarining yigʻindisini qanday topish mumkin**",
+  "**Как сложить цифры числа**"
+ ],
+ [
+  "`str(n)` gives the digits as characters; `int(d)` turns each back into a number and `sum()` adds them.",
+  "`str(n)` raqamlarni belgilar sifatida beradi; `int(d)` har birini qaytadan songa aylantiradi, `sum()` esa ularni qoʻshadi.",
+  "`str(n)` даёт цифры как символы; `int(d)` превращает каждую обратно в число, а `sum()` их складывает."
+ ],
+ [
+  "How to add two numbers from the user",
+  "Foydalanuvchi kiritgan ikki sonni qanday qoʻshish mumkin",
+  "Как сложить два числа, введённых пользователем"
+ ],
+ [
+  "**How to add two numbers from the user**",
+  "**Foydalanuvchi kiritgan ikki sonni qanday qoʻshish mumkin**",
+  "**Как сложить два числа, введённых пользователем**"
+ ],
+ [
+  "`input()` gives text, so `\"2\" + \"3\"` would be `\"23\"`. Convert with `int()` (or `float()` for decimals) first, then `+` adds them.",
+  "`input()` matn beradi, shuning uchun `\"2\" + \"3\"` `\"23\"` boʻlib qoladi. Avval `int()` (oʻnli kasrlar uchun `float()`) bilan aylantiring, shundan keyin `+` ularni qoʻshadi.",
+  "`input()` возвращает текст, поэтому `\"2\" + \"3\"` даст `\"23\"`. Сначала превратите их через `int()` (или `float()` для дробных), и тогда `+` их сложит."
+ ],
+ [
+  "How to make a list of numbers",
+  "Sonlar roʻyxatini qanday yaratish mumkin",
+  "Как создать список чисел"
+ ],
+ [
+  "**How to make a list of numbers**",
+  "**Sonlar roʻyxatini qanday yaratish mumkin**",
+  "**Как создать список чисел**"
+ ],
+ [
+  "`range(start, stop, step)` makes the numbers; `list()` turns them into a real list. The stop number isn't included, so use 11 to get up to 10.",
+  "`range(start, stop, step)` sonlarni yaratadi; `list()` ularni haqiqiy roʻyxatga aylantiradi. Toʻxtash soni kirmaydi, shuning uchun 10 gacha olish uchun 11 yozing.",
+  "`range(start, stop, step)` создаёт числа, а `list()` превращает их в настоящий список. Конечное число не включается, поэтому, чтобы дойти до 10, пишите 11."
+ ],
+ [
+  "How to get the first or last item of a list",
+  "Roʻyxatning birinchi yoki oxirgi elementini qanday olish mumkin",
+  "Как получить первый или последний элемент списка"
+ ],
+ [
+  "**How to get the first or last item of a list**",
+  "**Roʻyxatning birinchi yoki oxirgi elementini qanday olish mumkin**",
+  "**Как получить первый или последний элемент списка**"
+ ],
+ [
+  "Positions start at 0, so the first item is `[0]`. Negative positions count from the end: `[-1]` is the last item, `[-2]` the one before it.",
+  "Oʻrinlar 0 dan boshlanadi, shuning uchun birinchi element — `[0]`. Manfiy oʻrinlar oxiridan sanaladi: `[-1]` — oxirgi element, `[-2]` — undan oldingisi.",
+  "Позиции начинаются с 0, поэтому первый элемент — `[0]`. Отрицательные позиции считаются с конца: `[-1]` — последний элемент, `[-2]` — предпоследний."
+ ],
+ [
+  "How to find the position of an item",
+  "Elementning oʻrnini qanday topish mumkin",
+  "Как найти позицию элемента"
+ ],
+ [
+  "**How to find the position of an item**",
+  "**Elementning oʻrnini qanday topish mumkin**",
+  "**Как найти позицию элемента**"
+ ],
+ [
+  "`.index()` gives the position of the first match. It raises ValueError if the item isn't there, so check with `in` first.",
+  "`.index()` birinchi mos kelgan elementning oʻrnini beradi. Element boʻlmasa, ValueError chiqadi, shuning uchun avval `in` bilan tekshiring.",
+  "`.index()` даёт позицию первого совпадения. Если элемента нет, будет ValueError, поэтому сначала проверьте через `in`."
+ ],
+ [
+  "How to check if a list is empty",
+  "Roʻyxat boʻsh ekanini qanday tekshirish mumkin",
+  "Как проверить, что список пустой"
+ ],
+ [
+  "**How to check if a list is empty**",
+  "**Roʻyxat boʻsh ekanini qanday tekshirish mumkin**",
+  "**Как проверить, что список пустой**"
+ ],
+ [
+  "An empty list counts as False in an `if`, so `if not items:` reads like English. `len(items) == 0` works too.",
+  "Boʻsh roʻyxat `if` da False hisoblanadi, shuning uchun `if not items:` deb yozish mumkin. `len(items) == 0` ham ishlaydi.",
+  "Пустой список в `if` считается False, поэтому `if not items:` читается почти как обычная фраза. `len(items) == 0` тоже работает."
+ ],
+ [
+  "How to turn a string into a list",
+  "Satrni roʻyxatga qanday aylantirish mumkin",
+  "Как превратить строку в список"
+ ],
+ [
+  "**How to turn a string into a list**",
+  "**Satrni roʻyxatga qanday aylantirish mumkin**",
+  "**Как превратить строку в список**"
+ ],
+ [
+  "`list(text)` splits it into single characters. `.split()` splits it into words (or at any separator you give).",
+  "`list(text)` uni alohida belgilarga ajratadi. `.split()` esa soʻzlarga (yoki siz bergan ajratuvchidan) ajratadi.",
+  "`list(text)` разбивает её на отдельные символы. `.split()` разбивает на слова (или по любому разделителю, который вы зададите)."
+ ],
+ [
+  "How to turn a list into a string",
+  "Roʻyxatni satrga qanday aylantirish mumkin",
+  "Как превратить список в строку"
+ ],
+ [
+  "**How to turn a list into a string**",
+  "**Roʻyxatni satrga qanday aylantirish mumkin**",
+  "**Как превратить список в строку**"
+ ],
+ [
+  "`separator.join(list)` glues the items together. All items must be text, so convert numbers with `str()` first.",
+  "`separator.join(list)` elementlarni bir-biriga yopishtiradi. Barcha elementlar matn boʻlishi kerak, shuning uchun avval sonlarni `str()` bilan aylantiring.",
+  "`separator.join(list)` склеивает элементы. Все элементы должны быть текстом, поэтому сначала превратите числа через `str()`."
+ ],
+ [
+  "How to remove spaces from text",
+  "Matndagi boʻsh joylarni qanday olib tashlash mumkin",
+  "Как удалить пробелы из текста"
+ ],
+ [
+  "**How to remove spaces from text**",
+  "**Matndagi boʻsh joylarni qanday olib tashlash mumkin**",
+  "**Как удалить пробелы из текста**"
+ ],
+ [
+  "`.strip()` removes spaces only at the start and end. `.replace(\" \", \"\")` removes every space.",
+  "`.strip()` boʻsh joylarni faqat boshidan va oxiridan olib tashlaydi. `.replace(\" \", \"\")` esa har bir boʻsh joyni olib tashlaydi.",
+  "`.strip()` убирает пробелы только в начале и в конце. `.replace(\" \", \"\")` убирает все пробелы."
+ ],
+ [
+  "How to check if a key is in a dictionary",
+  "Lugʻatda kalit bor-yoʻqligini qanday tekshirish mumkin",
+  "Как проверить, есть ли ключ в словаре"
+ ],
+ [
+  "**How to check if a key is in a dictionary**",
+  "**Lugʻatda kalit bor-yoʻqligini qanday tekshirish mumkin**",
+  "**Как проверить, есть ли ключ в словаре**"
+ ],
+ [
+  "`in` checks the keys of a dictionary. `.get(key, default)` gives the value, or the default if the key is missing — no KeyError.",
+  "`in` lugʻatning kalitlarini tekshiradi. `.get(key, default)` qiymatni beradi, kalit boʻlmasa esa standart qiymatni — KeyError chiqmaydi.",
+  "`in` проверяет ключи словаря. `.get(key, default)` возвращает значение, а если ключа нет — значение по умолчанию, без KeyError."
+ ],
+ [
+  "How to sort a dictionary by its values",
+  "Lugʻatni qiymatlari boʻyicha qanday saralash mumkin",
+  "Как отсортировать словарь по значениям"
+ ],
+ [
+  "**How to sort a dictionary by its values**",
+  "**Lugʻatni qiymatlari boʻyicha qanday saralash mumkin**",
+  "**Как отсортировать словарь по значениям**"
+ ],
+ [
+  "`.items()` gives (key, value) pairs; `key=lambda p: p[1]` sorts by the value. `reverse=True` puts the biggest first.",
+  "`.items()` (kalit, qiymat) juftliklarini beradi; `key=lambda p: p[1]` qiymat boʻyicha saralaydi. `reverse=True` eng kattasini birinchi qoʻyadi.",
+  "`.items()` даёт пары (ключ, значение); `key=lambda p: p[1]` сортирует по значению. `reverse=True` ставит самое большое первым."
+ ],
+ [
+  "How to make a dictionary from two lists",
+  "Ikki roʻyxatdan lugʻatni qanday yaratish mumkin",
+  "Как сделать словарь из двух списков"
+ ],
+ [
+  "**How to make a dictionary from two lists**",
+  "**Ikki roʻyxatdan lugʻatni qanday yaratish mumkin**",
+  "**Как сделать словарь из двух списков**"
+ ],
+ [
+  "`zip()` pairs the items up; `dict()` turns the pairs into a dictionary.",
+  "`zip()` elementlarni juftlaydi; `dict()` esa juftliklarni lugʻatga aylantiradi.",
+  "`zip()` составляет пары из элементов, а `dict()` превращает пары в словарь."
+ ],
+ [
+  "How to keep asking until the user types quit",
+  "Foydalanuvchi quit deb yozguncha qanday soʻrab turish mumkin",
+  "Как спрашивать, пока пользователь не введёт quit"
+ ],
+ [
+  "**How to keep asking until the user types quit**",
+  "**Foydalanuvchi quit deb yozguncha qanday soʻrab turish mumkin**",
+  "**Как спрашивать, пока пользователь не введёт quit**"
+ ],
+ [
+  "`while True` repeats forever, and `break` leaves the loop when the user types quit. This is the usual pattern for menus and chat programs.",
+  "`while True` toʻxtovsiz takrorlaydi, foydalanuvchi quit deb yozganda esa `break` sikldan chiqadi. Menyular va chat dasturlari odatda shunday yoziladi.",
+  "`while True` повторяет бесконечно, а `break` выходит из цикла, когда пользователь вводит quit. Так обычно пишут меню и чат-программы."
+ ],
+ [
+  "How to print without a new line",
+  "Yangi qatorga oʻtmasdan qanday chiqarish mumkin",
+  "Как вывести без перевода строки"
+ ],
+ [
+  "**How to print without a new line**",
+  "**Yangi qatorga oʻtmasdan qanday chiqarish mumkin**",
+  "**Как вывести без перевода строки**"
+ ],
+ [
+  "`print()` ends with a new line by default. `end=\" \"` puts a space at the end instead; `sep=` changes what goes between values.",
+  "`print()` sukut boʻyicha yangi qator bilan tugaydi. `end=\" \"` uning oʻrniga oxiriga boʻsh joy qoʻyadi; `sep=` esa qiymatlar orasiga nima qoʻyilishini oʻzgartiradi.",
+  "`print()` по умолчанию заканчивается переводом строки. `end=\" \"` ставит в конце пробел вместо него; `sep=` меняет то, что ставится между значениями."
+ ],
+ [
+  "How to make the program wait",
+  "Dasturni qanday kutdirish mumkin",
+  "Как заставить программу подождать"
+ ],
+ [
+  "**How to make the program wait**",
+  "**Dasturni qanday kutdirish mumkin**",
+  "**Как заставить программу подождать**"
+ ],
+ [
+  "`time.sleep(seconds)` pauses the program. On your own computer it works as expected; in the PyNest browser editor all output appears together when the program ends.",
+  "`time.sleep(seconds)` dasturni toʻxtatib turadi. Oʻz kompyuteringizda bu kutilganidek ishlaydi; PyNest’ning brauzerdagi muharririda esa barcha natija dastur tugaganda birdaniga chiqadi.",
+  "`time.sleep(seconds)` приостанавливает программу. На своём компьютере это работает как ожидается, а в редакторе PyNest в браузере весь вывод появляется сразу, когда программа заканчивается."
+ ],
+ [
+  "How to stop the program",
+  "Dasturni qanday toʻxtatish mumkin",
+  "Как остановить программу"
+ ],
+ [
+  "**How to stop the program**",
+  "**Dasturni qanday toʻxtatish mumkin**",
+  "**Как остановить программу**"
+ ],
+ [
+  "`sys.exit()` ends the whole program. Inside a loop, `break` only leaves the loop; inside a function, `return` only leaves the function.",
+  "`sys.exit()` butun dasturni tugatadi. Sikl ichida `break` faqat sikldan, funksiya ichida `return` faqat funksiyadan chiqadi.",
+  "`sys.exit()` завершает всю программу. В цикле `break` выходит только из цикла, а в функции `return` — только из функции."
+ ],
+ [
+  "How to write comments on several lines",
+  "Bir necha qatorli izohni qanday yozish mumkin",
+  "Как написать комментарий на несколько строк"
+ ],
+ [
+  "**How to write comments on several lines**",
+  "**Bir necha qatorli izohni qanday yozish mumkin**",
+  "**Как написать комментарий на несколько строк**"
+ ],
+ [
+  "Python only has `#` comments. For several lines, put `#` on each line (most editors do it with Ctrl+/). Triple-quoted text works as a note too.",
+  "Python’da faqat `#` izohlari bor. Bir necha qator uchun har bir qatorga `#` qoʻying (koʻpchilik muharrirlar buni Ctrl+/ bilan qiladi). Uchtalik qoʻshtirnoqdagi matn ham eslatma vazifasini bajaradi.",
+  "В Python есть только комментарии `#`. Для нескольких строк поставьте `#` в начале каждой (большинство редакторов делают это по Ctrl+/). Текст в тройных кавычках тоже подходит как заметка."
+ ],
+ [
+  "How to use math functions like sqrt",
+  "sqrt kabi matematik funksiyalardan qanday foydalanish mumkin",
+  "Как пользоваться математическими функциями, например sqrt"
+ ],
+ [
+  "**How to use math functions like sqrt**",
+  "**sqrt kabi matematik funksiyalardan qanday foydalanish mumkin**",
+  "**Как пользоваться математическими функциями, например sqrt**"
+ ],
+ [
+  "`import math` once at the top, then write `math.` before each tool: `sqrt` (square root), `pi`, `ceil` (round up), `floor` (round down).",
+  "Boshida bir marta `import math` deb yozing, keyin har bir vosita oldidan `math.` yozing: `sqrt` (kvadrat ildiz), `pi`, `ceil` (yuqoriga yaxlitlash), `floor` (pastga yaxlitlash).",
+  "Один раз напишите `import math` вверху, а затем пишите `math.` перед каждым инструментом: `sqrt` (квадратный корень), `pi`, `ceil` (округление вверх), `floor` (округление вниз)."
+ ],
+ [
+  "How to read a CSV file",
+  "CSV faylni qanday oʻqish mumkin",
+  "Как прочитать CSV-файл"
+ ],
+ [
+  "**How to read a CSV file**",
+  "**CSV faylni qanday oʻqish mumkin**",
+  "**Как прочитать CSV-файл**"
+ ],
+ [
+  "The `csv` module splits each line at the commas for you. Each row comes back as a list of text values; convert numbers with `int()` or `float()`.",
+  "`csv` moduli har bir qatorni siz uchun vergullardan ajratadi. Har bir qator matnli qiymatlar roʻyxati boʻlib qaytadi; sonlarni `int()` yoki `float()` bilan aylantiring.",
+  "Модуль `csv` сам разбивает каждую строку по запятым. Каждая строка приходит как список текстовых значений; числа превращайте через `int()` или `float()`."
+ ],
+ [
+  "Nested loop",
+  "Ichma-ich sikl",
+  "Вложенный цикл"
+ ],
+ [
+  "A **nested loop** is a loop inside another loop. The inner loop runs completely for **each** round of the outer loop.",
+  "**Ichma-ich sikl** — boshqa sikl ichidagi sikl. Ichki sikl tashqi siklning **har bir** aylanishida toʻliq ishlaydi.",
+  "**Вложенный цикл** — это цикл внутри другого цикла. Внутренний цикл полностью выполняется на **каждом** проходе внешнего."
+ ],
+ [
+  "The outer loop runs 3 times; each time, the inner loop runs 3 times — 9 steps in total. Nested loops are used for tables, grids and comparing every pair.",
+  "Tashqi sikl 3 marta ishlaydi; har safar ichki sikl ham 3 marta ishlaydi — jami 9 qadam. Ichma-ich sikllar jadvallar, toʻrlar va har bir juftlikni solishtirish uchun ishlatiladi.",
+  "Внешний цикл выполняется 3 раза; каждый раз внутренний цикл тоже выполняется 3 раза — всего 9 шагов. Вложенные циклы используют для таблиц, сеток и сравнения всех пар."
+ ],
+ [
+  "Infinite loop",
+  "Cheksiz sikl",
+  "Бесконечный цикл"
+ ],
+ [
+  "An **infinite loop** never stops by itself, usually because its condition never becomes False.",
+  "**Cheksiz sikl** oʻzi hech qachon toʻxtamaydi, odatda uning sharti hech qachon False boʻlmagani uchun.",
+  "**Бесконечный цикл** никогда не останавливается сам, обычно потому, что его условие никогда не становится False."
+ ],
+ [
+  "To stop it, make sure something inside the loop changes the condition, or use `break`. On PyNest, programs are stopped after 10 seconds so a stuck loop can't freeze the page.",
+  "Uni toʻxtatish uchun sikl ichidagi biror narsa shartni oʻzgartirishiga ishonch hosil qiling yoki `break` dan foydalaning. PyNest’da dasturlar 10 soniyadan keyin toʻxtatiladi, shunda qotib qolgan sikl sahifani muzlatib qoʻymaydi.",
+  "Чтобы его остановить, убедитесь, что что-то внутри цикла меняет условие, или используйте `break`. В PyNest программы останавливаются через 10 секунд, чтобы зависший цикл не заморозил страницу."
+ ],
+ [
+  "List comprehension",
+  "List comprehension",
+  "Генератор списка"
+ ],
+ [
+  "A **list comprehension** builds a new list in one line: *expression* `for` *item* `in` *list*, optionally with an `if`.",
+  "**List comprehension** yangi roʻyxatni bitta qatorda tuzadi: *ifoda* `for` *element* `in` *roʻyxat*, xohlasangiz `if` bilan.",
+  "**Генератор списка** (list comprehension) создаёт новый список в одну строку: *выражение* `for` *элемент* `in` *список*, при желании с `if`."
+ ],
+ [
+  "It does the same job as a `for` loop with `.append()`, in less code. Keep it simple — if it gets long, a normal loop is easier to read.",
+  "U `.append()` bilan yozilgan `for` sikli qiladigan ishni kamroq kod bilan bajaradi. Uni sodda saqlang — uzun boʻlib ketsa, oddiy siklni oʻqish osonroq.",
+  "Он делает то же, что цикл `for` с `.append()`, но короче. Пишите просто — если выражение становится длинным, обычный цикл читать легче."
+ ],
+ [
+  "*args and **kwargs",
+  "*args va **kwargs",
+  "*args и **kwargs"
+ ],
+ [
+  "`*args` collects any number of extra **positional** arguments into a tuple; `**kwargs` collects extra **keyword** arguments into a dictionary.",
+  "`*args` istalgan miqdordagi qoʻshimcha **pozitsion** argumentlarni kortejga, `**kwargs` esa qoʻshimcha **nomlangan** argumentlarni lugʻatga yigʻadi.",
+  "`*args` собирает любое количество лишних **позиционных** аргументов в кортеж, а `**kwargs` — лишние **именованные** аргументы в словарь."
+ ],
+ [
+  "The names `args` and `kwargs` are just a habit — the `*` and `**` do the work.",
+  "`args` va `kwargs` nomlari shunchaki odat — ishni `*` va `**` bajaradi.",
+  "Имена `args` и `kwargs` — просто привычка, всю работу делают `*` и `**`."
+ ],
+ [
+  "Default parameter values",
+  "Parametrlarning standart qiymatlari",
+  "Значения параметров по умолчанию"
+ ],
+ [
+  "A parameter can have a **default value**, used when the caller leaves it out.",
+  "Parametrning **standart qiymati** boʻlishi mumkin: chaqiruvchi uni bermasa, shu qiymat ishlatiladi.",
+  "У параметра может быть **значение по умолчанию**, которое используется, если его не передали."
+ ],
+ [
+  "Parameters with defaults must come after the ones without. Don't use a list or dictionary as a default value — use `None` and create it inside.",
+  "Standart qiymatli parametrlar standart qiymatsizlaridan keyin kelishi kerak. Standart qiymat sifatida roʻyxat yoki lugʻat ishlatmang — `None` dan foydalaning va ichkarida yarating.",
+  "Параметры со значениями по умолчанию должны идти после параметров без них. Не используйте список или словарь как значение по умолчанию — пишите `None` и создавайте их внутри."
+ ],
+ [
+  "Docstring",
+  "Docstring",
+  "Docstring (строка документации)"
+ ],
+ [
+  "A **docstring** is a text in triple quotes right under `def` (or `class`) that explains what it does.",
+  "**Docstring** — `def` (yoki `class`) ning tagida uchtalik qoʻshtirnoqda yozilgan, u nima qilishini tushuntiradigan matn.",
+  "**Docstring** — это текст в тройных кавычках сразу под `def` (или `class`), который объясняет, что делает функция."
+ ],
+ [
+  "Unlike a `#` comment, Python keeps the docstring, so `help()` and editors can show it.",
+  "`#` izohidan farqli oʻlaroq, Python docstring matnini saqlab qoladi, shuning uchun `help()` va muharrirlar uni koʻrsata oladi.",
+  "В отличие от комментария `#`, Python сохраняет docstring, поэтому `help()` и редакторы могут его показать."
+ ],
+ [
+  "__init__",
+  "__init__",
+  "__init__"
+ ],
+ [
+  "**`__init__`** is a special method that runs automatically when you create an object. It sets up the object's starting data.",
+  "**`__init__`** — obyekt yaratganingizda avtomatik ishlaydigan maxsus metod. U obyektning boshlangʻich maʼlumotlarini tayyorlaydi.",
+  "**`__init__`** — специальный метод, который запускается автоматически при создании объекта. Он подготавливает начальные данные объекта."
+ ],
+ [
+  "`self` is the new object; `self.name = name` stores the value inside it.",
+  "`self` — yangi obyekt; `self.name = name` qiymatni uning ichiga saqlaydi.",
+  "`self` — это новый объект; `self.name = name` сохраняет значение внутри него."
+ ],
+ [
+  "**Inheritance** lets a new class reuse everything from an existing class and add or change things.",
+  "**Merosxoʻrlik** yangi sinfga mavjud sinfdagi hamma narsadan foydalanish hamda nimanidir qoʻshish yoki oʻzgartirish imkonini beradi.",
+  "**Наследование** позволяет новому классу использовать всё из существующего класса и что-то добавлять или менять."
+ ],
+ [
+  "`Cat(Animal)` means Cat is a child of Animal: it gets all of Animal's methods, and can replace any of them.",
+  "`Cat(Animal)` — Cat Animal sinfining vorisi degani: u Animal sinfining barcha metodlarini oladi va ularning istalganini almashtira oladi.",
+  "`Cat(Animal)` означает, что Cat — потомок Animal: он получает все методы Animal и может заменить любой из них."
+ ],
+ [
+  "**JSON** is a text format for data that looks like Python dictionaries and lists. Websites and apps use it to send data.",
+  "**JSON** — Python lugʻatlari va roʻyxatlariga oʻxshaydigan maʼlumotlar uchun matn formati. Saytlar va ilovalar maʼlumot yuborish uchun undan foydalanadi.",
+  "**JSON** — текстовый формат данных, похожий на словари и списки Python. Сайты и приложения используют его, чтобы передавать данные."
+ ],
+ [
+  "`json.dumps()` turns Python data into JSON text; `json.loads()` turns JSON text back into Python data.",
+  "`json.dumps()` Python maʼlumotlarini JSON matniga aylantiradi; `json.loads()` esa JSON matnini qaytadan Python maʼlumotlariga aylantiradi.",
+  "`json.dumps()` превращает данные Python в текст JSON, а `json.loads()` — текст JSON обратно в данные Python."
+ ],
+ [
+  "ASCII and character codes",
+  "ASCII va belgilar kodlari",
+  "ASCII и коды символов"
+ ],
+ [
+  "Every character has a number code (**ASCII** for English letters, **Unicode** for every language and emoji).",
+  "Har bir belgining raqamli kodi bor (ingliz harflari uchun **ASCII**, barcha tillar va emoji uchun **Unicode**).",
+  "У каждого символа есть числовой код (**ASCII** — для английских букв, **Unicode** — для всех языков и эмодзи)."
+ ],
+ [
+  "`ord()` gives the code of a character, `chr()` the character for a code. Handy for simple ciphers like the Caesar cipher.",
+  "`ord()` belgining kodini, `chr()` esa kodga mos belgini beradi. Sezar shifri kabi oddiy shifrlar uchun qulay.",
+  "`ord()` даёт код символа, а `chr()` — символ по коду. Удобно для простых шифров вроде шифра Цезаря."
+ ],
+ [
+  "SyntaxError",
+  "SyntaxError",
+  "SyntaxError"
+ ],
+ [
+  "A **SyntaxError** means Python couldn't understand the grammar of your code, so it didn't run anything.",
+  "**SyntaxError** Python kodingiz grammatikasini tushuna olmaganini bildiradi, shuning uchun u hech narsani bajarmadi.",
+  "**SyntaxError** означает, что Python не понял грамматику вашего кода, поэтому ничего не выполнил."
+ ],
+ [
+  "Check the line it points to and the one before it: a missing `:`, an unclosed bracket or quote, or `=` instead of `==`.",
+  "U koʻrsatgan qatorni va undan oldingisini tekshiring: tushib qolgan `:`, yopilmagan qavs yoki qoʻshtirnoq, yoki `==` oʻrniga `=`.",
+  "Проверьте строку, на которую он указывает, и строку перед ней: пропущенное `:`, незакрытая скобка или кавычка, или `=` вместо `==`."
+ ],
+ [
+  "KeyError",
+  "KeyError",
+  "KeyError"
+ ],
+ [
+  "A **KeyError** means you asked a dictionary for a key it doesn't have.",
+  "**KeyError** lugʻatdan unda yoʻq kalitni soʻraganingizni bildiradi.",
+  "**KeyError** означает, что вы попросили у словаря ключ, которого в нём нет."
+ ],
+ [
+  "Check the spelling (keys are case-sensitive), test with `if key in d:`, or use `.get()` with a default.",
+  "Yozilishini tekshiring (kalitlarda katta-kichik harf farqlanadi), `if key in d:` bilan tekshiring yoki standart qiymat bilan `.get()` dan foydalaning.",
+  "Проверьте написание (в ключах важен регистр букв), проверяйте через `if key in d:` или используйте `.get()` со значением по умолчанию."
+ ],
+ [
+  "Python's version of an **array** is the **list**: an ordered collection you can change, written with square brackets.",
+  "Python’da **massiv**ning oʻrnini **roʻyxat** bosadi: kvadrat qavslar bilan yoziladigan, oʻzgartirish mumkin boʻlgan tartibli toʻplam.",
+  "В Python роль **массива** играет **список**: упорядоченный набор, который можно менять, записывается в квадратных скобках."
+ ],
+ [
+  "Lists can even hold different types together. For big number crunching, people use `numpy` arrays, but for learning a list is all you need.",
+  "Roʻyxatlar hatto turli turdagi qiymatlarni birga saqlay oladi. Katta hisob-kitoblar uchun `numpy` massivlaridan foydalaniladi, lekin oʻrganish uchun roʻyxat yetarli.",
+  "В списке можно хранить даже значения разных типов. Для больших вычислений используют массивы `numpy`, но для обучения списка достаточно."
+ ],
+ [
+  "Where to start learning Python",
+  "Python’ni oʻrganishni qayerdan boshlash kerak",
+  "С чего начать изучение Python"
+ ],
+ [
+  "Start right here: **lesson 1** of the course takes about five minutes and you don't need to install anything.",
+  "Aynan shu yerdan boshlang: kursning **1-darsi** taxminan besh daqiqa oladi va hech narsa oʻrnatish shart emas.",
+  "Начните прямо здесь: **урок 1** курса занимает около пяти минут, и ничего устанавливать не нужно."
+ ],
+ [
+  "Go in order: Module 1 (your first programs) → Module 2 (variables) → Module 3 (math) and so on. Do one lesson a day, type the examples yourself, and ask me whenever something is unclear. Open it at `/learn/m1-what-is-programming`.",
+  "Tartib bilan boring: 1-modul (birinchi dasturlaringiz) → 2-modul (oʻzgaruvchilar) → 3-modul (matematika) va hokazo. Kuniga bitta dars qiling, misollarni oʻzingiz yozing va biror narsa tushunarsiz boʻlsa, mendan soʻrang. Uni `/learn/m1-what-is-programming` da oching.",
+  "Идите по порядку: модуль 1 (первые программы) → модуль 2 (переменные) → модуль 3 (математика) и так далее. Проходите по уроку в день, набирайте примеры сами и спрашивайте меня, если что-то непонятно. Откройте его по адресу `/learn/m1-what-is-programming`."
  ]
 ];

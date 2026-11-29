@@ -1,4 +1,13 @@
 import { latinToCyrillic } from "@/i18n/translit";
+import { GLOSSARY } from "./glossary";
+import { HOWTOS } from "./howtos";
+import { REFERENCE } from "./reference";
+
+/** English/Python words PyBuddy knows (from its own topics), kept when typed inside an Uzbek sentence. */
+const KNOWN = new Set(
+  [...GLOSSARY, ...HOWTOS, ...REFERENCE].flatMap((g) => [g.title, ...g.keywords]).join(" ").toLowerCase().match(/[a-z_][a-z0-9_]*/g) ?? [],
+);
+for (const w of ["python", "pythonda", "and", "or", "not", "in", "is", "def", "class", "self", "json", "csv", "api", "fizzbuzz", "comprehension", "dict", "list", "tuple", "set", "string", "loop", "function", "variable", "array"]) KNOWN.add(w);
 
 /**
  * PyBuddy Lite matches English keywords. This turns a question written in Uzbek (Latin or
@@ -13,7 +22,7 @@ import { latinToCyrillic } from "@/i18n/translit";
 /** [stems, English]. Uzbek stems are written in Latin with ' for ʻ/ʼ; Cyrillic forms are made automatically. */
 const UZ_TERMS: [string[], string][] = [
   [["o'zgaruvchi"], "variable"], [["ro'yxat"], "list"], [["lug'at"], "dictionary"], [["kortej"], "tuple"],
-  [["to'plam"], "set"], [["sikl", "tsikl", "takrorla", "aylan"], "loop"], [["shart"], "if condition"],
+  [["to'plam"], "set"], [["sikl", "tsikl", "takrorla", "aylanib chiq", "aylanish"], "loop"], [["aylantir", "o'tkaz"], "convert"], [["shart"], "if condition"],
   [["funksiya", "funktsiya"], "function"], [["qaytar"], "return"], [["argument"], "argument"], [["parametr"], "parameter"],
   [["satr", "matn"], "string"], [["butun son"], "integer"], [["kasr", "o'nli"], "float"], [["son", "raqam"], "number"],
   [["mantiqiy"], "boolean"], [["fayl"], "file"], [["sinf", "klass"], "class"], [["obyekt", "ob'ekt"], "object"],
@@ -26,10 +35,22 @@ const UZ_TERMS: [string[], string][] = [
   [["sanani", "sanasi", "bugungi sana", "vaqt"], "datetime"], [["kalit"], "key"], [["qiymat"], "value"], [["qo'shish", "qo'shib", "qo'shsam", "qo'shaman", "qo'shing", "qo'shadi"], "add append"], [["o'chir"], "remove"],
   [["birlashtir"], "join"], [["ajrat"], "split"], [["almashtir"], "replace"], [["katta harf"], "upper"], [["kichik harf"], "lower"],
   [["chekinish", "otstup"], "indentation"], [["ikki nuqta"], "colon"], [["qo'shtirnoq"], "quotes"], [["f-satr"], "f-string"],
-  [["faylni o'qi", "fayldan o'qi", "o'qib ol"], "read"], [["faylga yoz", "yozib qo'y"], "write"], [["sanash", "sanab", "nechta"], "count"], [["yig'indi"], "sum"], [["eng katta", "maksimum"], "max"],
+  [["faylni o'qi", "fayldan o'qi", "o'qib ol"], "read"], [["faylga yoz", "yozib qo'y"], "write"], [["sanash", "sanab", "sanay", "sanasa", "nechta"], "count"], [["yig'indi"], "sum"], [["eng katta", "maksimum"], "max"],
   [["eng kichik", "minimum"], "min"], [["yaxlitla"], "round"], [["juft", "toq"], "even odd"], [["algoritm"], "algorithm"],
   [["sintaksis"], "syntax"], [["interpretator"], "interpreter"], [["kompilyator"], "compiler"], [["o'rnat"], "install"],
   [["psevdokod"], "pseudocode"], [["ko'rinish soha"], "scope"], [["inkapsulyatsiya"], "encapsulation"], [["polimorfizm"], "polymorphism"],
+  [["tub son", "tub ekan", "tubmi", "tub"], "prime"], [["palindrom"], "palindrome"], [["kalkulyator"], "calculator"],
+  [["karra", "ko'paytirish jadval"], "multiplication table"], [["fizzbuzz"], "fizzbuzz"], [["faktorial"], "factorial"],
+  [["fibonachchi", "fibonachi", "fibonacci"], "fibonacci"], [["teskari sana", "orqaga sana"], "countdown"], [["parol"], "password"],
+  [["o'yin"], "game"], [["o'rtacha"], "average"], [["unli"], "vowels"], [["so'zlarni sana", "so'zlar soni"], "count words"],
+  [["juft sonlar", "toq sonlar"], "even numbers"], [["o'rnini almashtir", "almashtiraman", "almashtirish"], "swap"],
+  [["oxirgi"], "last"], [["birinchi"], "first"], [["bo'sh joy"], "spaces"], [["bo'shligini", "bo'sh ekan", "bo'shmi"], "empty"],
+  [["yangi qatorsiz", "bir qatorda"], "no new line"], [["kut", "kutdir", "to'xtab tur", "pauza"], "sleep wait"],
+  [["dasturdan chiq", "dasturni to'xtat", "chiqib ket"], "exit program"], [["cheksiz"], "infinite loop"], [["ichma-ich", "ichki sikl"], "nested loop"],
+  [["gacha"], "numbers from 1 to"], [["xona", "xonagacha"], "round decimal"], [["ildiz"], "sqrt"], [["sonlar ro'yxat"], "list of numbers"],
+  [["qoldiqsiz bo'lin"], "divisible"], [["raqamlar yig'indi", "raqamlari yig'indi"], "sum of digits"], [["teskari son", "sonni teskari"], "reverse number"],
+  [["ikki son", "ikkita son"], "add two numbers"], [["standart qiymat"], "default value"], [["qayerdan boshla", "nimadan boshla", "boshlasam", "boshlay"], "where to start"],
+  [["izohlar", "ko'p qatorli izoh"], "multiline comment"], [["kalit bor", "kalit mavjud"], "key exists"],
   [["dasturlash", "dastur"], "programming"], [["kompyuter"], "computer"], [["matematika"], "math"], [["ishga kir", "ish top"], "job"],
 ];
 const RU_TERMS: [string[], string][] = [
@@ -51,7 +72,17 @@ const RU_TERMS: [string[], string][] = [
   [["миним", "наименьш", "самое маленькое"], "min"], [["округл"], "round"], [["чётн", "четн", "нечётн", "нечетн"], "even odd"],
   [["алгоритм"], "algorithm"], [["синтаксис"], "syntax"], [["интерпретатор"], "interpreter"], [["компилятор"], "compiler"],
   [["установ"], "install"], [["псевдокод"], "pseudocode"], [["область видимост"], "scope"], [["инкапсуляц"], "encapsulation"],
-  [["полиморфизм"], "polymorphism"], [["программир", "программ"], "programming"], [["математик"], "math"], [["найти работу", "устроиться"], "job"],
+  [["полиморфизм"], "polymorphism"], [["прост"], "prime"], [["палиндром"], "palindrome"], [["калькулятор"], "calculator"],
+  [["таблиц умнож", "таблицу умнож", "умножени"], "multiplication table"], [["факториал"], "factorial"], [["фибоначчи"], "fibonacci"],
+  [["обратный отсчёт", "обратный отсчет"], "countdown"], [["парол"], "password"], [["игр"], "game"], [["средн"], "average"],
+  [["гласн"], "vowels"], [["посчитать слова", "количество слов", "слова в предложении"], "count words"], [["чётные числа", "четные числа", "нечётные числа"], "even numbers"],
+  [["поменять местами", "поменять значения"], "swap"], [["последн"], "last"], [["перв"], "first"], [["пробел"], "spaces"], [["пуст"], "empty"],
+  [["без перевода строки", "в одну строку", "на одной строке"], "no new line"], [["пауз", "подожд", "задержк", "ждать"], "sleep wait"],
+  [["выйти из программ", "завершить программ", "остановить программ"], "exit program"], [["бесконечн"], "infinite loop"], [["вложенн"], "nested loop"],
+  [["корень"], "sqrt"], [["лямбд"], "lambda"], [["генератор списк", "списковое включение"], "list comprehension"], [["по значению"], "sort by value"],
+  [["сумма цифр", "сумму цифр"], "sum of digits"], [["перевернуть число"], "reverse number"], [["два числа", "двух чисел"], "add two numbers"],
+  [["по умолчанию"], "default value"], [["с чего начать"], "where to start"], [["многострочн"], "multiline comment"], [["ключ есть", "есть ли ключ"], "key exists"],
+  [["json"], "json"], [["csv"], "csv"], [["программир", "программ"], "programming"], [["математик"], "math"], [["найти работу", "устроиться"], "job"],
 ];
 
 /** Whole-message intents, checked in order. The English text is what the engine already understands. */
@@ -73,12 +104,17 @@ const INTENTS: [RegExp, string][] = [
   [/(ishlamayapti|ishlamadi|ishlamaydi|xato beryapti|xato chiqyapti|xatoni top|tuzat|не работает|не запускается|выдаёт ошибку|выдает ошибку|исправь|найди ошибку)/, "it doesn't work, fix it"],
   [/(tushuntir|izohla|izoh ber|nima qiladi|объясни|растолкуй|что делает)/, "explain"],
   [/(farqi|farq nima|solishtir|разница|отличие|отличается|сравни)/, "difference between"],
+  [/(dastur\w* .*(chiq(aman|ish|ib|sam)|to'xtat)|выйти из|выход из программ)/, "exit program"],
+  [/(so'z\w* .*sana|so'zlar soni|слов[а]? в предложени|количество слов)/, "count words"],
   [/(qanday|qilib|qilsa bo'ladi|как )/, "how do I"],
   [/(nima\b|nimadir|nima degani|что такое|что это|что значит)/, "what is"],
 ];
 
 const APOS = /[ʻʼ‘’`´']/g;
-const norm = (s: string) => s.toLowerCase().replace(APOS, "'").replace(/ё/g, "е");
+const LOOKALIKE: Record<string, string> = { a: "а", c: "с", e: "е", k: "к", m: "м", o: "о", p: "р", t: "т", x: "х", y: "у", };
+/** "фактoриал" typed with a Latin o: inside a Cyrillic word, Latin look-alike letters become Cyrillic. */
+const fixMixed = (s: string) => s.replace(/[\p{L}]+/gu, (w) => (/[а-яўқғҳ]/.test(w) && /[a-z]/.test(w) ? w.replace(/[aceikmoptxy]/g, (ch) => LOOKALIKE[ch] ?? ch) : w));
+const norm = (s: string) => fixMixed(s.toLowerCase()).replace(APOS, "'").replace(/ё/g, "е");
 const variants = (stem: string) => {
   const s = stem.replace(/'/g, "ʻ");
   return [stem, norm(latinToCyrillic(s))];
@@ -91,7 +127,7 @@ const toLatin = (s: string) => s.replace(/[а-яўқғҳ]/g, (ch) => CYR2LAT[ch]
 const UZ_CYR_ONLY = /[ўқғҳ]/;
 
 const hasLatinWords = (s: string) => /[a-z]{3,}/i.test(s.replace(/`[^`]*`/g, ""));
-const isEnglish = (s: string) => !/[а-яёўқғҳ]/i.test(s) && !/\b(nima|qanday|qilib|uchun|bilan|emas|kerak|menga|nega|tushun|salom|rahmat|raxmat|misol|mashq|qilaman|qiladi|haqida|qachon|yana|batafsil|ishlamay|sikl|funksiya|satr|xato|maslahat|soddaroq|tushuntir)\w*|[oOgG][ʻ'‘’]/i.test(s.replace(/```[\s\S]*?```|`[^`]*`|(["']).*?\1/g, " "));
+const isEnglish = (s: string) => !/[а-яёўқғҳ]/i.test(s) && !/\b(nima|qanday|qilib|uchun|bilan|emas|kerak|menga|nega|tushun|salom|rahmat|raxmat|misol|mashq|qilaman|qiladi|haqida|qachon|yana|batafsil|ishlamay|sikl|funksiya|satr|xato|maslahat|soddaroq|tushuntir|yaxlitla|xona|gacha|aylantir|tekshir|topaman|chiqar|yozaman|sanay|olaman|beraman|ishlat|yasa|qanaqa|qaysi|nechta|bormi|mumkinmi|qilsam|boshla|o'rgan)\w*|[oOgG][ʻ'‘’]/i.test(s.replace(/```[\s\S]*?```|`[^`]*`|(["']).*?\1/g, " "));
 
 /** Quiz answers typed in Cyrillic: А, Б, В, С… → A, B, C */
 const CYR_LETTER: Record<string, string> = { а: "A", б: "B", в: "B", с: "C", ц: "C", д: "D", е: "E" };
@@ -117,9 +153,24 @@ export function understand(message: string): string {
     const re = new RegExp(`(^|[^\\p{L}])${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u");
     if (re.test(raw)) en.split(" ").forEach((w) => words.add(w));
   }
+  // Python/English words typed in the sentence ("enumerate nima", "что такое json").
+  for (const w of message.toLowerCase().match(/[a-z_][a-z0-9_]*/g) ?? []) if (KNOWN.has(w) || (russian && w.length > 1)) words.add(w);
   // Keep code, Python names and error names that were typed as they are.
   const kept = message.match(/```[\s\S]*?```|`[^`]+`|\b[A-Z][A-Za-z]*(?:Error|Exception)\b|\.?[a-z_]+\(\)|\b(?:for|while|if|elif|else|def|class|return|lambda|import|print|input|range|len|list|dict|set|tuple|str|int|float|bool|try|except|break|continue|pass|yield|None|True|False)\b|\d+/g) ?? [];
-  const english = [...parts, ...words, ...kept].join(" ").trim();
+  // Operators the learner asks about ("= va == farqi", "что значит //").
+  const ops = message.replace(/```[\s\S]*?```/g, " ").match(/(?<![\w=!<>*\/%+-])(==|!=|<=|>=|\/\/|\*\*|\+=|-=|[=%<>*\/+-])(?![\w=!<>*\/%+-])/g) ?? [];
+  // "satrni roʻyxatga aylantir", "превратить строку в список": keep the direction (string → list).
+  const conv = /(\S+?)(?:ni)? (\S+?)(?:ga|ka|qa) (?:qanday )?(?:aylantir|o'tkaz)/.exec(latin) ?? /(?:преврат|преобраз|перевест|конверт)\S* (\S+) в (\S+)/.exec(raw);
+  if (conv) {
+    const termOf = (w: string) => index.find(([stem]) => w.startsWith(stem))?.[1].split(" ")[0];
+    const from = termOf(conv[1]), to = termOf(conv[2]);
+    if (from && to) return `how to convert ${from} to ${to}`;
+  }
+  if (parts.includes("difference between")) {
+    const items = [...ops, ...[...words].filter((w) => !["what", "is"].includes(w))];
+    if (items.length >= 2) return `difference between ${items[0]} and ${items[1]}`;
+  }
+  const english = [...parts, ...words, ...ops, ...kept].join(" ").trim();
   if (!english) return message;
   // A message with code keeps its code on its own lines so the code reader still finds it.
   return /```/.test(message) || (!hasLatinWords(message.replace(/[`'ʻʼ]/g, "")) && /\n/.test(message)) ? `${parts.join(" ")}\n${message}` : english;
