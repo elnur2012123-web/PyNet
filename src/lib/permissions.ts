@@ -8,6 +8,7 @@ export const PERMISSIONS = [
   { id: "edit_problems", label: "Edit problems", hint: "Change any problem's text, languages, limits and tests" },
   { id: "review_cheating", label: "Review cheating", hint: "Use the cheat detector (banning there also needs \"Ban users\")" },
   { id: "manage_roles", label: "Manage roles", hint: "Create/edit roles and give or remove roles ranked below their own" },
+  { id: "post_announcements", label: "Post announcements", hint: "Post news to everyone: in the bell and, if wanted, as a banner on every page" },
   { id: "give_plans", label: "Give plans", hint: "Give users Pro or Max for a month or a year (for payments made outside the site)" },
   { id: "read_suggestions", label: "Read suggestions", hint: "See and answer suggestions sent with the suggestion bot" },
 ] as const;

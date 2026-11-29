@@ -1,0 +1,121 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BellRing, Loader2, Megaphone, Send, Trash2, X } from "lucide-react";
+import { useLocale, useT } from "@/components/i18n/LocaleProvider";
+import { LOCALES } from "@/i18n/locales";
+
+interface A { id: string; body: string; created_at: string }
+const seenKey = (id: number) => `pynest-contest-ann-${id}`;
+const readSeen = (id: number) => { try { return localStorage.getItem(seenKey(id)) ?? ""; } catch { return ""; } };
+const writeSeen = (id: number, v: string) => { try { localStorage.setItem(seenKey(id), v); } catch { /* ignore */ } };
+
+/**
+ * Announcements of one round, on every page of it. While the round runs, new ones are
+ * fetched every 20 seconds and pop up so contestants on a problem page notice them.
+ */
+export function ContestAnnouncements({ contestId, running, canPost }: { contestId: number; running: boolean; canPost: boolean }) {
+  const tx = useT();
+  const locale = useLocale();
+  const [list, setList] = useState<A[]>([]);
+  const [seen, setSeen] = useState<string>("");
+  const [toast, setToast] = useState<A | null>(null);
+  const [all, setAll] = useState(false);
+  const first = useRef(true);
+
+  const load = useCallback(async () => {
+    const r = await fetch(`/api/announcements?contest=${contestId}&lang=${locale}`, { cache: "no-store" }).catch(() => null);
+    if (!r?.ok) return;
+    const items = ((await r.json()).announcements ?? []) as A[];
+    setList((old) => {
+      if (!first.current && items[0] && !old.some((o) => o.id === items[0].id)) setToast(items[0]);
+      return items;
+    });
+    first.current = false;
+  }, [contestId, locale]);
+
+  useEffect(() => {
+    setSeen(readSeen(contestId));
+    load();
+    if (!running) return;
+    const t = setInterval(() => { if (document.visibilityState === "visible") load(); }, 20_000);
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    return () => { clearInterval(t); window.removeEventListener("focus", onFocus); };
+  }, [contestId, running, load]);
+
+  // Whatever is on screen counts as read next time.
+  useEffect(() => { if (list[0]) writeSeen(contestId, list[0].created_at); }, [list, contestId]);
+
+  // ---- staff
+  const [text, setText] = useState("");
+  const [lang, setLang] = useState<string>(locale);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const send = async (body: Record<string, unknown>) => {
+    setBusy(true); setErr("");
+    const r = await fetch("/api/admin/announcements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (!r.ok) { setErr(j.error || "Request failed"); return false; }
+    first.current = true; // don't pop up your own post
+    await load();
+    return true;
+  };
+  const post = async () => { if (text.trim() && (await send({ action: "contest_post", contestId, body: text, lang }))) setText(""); };
+  const remove = (id: string) => { if (confirm("Delete this announcement?")) send({ action: "contest_delete", id }); };
+
+  if (!list.length && !canPost) return null;
+  const shown = all ? list : list.slice(0, 3);
+  return (
+    <>
+      <section className="card border-accent/30 p-4" aria-label={tx("Announcements")}>
+        <h2 className="flex items-center gap-2 text-sm font-semibold"><Megaphone className="h-4 w-4 text-accent" /> {tx("Announcements")}</h2>
+        {list.length > 0 && (
+          <ul className="mt-2 space-y-2">
+            {shown.map((a) => (
+              <li key={a.id} className="flex items-start gap-2 rounded-xl bg-accent/5 px-3 py-2 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="whitespace-pre-line break-words">{a.body}</p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {new Date(a.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                    {seen && a.created_at > seen && <span className="chip ml-2 !py-0 text-accent">{tx("New")}</span>}
+                  </p>
+                </div>
+                {canPost && <button onClick={() => remove(a.id)} className="text-muted hover:text-danger" aria-label="Delete announcement" title="Delete"><Trash2 className="h-4 w-4" /></button>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {list.length > 3 && <button onClick={() => setAll(!all)} className="link mt-2 text-xs">{all ? tx("Show less") : `${tx("Show all")} (${list.length})`}</button>}
+        {canPost && (
+          <div className="mt-3 space-y-2 border-t border-border pt-3">
+            <textarea className="input min-h-16 w-full text-sm" maxLength={1000} placeholder="Write to everyone in this round, e.g. “Problem C: n can be 0. The tests are fixed.”" value={text} onChange={(e) => setText(e.target.value)} />
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-1.5 text-xs text-muted">Written in
+                <select className="input !py-1 text-xs" value={lang} onChange={(e) => setLang(e.target.value)}>
+                  {LOCALES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+                </select>
+              </label>
+              <button className="btn-primary btn-sm ml-auto" disabled={busy || !text.trim()} onClick={post}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Post to the round</button>
+            </div>
+            {err && <p className="text-xs text-danger">{err}</p>}
+            <p className="text-xs text-muted">Only staff who can host contests see this box. Contestants see new posts within 20 seconds.</p>
+          </div>
+        )}
+      </section>
+
+      {toast && (
+        <div role="alert" className="fixed bottom-4 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] animate-fade-up rounded-2xl border border-accent/40 bg-surface p-4 shadow-xl">
+          <div className="flex items-start gap-3">
+            <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{tx("New announcement")}</p>
+              <p className="mt-1 whitespace-pre-line break-words text-sm">{toast.body}</p>
+            </div>
+            <button onClick={() => setToast(null)} className="text-muted hover:text-fg" aria-label={tx("Close")}><X className="h-4 w-4" /></button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -12,6 +12,8 @@ import { Handle } from "@/components/arena/Handle";
 import { contestPhase, endsAt } from "@/lib/server/arena";
 import { DivisionChip } from "@/components/arena/DivisionChip";
 import { divisionOf } from "@/lib/arena/divisions";
+import { getStaff } from "@/lib/server/moderation";
+import { ContestAnnouncements } from "@/components/announcements/ContestAnnouncements";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +23,12 @@ export default async function ContestLayout({ children, params }: { children: Re
   if (!data) notFound();
   const { contest: c } = data;
   const phase = contestPhase(c);
+  const canPost = Boolean(data.me && (await getStaff().catch(() => null))?.can("host_contests"));
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
       <div className="min-w-0 space-y-4">
         <ContestTabs id={c.id} started={phase !== "upcoming"} />
+        <ContestAnnouncements contestId={c.id} running={phase === "running"} canPost={canPost} />
         {children}
       </div>
       <aside className="space-y-4">

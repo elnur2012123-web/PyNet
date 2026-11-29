@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { UpdateEntry } from "@/content/updates";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const SEEN_KEY = "pn-updates-seen";
 const POPUP_KEY = "pn-updates-popup";
@@ -23,10 +24,11 @@ export function UpdatesProvider({ children }: { children: React.ReactNode }) {
   const [updates, setUpdates] = useState<UpdateEntry[]>([]);
   const [seen, setSeen] = useState<string | null>(null);
   const [popup, setPopup] = useState<UpdateEntry | null>(null);
+  const locale = useLocale();
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/updates").then((r) => r.json()).then((d: { updates: UpdateEntry[] }) => {
+    fetch(`/api/updates?lang=${locale}`).then((r) => r.json()).then((d: { updates: UpdateEntry[] }) => {
       if (!alive) return;
       const list = d.updates ?? [];
       setUpdates(list);
@@ -43,7 +45,7 @@ export function UpdatesProvider({ children }: { children: React.ReactNode }) {
       if (newest && newest.date > lastSeen && newest.date > popupSeen) setPopup(newest);
     }).catch(() => {});
     return () => { alive = false; };
-  }, []);
+  }, [locale]);
 
   const markAllRead = useCallback(() => {
     if (!updates[0]) return;

@@ -16,6 +16,7 @@ import { UserMenu } from "./UserMenu";
 import { UpdatesBell } from "@/components/updates/UpdatesBell";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { FloatingTutor } from "@/components/tutor/FloatingTutor";
+import { SiteBanner } from "@/components/announcements/SiteBanner";
 import { formatXp } from "@/lib/xp";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 
@@ -186,6 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
       )}
+      <SiteBanner />
       <main id="main" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
       <FloatingTutor />
     </div>

@@ -216,3 +216,23 @@ export async function localizeProblemTitles(locale: Locale, rows: { id: number; 
   }
   return out;
 }
+
+/**
+ * User-written text (announcements) in the reader's language. Text written in English is
+ * machine-translated; Uzbek Latin becomes Cyrillic; anything else is shown as written.
+ */
+export async function localizeWritten<R>(locale: Locale, rows: R[], fields: (keyof R)[], langOf: (r: R) => string): Promise<R[]> {
+  const english = rows.filter((r) => (langOf(r) || "en") === "en");
+  const tr = await translateTexts(locale, english.flatMap((r) => fields.map((f) => String(r[f] ?? ""))));
+  return rows.map((r) => {
+    const lang = langOf(r) || "en";
+    const out = { ...r };
+    for (const f of fields) {
+      const v = String(r[f] ?? "");
+      if (!v || lang === locale) continue;
+      if (lang === "en") (out[f] as unknown) = tr.get(v) ?? v;
+      else if (lang === "uz" && locale === "uz-Cyrl") (out[f] as unknown) = latinToCyrillic(v);
+    }
+    return out;
+  });
+}

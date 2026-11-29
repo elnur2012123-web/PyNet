@@ -68,4 +68,9 @@ export const T9: [string, string, string][] = [
   ["Given by PyNest", "PyNest tomonidan berilgan", "Выдан PyNest"],
   ["Plan ends on", "Tarif tugash sanasi", "Тариф действует до"],
   ["Your plan was given by PyNest and doesn't renew by itself. You keep {plan} until {date}.", "Tarifingiz PyNest tomonidan berilgan va oʻzi uzaytirilmaydi. {plan} tarifi {date} gacha amal qiladi.", "Ваш тариф выдан PyNest и не продлевается сам. {plan} действует до {date}."],
+  // announcements
+  ["Announcements", "Eʼlonlar", "Объявления"],
+  ["New announcement", "Yangi eʼlon", "Новое объявление"],
+  ["Show all", "Hammasini koʻrsatish", "Показать все"],
+  ["Show less", "Kamroq koʻrsatish", "Свернуть"],
 ];

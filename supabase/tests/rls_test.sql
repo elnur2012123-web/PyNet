@@ -635,3 +635,47 @@ end $$;
 update subscriptions set plan = 'FREE', status = 'active', payment_provider = null, cancel_at_period_end = false, billing_interval = null, current_period_end = null
  where user_id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222');
 select 'MANUAL PLAN TESTS PASSED' as result;
+
+-- announcements (migration 0022)
+reset role;
+insert into announcements (id, title, published, banner, banner_until) values
+  ('a0000000-0000-0000-0000-000000000001', 'bell only', true, false, null),
+  ('a0000000-0000-0000-0000-000000000002', 'banner live', false, true, now() + interval '1 day'),
+  ('a0000000-0000-0000-0000-000000000003', 'banner over', false, true, now() - interval '1 minute');
+insert into contests (id, title, starts_at, duration_minutes) values (99002, 'Announce test', now() + interval '1 day', 60);
+insert into contest_announcements (contest_id, body, lang) values (99002, 'Problem C: n can be 0.', 'en');
+set role anon;
+do $$ begin
+  if (select count(*) from announcements where id::text like 'a0000000%') <> 2 then raise exception 'anon should see the bell one and the live banner only'; end if;
+  if exists (select 1 from announcements where title = 'banner over') then raise exception 'ended banner visible'; end if;
+  if (select count(*) from contest_announcements where contest_id = 99002) <> 1 then raise exception 'contest announcement not readable'; end if;
+  begin
+    insert into announcements (title) values ('hack');
+    raise exception 'anon posted an announcement';
+  exception when insufficient_privilege then null; end;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  begin
+    insert into contest_announcements (contest_id, body) values (99002, 'fake');
+    raise exception 'user posted a contest announcement';
+  exception when insufficient_privilege then null; end;
+  begin
+    delete from contest_announcements where contest_id = 99002;
+  exception when insufficient_privilege then null; end;
+  begin
+    update announcements set title = 'changed' where id = 'a0000000-0000-0000-0000-000000000001';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+do $$ begin
+  if (select count(*) from contest_announcements where contest_id = 99002) <> 1 then raise exception 'user deleted a contest announcement'; end if;
+  if (select title from announcements where id = 'a0000000-0000-0000-0000-000000000001') <> 'bell only' then raise exception 'user changed an announcement'; end if;
+  if not ('post_announcements' = any(public.all_permissions())) then raise exception 'post_announcements missing'; end if;
+  if not exists (select 1 from roles where id = 'founder' and 'post_announcements' = any(permissions)) then raise exception 'founder cannot announce'; end if;
+  if not exists (select 1 from roles where id = 'admin' and 'post_announcements' = any(permissions)) then raise exception 'admin cannot announce'; end if;
+end $$;
+delete from contests where id = 99002;
+delete from announcements where id::text like 'a0000000%';
+select 'BANNER AND CONTEST ANNOUNCEMENT TESTS PASSED' as result;
