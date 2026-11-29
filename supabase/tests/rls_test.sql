@@ -891,3 +891,29 @@ delete from contests where id = 99013;
 delete from submissions where problem_id = 99013;
 delete from problems where id = 99013;
 select 'KICK TESTS PASSED' as result;
+
+-- staff always see code (migration 0030)
+reset role;
+insert into problems (id, title, statement, rating, visibility) values (99014, 'Staff view', 'x', 800, 'public');
+insert into contests (id, title, starts_at, duration_minutes) values (99014, 'Live', now() - interval '5 minutes', 60);
+insert into contest_problems (contest_id, letter, problem_id) values (99014, 'A', 99014);
+insert into submissions (user_id, problem_id, contest_id, code, verdict, tests_total) values ('22222222-2222-2222-2222-222222222222', 99014, 99014, 'bob live code', 'OK', 1);
+update profiles set role = 'founder' where id = '11111111-1111-1111-1111-111111111111';
+insert into contest_registrations (contest_id, user_id) values (99014, '11111111-1111-1111-1111-111111111111');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if (select code from get_submission((select id from submissions where problem_id = 99014))) is distinct from 'bob live code' then raise exception 'founder registered in a live round cannot see code'; end if;
+end $$;
+reset role;
+update profiles set role = 'user' where id = '11111111-1111-1111-1111-111111111111';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if (select code from get_submission((select id from submissions where problem_id = 99014))) is not null then raise exception 'normal contestant saw live code'; end if;
+end $$;
+reset role;
+delete from contests where id = 99014;
+delete from submissions where problem_id = 99014;
+delete from problems where id = 99014;
+select 'STAFF CODE VIEW TESTS PASSED' as result;
