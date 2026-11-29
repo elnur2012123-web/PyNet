@@ -6,7 +6,9 @@ let pyodide = null;
 let currentId = null;
 let outLen = 0;
 let outputLimit = 100_000;
-const decoder = new TextDecoder();
+// One streaming decoder per stream, so a character split across two writes (Cyrillic, emoji…)
+// is never garbled.
+const decoders = { stdout: new TextDecoder(), stderr: new TextDecoder() };
 
 const PRELUDE = `
 import builtins, sys, os
@@ -52,16 +54,20 @@ function post(msg) {
   self.postMessage(msg);
 }
 
+function emit(stream, text) {
+  if (!text) return;
+  if (outLen < outputLimit) {
+    const room = outputLimit - outLen;
+    const chunk = text.length > room ? text.slice(0, room) + "\n[output truncated]\n" : text;
+    outLen += text.length;
+    post({ type: stream, id: currentId, text: chunk });
+  }
+}
+
 function makeWriter(stream) {
   return {
     write(buf) {
-      const text = decoder.decode(buf);
-      if (outLen < outputLimit) {
-        const room = outputLimit - outLen;
-        const chunk = text.length > room ? text.slice(0, room) + "\n[output truncated]\n" : text;
-        outLen += text.length;
-        post({ type: stream, id: currentId, text: chunk });
-      }
+      emit(stream, decoders[stream].decode(buf, { stream: true }));
       return buf.length;
     },
   };
@@ -104,9 +110,30 @@ function parseError(err, userLines) {
   return { type, message, line, traceback };
 }
 
+/**
+ * Push out everything the program printed. Must happen BEFORE "done" is reported: output printed
+ * without a final newline (print(x, end=" "), sys.stdout.write("5")) waits in Python's buffer, and
+ * reporting "done" first lost it — correct solutions got Wrong answer unless they ended with print().
+ */
+function flushOutput() {
+  try {
+    pyodide.runPython(`
+import sys
+for _s in (sys.stdout, sys.stderr, sys.__stdout__, sys.__stderr__):
+    try:
+        _s.flush()
+    except Exception:
+        pass
+`);
+  } catch {}
+  for (const stream of ["stdout", "stderr"]) emit(stream, decoders[stream].decode());
+}
+
 async function run({ id, code, inputs, echo, append, stdin, maxOutput }) {
   currentId = id;
   outLen = 0;
+  decoders.stdout = new TextDecoder();
+  decoders.stderr = new TextDecoder();
   outputLimit = maxOutput || 100_000;
   let ns;
   try {
@@ -119,17 +146,18 @@ async function run({ id, code, inputs, echo, append, stdin, maxOutput }) {
     const started = performance.now();
     try {
       pyodide.runPython(full, { globals: ns, filename: "main.py" });
-      post({ type: "done", id, ok: true, ms: performance.now() - started });
+      const ms = performance.now() - started;
+      flushOutput();
+      post({ type: "done", id, ok: true, ms });
     } catch (err) {
-      post({ type: "done", id, ok: false, error: parseError(err, userLines), ms: performance.now() - started });
+      const ms = performance.now() - started;
+      flushOutput(); // output printed before the error still counts
+      post({ type: "done", id, ok: false, error: parseError(err, userLines), ms });
     }
   } catch (err) {
     post({ type: "done", id, ok: false, error: { type: "InternalError", message: String(err), line: null, traceback: String(err) }, ms: 0 });
   } finally {
     if (ns) ns.destroy();
-    try {
-      pyodide.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()");
-    } catch {}
   }
 }
 
