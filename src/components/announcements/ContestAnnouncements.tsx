@@ -111,7 +111,7 @@ export function ContestAnnouncements({ contestId, running, canPost }: { contestI
       </section>
 
       {toast && (
-        <div role="alert" className="fixed bottom-4 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] animate-fade-up rounded-2xl border border-accent/40 bg-surface p-4 shadow-xl">
+        <div role="alert" className="fixed bottom-20 right-4 z-[62] w-[min(24rem,calc(100vw-2rem))] animate-fade-up sm:right-6 rounded-2xl border border-accent/40 bg-surface p-4 shadow-xl">
           <div className="flex items-start gap-3">
             <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
             <div className="min-w-0 flex-1">

@@ -32,10 +32,9 @@ export function FloatingTutor() {
         </div>
       )}
       <button onClick={() => { setMounted(true); setOpen((o) => !o); }}
-        className="fixed bottom-5 right-5 z-[61] flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent2 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-[1.03] sm:right-6"
-        aria-label={open ? tx("Close PyBuddy") : tx("Open PyBuddy tutor")} aria-expanded={open}>
-        {open ? <X className="h-5 w-5" /> : <Bot className="h-5 w-5" />}
-        <span className="hidden sm:inline">{open ? tx("Close") : tx("Ask PyBuddy")}</span>
+        className="fixed bottom-5 right-5 z-[61] grid h-12 w-12 place-items-center rounded-full bg-gradient-to-r from-accent to-accent2 text-white shadow-lg transition hover:scale-105 sm:right-6"
+        aria-label={open ? tx("Close PyBuddy") : tx("Open PyBuddy tutor")} title={open ? tx("Close PyBuddy") : "PyBuddy"} aria-expanded={open}>
+        {open ? <X className="h-5 w-5" /> : <Bot className="h-6 w-6" />}
       </button>
     </>
   );
