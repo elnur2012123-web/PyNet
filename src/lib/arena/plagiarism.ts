@@ -70,3 +70,31 @@ export function similarity(a: Fingerprint, b: Fingerprint) {
 /** Programs shorter than this are too small to judge (everyone writes `print(a + b)` the same way). */
 export const MIN_TOKENS = 30;
 export const SIMILAR_AT = 85;
+
+/** How many of a problem's solutions contain each 5-gram (to tell boilerplate from real overlap). */
+export function gramFrequency(fps: Fingerprint[]) {
+  const df = new Map<string, number>();
+  for (const f of fps) for (const g of f.grams) df.set(g, (df.get(g) ?? 0) + 1);
+  return df;
+}
+
+/**
+ * Smarter comparison for one problem's solutions:
+ *  - pieces that most solutions share (fast-input templates, the natural loop) are ignored,
+ *    and rarer shared pieces count more;
+ *  - containment catches a copy padded with junk code: if most of the smaller program
+ *    appears inside the bigger one, the padding doesn't hide it.
+ * Returns 0–100 for each, plus how many distinctive pieces were shared.
+ */
+export function compareInGroup(a: Fingerprint, b: Fingerprint, df: Map<string, number>, total: number) {
+  if (a.flat === b.flat) return { score: 100, containment: 100, shared: a.grams.size };
+  const boiler = (g: string) => total >= 4 && (df.get(g) ?? 0) / total >= 0.6;
+  const weight = (g: string) => Math.log(1 + total / Math.max(1, df.get(g) ?? 1));
+  let common = 0, wCommon = 0, wA = 0, wB = 0, sizeA = 0, sizeB = 0;
+  for (const g of a.grams) if (!boiler(g)) { sizeA++; wA += weight(g); if (b.grams.has(g)) { common++; wCommon += weight(g); } }
+  for (const g of b.grams) if (!boiler(g)) { sizeB++; wB += weight(g); }
+  if (!sizeA || !sizeB) return { score: 0, containment: 0, shared: 0 };
+  const score = Math.round((100 * wCommon) / Math.max(1e-9, wA + wB - wCommon));
+  const containment = Math.round((100 * common) / Math.min(sizeA, sizeB));
+  return { score, containment, shared: common };
+}

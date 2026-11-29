@@ -71,7 +71,7 @@ export async function POST(req: Request) {
     await finalizeFinishedContests(); // ratings may be waiting for this review
   };
   const { data: tp } = target ? await admin.from("profiles").select("username").eq("id", target).maybeSingle() : { data: null };
-  const reason = `Cheating: ${f.kind === "similar_code" ? `copied code (${f.score}% match)` : "suspiciously fast solve"}${f.contest_id ? ` in round #${f.contest_id}` : ""}`;
+  const reason = `Cheating: ${f.kind === "similar_code" ? `copied code (${f.score}% match)` : f.kind === "ai_suspect" ? "AI-written solution" : "suspiciously fast solve"}${f.contest_id ? ` in round #${f.contest_id}` : ""}`;
 
   if (body.action === "dismiss") {
     await close();

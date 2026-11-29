@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Play, Send, XCircle } from "lucide-react";
 import { CodeEditor } from "@/components/editor/CodeEditor";
+import { useEditorTelemetry } from "./useEditorTelemetry";
 import { RuntimeBadge } from "@/components/editor/PythonRunner";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { useToast } from "@/components/ui/Toast";
@@ -78,6 +79,7 @@ export function SolvePanel({ problemId, contestId, examples, timeLimitMs, contes
   const [result, setResult] = useState<{ id: number; verdict: string; failedTest: number | null; timeMs: number } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [mine, setMine] = useState<MySub[] | null>(null);
+  const telemetry = useEditorTelemetry(contestRunning && contestId !== undefined);
 
   useEffect(() => {
     try { const l = localStorage.getItem("pynest-arena-lang"); if (l === "cpp" || l === "python") setLang(l); } catch {}
@@ -141,11 +143,12 @@ export function SolvePanel({ problemId, contestId, examples, timeLimitMs, contes
       setProgress("Judging…");
       const s = await fetch("/api/arena/submit", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problemId, contestId: contestId ?? null, code, results, language: lang }),
+        body: JSON.stringify({ problemId, contestId: contestId ?? null, code, results, language: lang, telemetry: contestId ? telemetry.snapshot() : undefined }),
       });
       const sj = await s.json();
       if (!s.ok) throw new Error(sj.error || "Submission failed");
       setResult(sj);
+      if (contestId) telemetry.reset();
       if (sj.xp > 0) toast({ kind: "success", title: `Accepted! +${sj.xp} XP`, body: tx("First solve of this problem.") });
       for (const id of sj.achievements ?? []) {
         const a = achievementById(id);
@@ -174,7 +177,9 @@ export function SolvePanel({ problemId, contestId, examples, timeLimitMs, contes
           </div>
           {lang === "python" ? <RuntimeBadge /> : <CppBadge />}
         </div>
-        <CodeEditor language={lang} value={code} onChange={setCode} minHeight="280px" maxHeight="560px" onRun={runExamples} ariaLabel="Solution code" />
+        <div {...telemetry.handlers}>
+          <CodeEditor language={lang} value={code} onChange={setCode} minHeight="280px" maxHeight="560px" onRun={runExamples} ariaLabel="Solution code" />
+        </div>
         <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
           <button className="btn-secondary btn-sm" onClick={runExamples} disabled={!!busy}>
             {busy === "examples" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} <T k="Run examples" /></button>

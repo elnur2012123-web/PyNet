@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Ban, Check, Code2, Loader2, ScanSearch, ShieldAlert, UserX } from "lucide-react";
+import { Ban, Bot, Check, Code2, Loader2, ScanSearch, ShieldAlert, UserX } from "lucide-react";
 import { rankFor } from "@/lib/arena/rank";
 
 interface U { id: string; username: string; rating: number | null }
 interface Flag {
-  id: number; kind: "similar_code" | "fast_solve"; severity: "low" | "medium" | "high"; contest_id: number | null; problem_id: number | null;
+  id: number; kind: "similar_code" | "fast_solve" | "ai_suspect"; severity: "low" | "medium" | "high"; contest_id: number | null; problem_id: number | null;
   submission_id: number | null; other_submission_id: number | null; score: number; details: string; status: string; created_at: string;
   user: U | null; other: U | null; code: string | null; otherCode: string | null; contest: string | null;
 }
@@ -50,7 +50,7 @@ export function CheatDetector({ canBan = true }: { canBan?: boolean }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 font-semibold"><ShieldAlert className="h-4 w-4 text-danger" /> Cheat detector</h3>
-          <p className="text-xs text-muted">Every round is scanned automatically when it ends. Copies are found even if variables are renamed, spacing changed or comments added. Ratings wait until medium/high flags are reviewed (max 48 h).</p>
+          <p className="text-xs text-muted">Every round is scanned automatically when it ends. It finds copies (even with renamed variables, changed spacing, comments or extra junk code; code most contestants share is ignored), impossibly fast solves, and solutions that look AI-written: chat leftovers, chatbot style, a style unlike the person&apos;s own earlier code, code pasted after leaving the tab, impossible typing speed. A high flag needs at least two different kinds of evidence. Ratings wait until medium/high flags are reviewed (max 48 h).</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <select className="input w-auto" value={scanId} onChange={(e) => setScanId(e.target.value)}>
@@ -74,12 +74,12 @@ export function CheatDetector({ canBan = true }: { canBan?: boolean }) {
             <li key={f.id} className="rounded-xl border border-border p-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className={`rounded-md px-2 py-0.5 text-xs font-semibold uppercase ${SEV[f.severity]}`}>{f.severity}</span>
-                <span className="font-medium">{f.kind === "similar_code" ? `Same code · ${f.score}%` : "Very fast solve"}</span>
+                <span className="flex items-center gap-1 font-medium">{f.kind === "similar_code" ? `Same code · ${f.score}%` : f.kind === "ai_suspect" ? <><Bot className="h-4 w-4" /> May be AI-written · {f.score}/100</> : "Very fast solve"}</span>
                 {f.contest && <Link href={`/contests/${f.contest_id}/standings`} className="link text-xs">{f.contest}</Link>}
                 <span className="ml-auto text-xs text-muted">{new Date(f.created_at).toLocaleString()}</span>
               </div>
               <p className="mt-1 text-sm"><Who u={f.user} />{f.other && <> and <Who u={f.other} /></>}</p>
-              <p className="mt-1 text-xs text-muted">{f.details}</p>
+              <p className="mt-1 whitespace-pre-line text-xs text-muted">{f.details}</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <button className="btn-ghost btn-sm" onClick={() => setOpen(open === f.id ? null : f.id)}><Code2 className="h-4 w-4" /> {open === f.id ? "Hide code" : "Compare code"}</button>
                 {f.status === "open" && (
@@ -105,7 +105,7 @@ export function CheatDetector({ canBan = true }: { canBan?: boolean }) {
           ))}
         </ul>
       )}
-      <p className="text-xs text-muted">Banning also removes the user from that round&apos;s standings. Ban only after comparing the code — two people can honestly write the same short solution.</p>
+      <p className="text-xs text-muted">Banning also removes the user from that round&apos;s standings. Flags are evidence, not proof: read the code and the reasons first. Two people can honestly write the same short solution, and some people simply write tidy code with comments — that&apos;s why one signal alone is never a high flag.</p>
     </section>
   );
 }

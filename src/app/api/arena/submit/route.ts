@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return error("Bad origin", 403);
   const ctx = await getUserContext();
   if (!ctx) return error("Sign in to submit solutions.", 401, { signIn: true });
-  const body = await readJson<{ problemId?: unknown; contestId?: unknown; code?: unknown; results?: unknown; language?: unknown }>(req, 4_000_000);
+  const body = await readJson<{ problemId?: unknown; contestId?: unknown; code?: unknown; results?: unknown; language?: unknown; telemetry?: unknown }>(req, 4_000_000);
   if (!body) return error("Request too large or invalid");
   const problemId = Number(body.problemId);
   const code = typeof body.code === "string" ? body.code : "";
@@ -70,10 +70,19 @@ export async function POST(req: Request) {
     }
   }
 
-  const { data: sub, error: e } = await admin.from("submissions").insert({
+  // Contest editor numbers for the cheat detector (whole, non-negative, capped; never shown to anyone but staff).
+  const num = (v: unknown, max: number) => Math.max(-1, Math.min(max, Math.round(Number(v) || 0)));
+  const raw = body.telemetry && typeof body.telemetry === "object" ? body.telemetry as Record<string, unknown> : null;
+  const telemetry = contestId && raw ? {
+    typed: num(raw.typed, 1e6), pasted: num(raw.pasted, 1e6), pastes: num(raw.pastes, 1e4), lastPaste: num(raw.lastPaste, 1e6),
+    lastPasteAgoMs: num(raw.lastPasteAgoMs, 864e5), awayMs: num(raw.awayMs, 864e5), awayCount: num(raw.awayCount, 1e4), editMs: num(raw.editMs, 864e5),
+  } : null;
+  const row = {
     user_id: ctx.user.id, problem_id: problemId, contest_id: contestId, code, verdict, language,
     failed_test: failedTest, tests_total: expected.length, time_ms: timeMs,
-  }).select("id").single();
+  };
+  let { data: sub, error: e } = await admin.from("submissions").insert((telemetry ? { ...row, telemetry } : row) as Record<string, unknown>).select("id").single();
+  if (e && telemetry && /telemetry/.test(e.message)) ({ data: sub, error: e } = await admin.from("submissions").insert(row).select("id").single()); // before migration 0031
   if (e || !sub) return error("Could not save the submission.", 500);
 
   let xp = 0;
