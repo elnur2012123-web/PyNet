@@ -9,21 +9,27 @@ import { Handle } from "@/components/arena/Handle";
 import { verdictClass, verdictText } from "@/lib/arena/verdict";
 import { LocalTime } from "@/components/arena/Countdown";
 import { EmptyState } from "@/components/ui/States";
+import { StatusSearch } from "@/components/arena/StatusSearch";
 
 export const metadata: Metadata = { title: "Status" };
 export const dynamic = "force-dynamic";
 
 interface Row { id: number; created_at: string; username: string; rating: number | null; problem_id: number; problem_title: string; contest_id: number | null; letter: string | null; verdict: string; failed_test: number | null; time_ms: number; language?: string }
-type SP = Promise<{ user?: string; problem?: string; contest?: string; verdict?: string }>;
+type SP = Promise<{ user?: string; problem?: string; contest?: string; verdict?: string; q?: string }>;
 
 export default async function StatusPage({ searchParams }: { searchParams: SP }) {
   const tx = await getT();
   const sp = await searchParams;
   const sb = await getServerSupabase();
   if (!sb) return <EmptyState title={tx("Status needs accounts")} />;
-  const { data } = await sb.rpc("get_status", {
-    p_username: sp.user || null, p_problem: sp.problem ? Number(sp.problem) : null, p_contest: sp.contest ? Number(sp.contest) : null, p_limit: 200,
-  });
+  const args = { p_username: sp.user || null, p_problem: sp.problem ? Number(sp.problem) : null, p_contest: sp.contest ? Number(sp.contest) : null, p_limit: 200 };
+  const search = sp.q?.trim().slice(0, 40) || null;
+  let { data, error } = await sb.rpc("get_status", { ...args, p_search: search });
+  if (error && search) {
+    // before migration 0032: filter the latest rows here instead
+    ({ data } = await sb.rpc("get_status", args));
+    data = ((data ?? []) as Row[]).filter((r) => r.username.toLowerCase().includes(search.toLowerCase()));
+  }
   let rows = (data ?? []) as Row[];
   if (sp.verdict) rows = rows.filter((r) => r.verdict === sp.verdict);
   const tr = await localizeProblemTitles(await getLocale(), rows.map((r) => ({ id: r.problem_id, title: r.problem_title })));
@@ -41,13 +47,16 @@ export default async function StatusPage({ searchParams }: { searchParams: SP })
           {sp.user && <input type="hidden" name="user" value={sp.user} />}
           {sp.problem && <input type="hidden" name="problem" value={sp.problem} />}
           {sp.contest && <input type="hidden" name="contest" value={sp.contest} />}
+          {sp.q && <input type="hidden" name="q" value={sp.q} />}
           <select name="verdict" defaultValue={sp.verdict ?? ""} className="input">
             <option value=""><T k="Any verdict" /></option><option value="OK"><T k="Accepted" /></option><option value="WA"><T k="Wrong answer" /></option><option value="RE"><T k="Runtime error" /></option><option value="TLE"><T k="Time limit exceeded" /></option><option value="CE"><T k="Compilation error" /></option>
           </select>
           <button className="btn-secondary btn-sm"><T k="Apply" /></button>
-          {(sp.user || sp.problem || sp.contest || sp.verdict) && <Link href="/submissions" className="btn-ghost btn-sm"><T k="Reset" /></Link>}
+          {(sp.user || sp.problem || sp.verdict || sp.q) && <Link href={sp.contest ? `/submissions?contest=${sp.contest}` : "/submissions"} className="btn-ghost btn-sm"><T k="Reset" /></Link>}
         </form>
       </div>
+      <StatusSearch />
+      {sp.q && rows.length === 0 && <p className="text-sm text-muted"><T k="Nobody whose username contains that has submitted here." /></p>}
       <div className="card overflow-hidden">
         <div className="thin-scroll overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">

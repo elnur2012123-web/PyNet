@@ -917,3 +917,24 @@ delete from contests where id = 99014;
 delete from submissions where problem_id = 99014;
 delete from problems where id = 99014;
 select 'STAFF CODE VIEW TESTS PASSED' as result;
+
+-- status search + ghosts hidden in status (migration 0032)
+reset role;
+insert into problems (id, title, statement, rating, visibility) values (99015, 'Status P', 'x', 800, 'public');
+insert into contests (id, title, starts_at, duration_minutes) values (99015, 'Status round', now() - interval '3 hours', 60);
+insert into contest_problems (contest_id, letter, problem_id) values (99015, 'A', 99015);
+insert into submissions (user_id, problem_id, contest_id, code, verdict, tests_total) values
+  ('11111111-1111-1111-1111-111111111111', 99015, 99015, 'a', 'OK', 1),
+  ('22222222-2222-2222-2222-222222222222', 99015, 99015, 'b', 'OK', 1);
+insert into contest_ghosts (contest_id, user_id) values (99015, '22222222-2222-2222-2222-222222222222');
+set role anon;
+do $$ begin
+  if (select count(*) from get_status(null, null, 99015, 50, 'LIC')) <> 1 then raise exception 'search by part of a name failed'; end if;
+  if (select count(*) from get_status(null, null, 99015, 50, '%')) <> 0 then raise exception 'a %% in the search matched everything'; end if;
+  if exists (select 1 from get_status(null, null, 99015, 50, null) where username = 'bob') then raise exception 'ghost visible in status'; end if;
+end $$;
+reset role;
+delete from contests where id = 99015;
+delete from submissions where problem_id = 99015;
+delete from problems where id = 99015;
+select 'STATUS SEARCH TESTS PASSED' as result;

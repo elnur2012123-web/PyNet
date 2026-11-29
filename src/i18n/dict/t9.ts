@@ -101,4 +101,8 @@ export const T9: [string, string, string][] = [
   // kicked from a contest
   ["You were removed from this round.", "Siz bu raunddan chetlatildingiz.", "Вас исключили из этого раунда."],
   ["The organisers removed you from this contest, so you can't take part or appear in its standings. After it ends you can still practise its problems. If you think this is a mistake, write to us through the Suggestions page.", "Tashkilotchilar sizni bu musobaqadan chetlatdi, shuning uchun unda qatnasha olmaysiz va natijalar jadvalida koʻrinmaysiz. Musobaqa tugagach, uning masalalarini mashq qilishingiz mumkin. Agar bu xato deb hisoblasangiz, «Takliflar» sahifasi orqali bizga yozing.", "Организаторы исключили вас из этого соревнования, поэтому вы не можете в нём участвовать и не попадёте в таблицу результатов. После его окончания задачи можно решать для практики. Если вы считаете, что это ошибка, напишите нам через страницу предложений."],
+  // status search
+  ["Search by username…", "Foydalanuvchi nomi boʻyicha qidirish…", "Поиск по имени пользователя…"],
+  ["Search by username", "Foydalanuvchi nomi boʻyicha qidirish", "Поиск по имени пользователя"],
+  ["Nobody whose username contains that has submitted here.", "Nomida shu soʻz bor foydalanuvchilar bu yerda yechim yubormagan.", "Здесь нет решений от пользователей с таким именем."],
 ];
