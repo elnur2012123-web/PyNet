@@ -63,6 +63,8 @@ export async function POST(req: Request) {
     const { data: cp } = await admin.from("contest_problems").select("letter").eq("contest_id", cid).eq("problem_id", problemId).maybeSingle();
     // ended_at: the round was ended early; from that moment submissions are practice.
     if (c && cp && contestPhase(c as ContestRow) === "running" && !(c.ended_at && new Date(c.ended_at).getTime() <= Date.now())) {
+      const { data: kicked } = await admin.from("contest_disqualifications").select("user_id").eq("contest_id", cid).eq("user_id", ctx.user.id).maybeSingle();
+      if (kicked) return error("You were removed from this round, so your submissions no longer count for it.", 403);
       contestId = cid;
       await admin.from("contest_registrations").upsert({ contest_id: cid, user_id: ctx.user.id }, { onConflict: "contest_id,user_id", ignoreDuplicates: true });
     }

@@ -1,18 +1,19 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Ghost, Loader2, Users } from "lucide-react";
+import { Ghost, Loader2, UserX, Users } from "lucide-react";
 import { T } from "@/components/i18n/T";
 import { Handle } from "./Handle";
 import { LocalTime } from "./Countdown";
 
 interface Registrant { username: string; rating: number | null; country: string | null; registered_at: string; ghost?: boolean }
+interface Kicked { username: string; rating: number | null; reason: string; kicked_at: string }
 
 /**
  * Staff list of everyone registered for a round. With permission, staff can make someone a
  * ghost: they keep competing, but nobody else sees them in the standings and they aren't rated.
  */
-export function ContestantsCard({ contestId, registrants, canGhost }: { contestId: number; registrants: Registrant[]; canGhost: boolean }) {
+export function ContestantsCard({ contestId, registrants, kicked = [], canGhost }: { contestId: number; registrants: Registrant[]; kicked?: Kicked[]; canGhost: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -34,6 +35,22 @@ export function ContestantsCard({ contestId, registrants, canGhost }: { contestI
     router.refresh();
   };
 
+  const kick = async (username: string, on: boolean) => {
+    const name = username.trim().replace(/^@/, "");
+    if (!name) return;
+    const reason = on ? prompt(`Kick @${name} from this round?\n\nThey're removed from the standings and rating, can't register again, and can't open the problems until the round ends. They'll see that they were removed.\n\nReason (only staff see it):`, "") : "";
+    if (reason === null) return;
+    if (!on && !confirm(`Let @${name} back into this round? They can register again.`)) return;
+    setBusy(name); setMsg(null);
+    const r = await fetch("/api/admin/arena", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: on ? "kick" : "unkick", contestId, username: name, reason }) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(null);
+    if (!r.ok) { setMsg({ ok: false, text: j.error || "Request failed" }); return; }
+    setMsg({ ok: true, text: on ? `@${j.username} was kicked from this round.` : `@${j.username} can take part again.` });
+    setWho("");
+    router.refresh();
+  };
+
   return (
     <div className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
@@ -45,7 +62,8 @@ export function ContestantsCard({ contestId, registrants, canGhost }: { contestI
           <Ghost className="h-4 w-4 text-muted" />
           <input className="input !py-1 w-48 text-sm" placeholder="@username" value={who} onChange={(e) => setWho(e.target.value)} aria-label="Username to ghost" />
           <button className="btn-secondary btn-sm" disabled={!who.trim() || busy !== null}>Ghost</button>
-          <span className="text-xs text-muted">They can still solve, but are hidden from everyone else&apos;s standings and not rated.</span>
+          <button type="button" className="btn-sm rounded-lg border border-danger/40 px-3 text-danger hover:bg-danger/10" disabled={!who.trim() || busy !== null} onClick={() => kick(who, true)}>Kick</button>
+          <span className="text-xs text-muted">Ghost: they keep solving, hidden from others&apos; standings, not rated. Kick: removed from the round and told so.</span>
         </form>
       )}
       {msg && <p className={`px-4 pt-2 text-xs ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</p>}
@@ -61,9 +79,12 @@ export function ContestantsCard({ contestId, registrants, canGhost }: { contestI
                   <td className="px-2 py-2 text-right tabular-nums">{r.rating ?? "—"}</td>
                   <td className="px-2 py-2 text-right text-xs text-muted"><LocalTime iso={r.registered_at} /></td>
                   {canGhost && <td className="px-4 py-2 text-right">
-                    <button onClick={() => toggle(r.username, !r.ghost)} disabled={busy !== null} className="text-xs text-muted hover:text-fg" title={r.ghost ? "Show in the standings again" : "Ghost: hide from the standings"}>
-                      {busy === r.username ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : r.ghost ? "Unghost" : <Ghost className="h-4 w-4" />}
-                    </button>
+                    <span className="inline-flex items-center gap-3">
+                      <button onClick={() => toggle(r.username, !r.ghost)} disabled={busy !== null} className="text-xs text-muted hover:text-fg" title={r.ghost ? "Show in the standings again" : "Ghost: hide from the standings"}>
+                        {busy === r.username ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : r.ghost ? "Unghost" : <Ghost className="h-4 w-4" />}
+                      </button>
+                      <button onClick={() => kick(r.username, true)} disabled={busy !== null} className="text-muted hover:text-danger" title="Kick from this round"><UserX className="h-4 w-4" /></button>
+                    </span>
                   </td>}
                 </tr>
               ))}
@@ -71,6 +92,19 @@ export function ContestantsCard({ contestId, registrants, canGhost }: { contestI
           </table>
         </div>
       ) : <p className="px-4 py-6 text-center text-sm text-muted"><T k="Nobody has registered yet." /></p>}
+      {kicked.length > 0 && (
+        <div className="border-t border-border px-4 py-3">
+          <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-danger"><UserX className="h-3.5 w-3.5" /> Kicked ({kicked.length})</p>
+          <ul className="space-y-1 text-sm">
+            {kicked.map((k) => (
+              <li key={k.username} className="flex items-center justify-between gap-2">
+                <span className="min-w-0 truncate"><Handle username={k.username} rating={k.rating} />{k.reason && <span className="ml-2 text-xs text-muted">— {k.reason}</span>}</span>
+                {canGhost && <button onClick={() => kick(k.username, false)} disabled={busy !== null} className="shrink-0 text-xs text-muted hover:text-fg">Let back in</button>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

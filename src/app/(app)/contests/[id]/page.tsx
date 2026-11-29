@@ -41,7 +41,12 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
           <span><b><T k="Staff preview." /></b>{" "}<T k="Only staff can see these problems before the round starts. Contestants see them at the start time. Submitting opens when the round starts." /></span>
         </p>
       )}
-      {data.problemsHidden ? (
+      {data.kicked && phase !== "finished" ? (
+        <div className="card border-danger/40 p-8 text-center">
+          <p className="text-lg font-semibold text-danger"><T k="You were removed from this round." /></p>
+          <p className="mt-1 text-sm text-muted"><T k="The organisers removed you from this contest, so you can't take part or appear in its standings. After it ends you can still practise its problems. If you think this is a mistake, write to us through the Suggestions page." /></p>
+        </div>
+      ) : data.problemsHidden ? (
         <div className="card p-8 text-center">
           <p className="text-lg font-semibold"><T k="The round is running. Register to see the problems." /></p>
           <p className="mt-1 text-sm text-muted"><T k="Use the Register button on the right — you can still join now. After the round ends, everyone can open the problems for practice." /></p>
@@ -73,7 +78,7 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
           </table>
         </div>
       )}
-      {data.isStaff && <ContestantsCard contestId={c.id} registrants={data.registrants} canGhost={canGhost} />}
+      {data.isStaff && <ContestantsCard contestId={c.id} registrants={data.registrants} kicked={data.kickedList} canGhost={canGhost} />}
       {phase === "finished" && <p className="text-sm text-muted"><T k="The round is over. You can still solve the problems for practice — practice submissions don't change the standings or your rating." /></p>}
     </div>
   );

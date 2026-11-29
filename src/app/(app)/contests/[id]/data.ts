@@ -27,7 +27,12 @@ export const loadContest = cache(async (id: number) => {
     me ? sb.rpc("is_staff", { p_user: me }) : Promise.resolve({ data: false }),
   ]);
   const isStaff = Boolean(staff.data);
-  const registrants = isStaff ? (((await sb.rpc("get_contest_registrants", { p_contest: id })).data ?? []) as Registrant[]) : [];
+  const [regs, kickedList, kickedMe] = await Promise.all([
+    isStaff ? sb.rpc("get_contest_registrants", { p_contest: id }) : Promise.resolve({ data: [] }),
+    isStaff ? sb.rpc("get_contest_kicked", { p_contest: id }) : Promise.resolve({ data: [] }),
+    me ? sb.rpc("kicked_from_contest", { p_contest: id }) : Promise.resolve({ data: false }),
+  ]);
+  const registrants = (regs.data ?? []) as Registrant[];
   let problems = (probs.data ?? []) as ContestProblem[];
   // During a round, only registered contestants (and staff) get the problems; others still see the letters.
   let problemsHidden = false;
@@ -60,5 +65,9 @@ export const loadContest = cache(async (id: number) => {
     registrants,
     /** The round is running and this visitor isn't registered: they see the letters but not the problems. */
     problemsHidden,
+    /** The signed-in user was kicked from this round. */
+    kicked: Boolean(kickedMe.data),
+    /** Staff: who was kicked, with the reason. */
+    kickedList: ((kickedList.data ?? []) as { username: string; rating: number | null; reason: string; kicked_at: string }[]),
   };
 });

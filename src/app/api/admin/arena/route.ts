@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   const need = body.action === "create_problem" ? "create_problems"
     : body.action === "get_problem" || body.action === "update_problem" ? "edit_problems"
     : body.action === "end_contest" ? "end_contests"
-    : body.action === "ghost_add" || body.action === "ghost_remove" ? (staff.can("review_cheating") ? "review_cheating" : "host_contests")
+    : ["ghost_add", "ghost_remove", "kick", "unkick"].includes(String(body.action)) ? (staff.can("review_cheating") ? "review_cheating" : "host_contests")
     : "host_contests";
   if (!staff.can(need)) return error(need === "create_problems" ? "Your role can't create problems." : need === "edit_problems" ? "Your role can't edit problems." : need === "end_contests" ? "Your role can't end contests." : "Your role can't host contests.", 403);
 
@@ -68,6 +68,27 @@ export async function POST(req: Request) {
     }
     await admin.from("moderation_log").insert({ actor_id: user.id, action: body.action === "ghost_add" ? "contest_ghost" : "contest_unghost", details: `#${contestId} ${c.title}: @${prof.username}${body.reason ? ` — ${str(body.reason, 300)}` : ""}` }).then(() => null, () => null);
     return json({ ok: true, username: prof.username, ghost: body.action === "ghost_add" });
+  }
+
+  // Kick: removed from the round (standings, rating, registration) and can't come back to it.
+  if (body.action === "kick" || body.action === "unkick") {
+    const contestId = Number(body.contestId);
+    const username = String(body.username ?? "").trim().replace(/^@/, "");
+    const { data: c } = await admin.from("contests").select("id, title").eq("id", contestId).maybeSingle();
+    if (!c) return error("Round not found", 404);
+    const { data: prof } = await admin.from("profiles").select("id, username").eq("username", username).maybeSingle();
+    if (!prof) return error(`No user called @${username}.`, 404);
+    const reason = str(body.reason, 300);
+    if (body.action === "kick") {
+      const { error: e } = await admin.from("contest_disqualifications").upsert({ contest_id: contestId, user_id: prof.id, reason, created_by: user.id });
+      if (e) return error("Could not kick this user.", 500);
+      await admin.from("contest_registrations").delete().eq("contest_id", contestId).eq("user_id", prof.id);
+      await admin.from("contest_ghosts").delete().eq("contest_id", contestId).eq("user_id", prof.id).then(() => null, () => null);
+    } else {
+      await admin.from("contest_disqualifications").delete().eq("contest_id", contestId).eq("user_id", prof.id);
+    }
+    await admin.from("moderation_log").insert({ actor_id: user.id, action: body.action === "kick" ? "contest_kick" : "contest_unkick", details: `#${contestId} ${c.title}: @${prof.username}${reason ? ` — ${reason}` : ""}` }).then(() => null, () => null);
+    return json({ ok: true, username: prof.username });
   }
 
   if (body.action === "end_contest") {

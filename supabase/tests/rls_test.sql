@@ -858,3 +858,36 @@ delete from contests where id = 99012;
 delete from submissions where problem_id = 99012;
 delete from problems where id = 99012;
 select 'GHOST MODE TESTS PASSED' as result;
+
+-- kick from contest (migration 0029)
+reset role;
+insert into problems (id, title, statement, rating, visibility) values (99013, 'Kick P', 'x', 800, 'hidden');
+insert into contests (id, title, starts_at, duration_minutes) values (99013, 'Kick round', now() - interval '20 minutes', 60);
+insert into contest_problems (contest_id, letter, problem_id) values (99013, 'A', 99013);
+insert into submissions (user_id, problem_id, contest_id, code, verdict, tests_total, created_at) values
+  ('22222222-2222-2222-2222-222222222222', 99013, 99013, 'b', 'OK', 1, now() - interval '15 minutes');
+insert into contest_disqualifications (contest_id, user_id, reason) values (99013, '22222222-2222-2222-2222-222222222222', 'copied code');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if not public.kicked_from_contest(99013) then raise exception 'kicked user is not told'; end if;
+  if exists (select 1 from problems where id = 99013) then raise exception 'kicked user opened the round problem'; end if;
+  if exists (select 1 from get_contest_standings(99013) where username = 'bob') then raise exception 'kicked user in standings'; end if;
+  begin
+    insert into contest_registrations (contest_id, user_id) values (99013, auth.uid());
+    raise exception 'kicked user registered again';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform 1 from public.get_contest_kicked(99013);
+  exception when insufficient_privilege then null; end;
+  if exists (select 1 from public.get_contest_kicked(99013)) then raise exception 'normal user saw the kicked list'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if public.kicked_from_contest(99013) then raise exception 'wrong user marked kicked'; end if;
+end $$;
+reset role;
+delete from contests where id = 99013;
+delete from submissions where problem_id = 99013;
+delete from problems where id = 99013;
+select 'KICK TESTS PASSED' as result;

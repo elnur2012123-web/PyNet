@@ -40,7 +40,7 @@ export default async function ContestLayout({ children, params }: { children: Re
             {phase === "upcoming" && <><p className="font-semibold"><T k="Before the contest" /></p><p className="text-lg"><Countdown to={c.starts_at} /></p></>}
             {phase === "running" && <><p className="font-semibold text-success"><T k="Contest is running" /></p><p className="text-lg"><Countdown to={endsAt(c).toISOString()} /></p><p className="text-xs text-muted"><T k="left" /></p></>}
             {phase === "finished" && <p className="font-semibold"><T k="Contest is over" /></p>}
-            {phase !== "finished" && <RegisterButton contestId={c.id} registered={data.registered} canUnregister={phase === "upcoming"} />}
+            {phase !== "finished" && !data.kicked && <RegisterButton contestId={c.id} registered={data.registered} canUnregister={phase === "upcoming"} />}
             {phase === "running" && canEnd && <EndContestButton contestId={c.id} title={c.title} />}
           </div>
         </SideBox>
