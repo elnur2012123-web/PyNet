@@ -436,12 +436,12 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
 do $$ begin
-  if (select code from get_submission(990002)) is not null then raise exception 'user saw code for a problem in a running round'; end if;
-  if (select code from get_submission(990001)) <> 'bob practice code' then raise exception 'user cannot see own code'; end if;
+  if (select code from get_submission((select id from submissions where problem_id = 99010 and user_id = '22222222-2222-2222-2222-222222222222'))) is not null then raise exception 'user saw code for a problem in a running round'; end if;
+  if (select code from get_submission((select id from submissions where problem_id = 99010 and user_id = '11111111-1111-1111-1111-111111111111'))) <> 'bob practice code' then raise exception 'user cannot see own code'; end if;
 end $$;
 select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
 do $$ begin
-  if (select code from get_submission(990002)) <> 'alice practice code' then raise exception 'staff cannot see code during a round'; end if;
+  if (select code from get_submission((select id from submissions where problem_id = 99010 and user_id = '22222222-2222-2222-2222-222222222222'))) <> 'alice practice code' then raise exception 'staff cannot see code during a round'; end if;
 end $$;
 reset role;
 -- after the round ends, solvers can read each other again
@@ -451,7 +451,7 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
 do $$ begin
-  if (select code from get_submission(990002)) <> 'alice practice code' then raise exception 'solver cannot read code after the round'; end if;
+  if (select code from get_submission((select id from submissions where problem_id = 99010 and user_id = '22222222-2222-2222-2222-222222222222'))) <> 'alice practice code' then raise exception 'solver cannot read code after the round'; end if;
 end $$;
 reset role;
 select 'CODE PRIVACY TESTS PASSED' as result;
@@ -791,3 +791,31 @@ end $$;
 delete from contests where id = 99008;
 delete from roles where id = 'coordinator_e';
 select 'END CONTEST TESTS PASSED' as result;
+
+-- no code viewing during contests (migration 0027)
+reset role;
+insert into problems (id, title, statement, rating, visibility) values (99010, 'Practice P', 'x', 800, 'public'), (99011, 'Round Q', 'x', 800, 'hidden');
+insert into contests (id, title, starts_at, duration_minutes) values (99009, 'Running', now() - interval '10 minutes', 60);
+insert into contest_problems (contest_id, letter, problem_id) values (99009, 'A', 99011);
+insert into submissions (user_id, problem_id, code, verdict, tests_total) values
+  ('11111111-1111-1111-1111-111111111111', 99010, 'alice code', 'OK', 1),
+  ('22222222-2222-2222-2222-222222222222', 99010, 'bob code', 'OK', 1);
+insert into contest_registrations (contest_id, user_id) values (99009, '22222222-2222-2222-2222-222222222222');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if (select code from get_submission((select id from submissions where problem_id = 99010 and user_id = '11111111-1111-1111-1111-111111111111'))) is not null then raise exception 'contestant saw other code during a round'; end if;
+  if (select code from get_submission((select id from submissions where problem_id = 99010 and user_id = '22222222-2222-2222-2222-222222222222'))) <> 'bob code' then raise exception 'contestant cannot see own code'; end if;
+end $$;
+reset role;
+update contests set ended_at = now() - interval '1 second' where id = 99009;   -- ended early
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if (select code from get_submission((select id from submissions where problem_id = 99010 and user_id = '11111111-1111-1111-1111-111111111111'))) <> 'alice code' then raise exception 'code still hidden after the round ended early'; end if;
+end $$;
+reset role;
+delete from submissions where problem_id = 99010;
+delete from contests where id = 99009;
+delete from problems where id in (99010, 99011);
+select 'CONTEST CODE PRIVACY TESTS PASSED' as result;

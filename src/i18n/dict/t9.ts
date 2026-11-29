@@ -96,4 +96,6 @@ export const T9: [string, string, string][] = [
   ["End contest now", "Musobaqani hozir tugatish", "Завершить соревнование сейчас"],
   ["End this round now?", "Bu raund hozir tugatilsinmi?", "Завершить этот раунд сейчас?"],
   ["Submissions stop counting at once and the final standings are calculated. This can't be undone.", "Yechimlar darhol hisobga olinmay qoʻyadi va yakuniy natijalar hisoblanadi. Buni ortga qaytarib boʻlmaydi.", "Решения сразу перестают засчитываться, и подводятся итоговые результаты. Это нельзя отменить."],
+  ["The code is hidden: while you're taking part in a contest, you can't see anyone else's code. It opens again after the round ends.", "Kod yashirilgan: musobaqada qatnashayotganingizda boshqalarning kodini koʻra olmaysiz. Raund tugagach, u yana ochiladi.", "Код скрыт: пока вы участвуете в соревновании, чужой код смотреть нельзя. Он снова откроется после окончания раунда."],
+  ["Code from a contest stays hidden until the round ends.", "Musobaqada yuborilgan kod raund tugaguncha yashirin qoladi.", "Код, отправленный во время соревнования, скрыт до окончания раунда."],
 ];

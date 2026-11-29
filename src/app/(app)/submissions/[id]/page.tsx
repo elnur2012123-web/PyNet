@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
-import { getServerSupabase } from "@/lib/supabase/server";
+import { getCurrentUser, getServerSupabase } from "@/lib/supabase/server";
 import { Handle } from "@/components/arena/Handle";
 import { CodeBlock } from "@/components/editor/CodeBlock";
 import { verdictClass, verdictText } from "@/lib/arena/verdict";
@@ -18,7 +18,9 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
   const id = Number((await params).id);
   const sb = await getServerSupabase();
   if (!sb || !Number.isInteger(id)) notFound();
-  const { data } = await sb.rpc("get_submission", { p_id: id });
+  const [{ data }, me] = await Promise.all([sb.rpc("get_submission", { p_id: id }), getCurrentUser()]);
+  // During a round you're in, nobody else's code can be opened (explained below the verdict).
+  const inContest = me ? Boolean((await sb.rpc("in_running_contest", { p_user: me.user.id })).data) : false;
   const s = (Array.isArray(data) ? data[0] : data) as {
     id: number; username: string; rating: number | null; problem_id: number; problem_title: string; contest_id: number | null; verdict: string; failed_test: number | null;
     tests_total: number; time_ms: number; created_at: string; code: string | null; can_view_code: boolean; language?: string;
@@ -48,7 +50,9 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
         <CodeBlock code={s.code} title={s.language === "cpp" ? tx("main.cpp · C++20") : tx("main.py · Python 3")} lineNumbers plain={s.language === "cpp"} />
       ) : (
         <div className="card flex items-center gap-3 p-6 text-sm text-muted">
-          <Lock className="h-5 w-5" /> <T k="The code is hidden. You can read other people's solutions to a problem after you get" />{" "}<b className="text-success"><T k="Accepted" /></b> <T k="on it yourself." /></div>
+          <Lock className="h-5 w-5" /> {inContest
+            ? <T k="The code is hidden: while you're taking part in a contest, you can't see anyone else's code. It opens again after the round ends." />
+            : <><T k="The code is hidden. You can read other people's solutions to a problem after you get" />{" "}<b className="text-success"><T k="Accepted" /></b> <T k="on it yourself." />{" "}<T k="Code from a contest stays hidden until the round ends." /></>}</div>
       )}
     </div>
   );
