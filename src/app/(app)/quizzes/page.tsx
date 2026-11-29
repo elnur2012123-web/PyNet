@@ -1,6 +1,7 @@
 "use client";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { useCatalog, useProgress } from "@/components/providers/ProgressProvider";
@@ -27,7 +28,7 @@ export default function QuizzesPage() {
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent"><Icon name={m.icon} className="h-5 w-5" /></span>
                 {passed && <CheckCircle2 className="h-5 w-5 text-success" aria-label={tx("Passed")} />}
               </div>
-              <p className="mt-3 text-xs text-muted"><T k="Module" />{" "}{m.number} · {q?.questions ?? 0} <T k="questions" /></p>
+              <p className="mt-3 text-xs text-muted"><T k="Module" />{" "}{m.number} · <Tp word="question" n={q?.questions ?? 0} /></p>
               <p className="font-semibold group-hover:text-accent"><T k={m.title} /></p>
               <p className="mt-2 text-sm text-muted">{best != null ? `Best score: ${best}%` : tx("Not attempted yet")}</p>
             </Link>

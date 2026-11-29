@@ -1,4 +1,5 @@
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { getCatalog } from "@/content/server";
@@ -51,7 +52,7 @@ export default function Landing() {
             <T k="Short lessons in plain English, real code you run in your browser, and a tutor who doesn't mind explaining the same thing three times." /></p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/learn/m1-what-is-programming" className="btn-primary px-5 py-3 text-[15px]"><T k="Start the first lesson" />{" "}<ArrowRight className="h-4 w-4" /></Link>
-            <Link href="/learn" className="btn-ghost px-4 py-3 text-[15px]"><T k="See all" />{" "}{lessonCount} <T k="lessons" /></Link>
+            <Link href="/learn" className="btn-ghost px-4 py-3 text-[15px]"><T k="See all" />: <Tp word="lesson" n={lessonCount} /></Link>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
             {["Free to start", "Nothing to install", "Works on your phone"].map((t) => (

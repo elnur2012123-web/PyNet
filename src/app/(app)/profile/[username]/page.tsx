@@ -1,5 +1,6 @@
 import { getT } from "@/i18n/server";
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CalendarDays, Flame, Lock } from "lucide-react";
@@ -74,7 +75,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
             {prof.badge && <div className="mt-2"><BadgeChip id={prof.badge} /></div>}
             <div className="mt-3 space-y-1 text-sm">
               <p className="flex items-center gap-2"><BarChart3 className="h-4 w-4 text-accent" /> <T k="Contest rating:" />{" "}{prof.rating != null ? <><b className={rank.className}>{prof.rating}</b> <span className="text-xs text-muted"><T k="(max." />{" "}<span className={maxRank.className}>{maxRank.name.toLowerCase()}, {prof.max_rating}</span>)</span></> : <span className="text-muted"><T k="unrated" /></span>}</p>
-              <p className="flex items-center gap-2"><Star className="h-4 w-4 text-warn" /> <T k="Friend of:" />{" "}{prof.friends} <T k="user" />{Number(prof.friends) === 1 ? "" : "s"}</p>
+              <p className="flex items-center gap-2"><Star className="h-4 w-4 text-warn" /> <T k="Friend of:" />{" "}<Tp word="user" n={Number(prof.friends)} /></p>
               <p className="flex items-center gap-2"><Users className="h-4 w-4 text-muted" /> <Link className="link" href={`/submissions?user=${prof.username}`}><T k="Submissions" /></Link></p>
             </div>
             {prof.banned && <p className="mt-2 inline-flex rounded-md bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger"><T k="Suspended" /></p>}

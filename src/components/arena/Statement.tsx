@@ -1,4 +1,5 @@
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import { CopyButton } from "./CopyButton";
 
 /**
@@ -55,13 +56,13 @@ export function ProblemStatement({ problem, letter, showTags = true }: { problem
     <article className="card space-y-5 p-5 sm:p-7">
       <header className="text-center">
         <h1 className="text-2xl font-semibold">{letter ? `${letter}. ` : ""}{problem.title}</h1>
-        <p className="mt-1 text-sm text-muted"><T k="time limit per test:" />{" "}{problem.time_limit_ms / 1000} <T k="second" />{problem.time_limit_ms === 1000 ? "" : "s"} <T k="· input: standard input · output: standard output" /></p>
+        <p className="mt-1 text-sm text-muted"><T k="time limit per test:" />{" "}<Tp word="second" n={problem.time_limit_ms / 1000} /> <T k="· input: standard input · output: standard output" /></p>
       </header>
       <section className="space-y-3"><RichText text={problem.statement} /></section>
       {problem.input_spec && <section className="space-y-2"><h2 className="font-semibold"><T k="Input" /></h2><RichText text={problem.input_spec} /></section>}
       {problem.output_spec && <section className="space-y-2"><h2 className="font-semibold"><T k="Output" /></h2><RichText text={problem.output_spec} /></section>}
       <section className="space-y-3">
-        <h2 className="font-semibold"><T k="Example" />{problem.examples.length > 1 ? "s" : ""}</h2>
+        <h2 className="font-semibold"><T k={problem.examples.length > 1 ? "Examples" : "Example"} /></h2>
         {problem.examples.map((ex, i) => (
           <div key={i} className="grid overflow-hidden rounded-xl border border-border sm:grid-cols-2">
             <div className="border-b border-border sm:border-b-0 sm:border-r">

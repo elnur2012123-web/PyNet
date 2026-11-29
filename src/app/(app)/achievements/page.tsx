@@ -1,6 +1,7 @@
 "use client";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import { Lock } from "lucide-react";
 import { useCatalog, useProgress } from "@/components/providers/ProgressProvider";
 import { ACHIEVEMENTS, TIER_LABEL, displayBadge, tierOf } from "@/lib/achievements";
@@ -65,7 +66,7 @@ export default function AchievementsPage() {
           <p className="text-sm text-muted"><T k="Course" /></p>
           <p className="text-3xl font-semibold">{p.lessons.size}<span className="text-base text-muted">/{totalLessons}</span></p>
           <ProgressBar value={(p.lessons.size / totalLessons) * 100} className="mt-3" label={tx("Lessons")} />
-          <p className="mt-1.5 text-xs text-muted">{p.exercises.size} <T k="challenges ·" />{" "}{p.quizzes.size} <T k="quizzes ·" />{" "}{p.projects} <T k="projects" /></p>
+          <p className="mt-1.5 text-xs text-muted"><Tp word="challenge" n={p.exercises.size} /> · <Tp word="quiz" n={p.quizzes.size} /> · <Tp word="project" n={p.projects} /></p>
         </div>
         <div className="card p-5">
           <p className="text-sm text-muted"><T k="Leagues (by weekly XP)" /></p>

@@ -1,5 +1,6 @@
 "use client";
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import { useMemo } from "react";
 
 const DAY = 86400e3;
@@ -58,14 +59,14 @@ export function Heatmap({ days, solved }: { days: { day: string; count: number }
       <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {solved && (
           <>
-            <div><p className="text-2xl font-semibold">{solved.all_time} <T k="problems" /></p><p className="text-xs text-muted"><T k="solved for all time" /></p></div>
-            <div><p className="text-2xl font-semibold">{solved.last_year} <T k="problems" /></p><p className="text-xs text-muted"><T k="solved for the last year" /></p></div>
-            <div><p className="text-2xl font-semibold">{solved.last_month} <T k="problems" /></p><p className="text-xs text-muted"><T k="solved for the last month" /></p></div>
+            <div><p className="text-2xl font-semibold"><Tp word="problem" n={solved.all_time} /></p><p className="text-xs text-muted"><T k="solved for all time" /></p></div>
+            <div><p className="text-2xl font-semibold"><Tp word="problem" n={solved.last_year} /></p><p className="text-xs text-muted"><T k="solved for the last year" /></p></div>
+            <div><p className="text-2xl font-semibold"><Tp word="problem" n={solved.last_month} /></p><p className="text-xs text-muted"><T k="solved for the last month" /></p></div>
           </>
         )}
-        <div><p className="text-2xl font-semibold">{stats.all} <T k="day" />{stats.all === 1 ? "" : "s"}</p><p className="text-xs text-muted"><T k="in a row max." /></p></div>
-        <div><p className="text-2xl font-semibold">{stats.year} <T k="day" />{stats.year === 1 ? "" : "s"}</p><p className="text-xs text-muted"><T k="in a row for the last year" /></p></div>
-        <div><p className="text-2xl font-semibold">{stats.month} <T k="day" />{stats.month === 1 ? "" : "s"}</p><p className="text-xs text-muted"><T k="in a row for the last month" /></p></div>
+        <div><p className="text-2xl font-semibold"><Tp word="day" n={stats.all} /></p><p className="text-xs text-muted"><T k="in a row max." /></p></div>
+        <div><p className="text-2xl font-semibold"><Tp word="day" n={stats.year} /></p><p className="text-xs text-muted"><T k="in a row for the last year" /></p></div>
+        <div><p className="text-2xl font-semibold"><Tp word="day" n={stats.month} /></p><p className="text-xs text-muted"><T k="in a row for the last month" /></p></div>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { getT } from "@/i18n/server";
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import type { Metadata } from "next";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { loadContest } from "../data";
@@ -32,7 +33,7 @@ export default async function StandingsPage({ params }: { params: Promise<{ id: 
     <div className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
         <h1 className="font-semibold">{c.title} — {phase === "running" ? "live standings" : "final standings"}</h1>
-        <span className="text-xs text-muted">{standings.length} <T k="contestant" />{standings.length === 1 ? "" : "s"} <T k="with submissions" />{divisionOf(c.division).ratedBelow ? ` · * = out of competition (rating ${divisionOf(c.division).ratedBelow}+)` : ""}</span>
+        <span className="text-xs text-muted"><Tp word="contestant" n={standings.length} /> <T k="with submissions" />{divisionOf(c.division).ratedBelow ? ` · * = out of competition (rating ${divisionOf(c.division).ratedBelow}+)` : ""}</span>
       </div>
       {phase === "finished" && c.rated && c.rating_applied && changes.size === 0 && (
         <p className="border-b border-border bg-elevated/50 px-4 py-2 text-xs text-muted"><T k="Ratings didn't change in this round: a rated round needs at least" />{" "}{MIN_RATED_CONTESTANTS} <T k="contestants inside the division limit." /></p>

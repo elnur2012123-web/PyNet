@@ -85,7 +85,7 @@
 "Sizda bir necha qiymatdagi tangalar bor (har biridan cheksiz). Yigʻindisi aynan S boʻladigan eng kam tangalar soni qancha? Imkonsiz boʻlsa, -1 ni chiqaring.",
 "Birinchi qatorda k va S (1 ≤ k ≤ 50, 0 ≤ S ≤ 10^4). Ikkinchi qatorda k ta tanga qiymati (1 ≤ c_i ≤ 10^4).",
 "Eng kam tangalar sonini yoki -1 ni chiqaring.",
-"Ochkoʻz usul (har doim eng katta tangani olish) notoʻgʻri: 1, 3, 4 tangalar va S = 6 boʻlganda javob 4 + 1 + 1 emas, 3 + 3 (2 ta tanga).",
+"Ochkoʻz usul (har doim eng katta tangani olish) notoʻgʻri: 1, 3, 4 qiymatli tangalar va S = 6 boʻlganda javob 4 + 1 + 1 emas, 3 + 3 (2 ta tanga).",
 "Eng uzun koʻtarilish",
 "Har bir element oʻzidan oldingisidan qatʼiy katta boʻlgan ketma-ket elementlarning eng uzun boʻlagi uzunligini toping.",
 "Birinchi qatorda n (1 ≤ n ≤ 2·10^4). Ikkinchi qatorda n ta butun son.",

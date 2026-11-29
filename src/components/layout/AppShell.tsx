@@ -2,6 +2,7 @@
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -167,7 +168,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1"><GlobalSearch /></div>
         {p.ready && (
           <div className="hidden items-center gap-2 md:flex">
-            <span className="chip" title={tx("Learning streak")}><Flame className="h-3.5 w-3.5 text-warn" /> {p.streak} <T k="day" />{p.streak === 1 ? "" : "s"}</span>
+            <span className="chip" title={tx("Learning streak")}><Flame className="h-3.5 w-3.5 text-warn" /> <Tp word="day" n={p.streak} /></span>
             <span className="chip" title={tx("Total XP")}><Zap className="h-3.5 w-3.5 text-accent" /> {formatXp(p.xp)} <T k="XP" /></span>
           </div>
         )}

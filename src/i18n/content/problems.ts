@@ -427,7 +427,7 @@ export const PROBLEMS: [string, string, string][] = [
  ],
  [
   "Greedy (always take the biggest coin) is wrong: with coins 1, 3, 4 and S = 6 the answer is 3 + 3 (2 coins), not 4 + 1 + 1.",
-  "Ochkoʻz usul (har doim eng katta tangani olish) notoʻgʻri: 1, 3, 4 tangalar va S = 6 boʻlganda javob 4 + 1 + 1 emas, 3 + 3 (2 ta tanga).",
+  "Ochkoʻz usul (har doim eng katta tangani olish) notoʻgʻri: 1, 3, 4 qiymatli tangalar va S = 6 boʻlganda javob 4 + 1 + 1 emas, 3 + 3 (2 ta tanga).",
   "Жадный алгоритм (всегда брать самую крупную монету) неверен: при монетах 1, 3, 4 и S = 6 ответ — 3 + 3 (2 монеты), а не 4 + 1 + 1."
  ],
  [

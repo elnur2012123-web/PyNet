@@ -1,6 +1,7 @@
 "use client";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { T } from "@/components/i18n/T";
+import { Tp } from "@/components/i18n/Tp";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -74,7 +75,7 @@ function BillingInner() {
           <div>
             <p className="text-sm text-muted"><T k="Current plan" /></p>
             <p className="mt-1 flex items-center gap-2 text-2xl font-semibold">{PLANS.find((x) => x.id === p.plan)?.name} <PlanBadge plan={p.plan} /></p>
-            <p className="mt-1 text-sm text-muted">{manual ? tx("Given by PyNest") : paid ? `Billed ${sub?.billing_interval === "year" ? "yearly" : "monthly"} · status: ${sub?.status}` : tx("Free forever")} · {AI_DAILY_LIMIT[p.plan]} <T k="PyBuddy messages/day" /></p>
+            <p className="mt-1 text-sm text-muted">{manual ? tx("Given by PyNest") : paid ? `Billed ${sub?.billing_interval === "year" ? "yearly" : "monthly"} · status: ${sub?.status}` : tx("Free forever")} · <Tp word="PyBuddy message a day" n={AI_DAILY_LIMIT[p.plan]} /></p>
           </div>
           {paid && periodEnd && (
             <div className="rounded-xl bg-elevated/70 px-4 py-3 text-sm">

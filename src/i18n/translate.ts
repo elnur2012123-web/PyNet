@@ -31,8 +31,19 @@ const PLURALS: Record<string, { en: [string, string]; uz: string; ru: [string, s
   "quiz passed": { en: ["{n} quiz passed", "{n} quizzes passed"], uz: "{n} ta test topshirildi", ru: ["{n} тест пройден", "{n} теста пройдено", "{n} тестов пройдено"] },
   lesson: { en: ["{n} lesson", "{n} lessons"], uz: "{n} ta dars", ru: ["{n} урок", "{n} урока", "{n} уроков"] },
   member: { en: ["{n} member", "{n} members"], uz: "{n} aʼzo", ru: ["{n} участник", "{n} участника", "{n} участников"] },
+  module: { en: ["{n} module", "{n} modules"], uz: "{n} ta modul", ru: ["{n} модуль", "{n} модуля", "{n} модулей"] },
+  question: { en: ["{n} question", "{n} questions"], uz: "{n} ta savol", ru: ["{n} вопрос", "{n} вопроса", "{n} вопросов"] },
+  challenge: { en: ["{n} challenge", "{n} challenges"], uz: "{n} ta masala", ru: ["{n} задача", "{n} задачи", "{n} задач"] },
+  quiz: { en: ["{n} quiz", "{n} quizzes"], uz: "{n} ta test", ru: ["{n} тест", "{n} теста", "{n} тестов"] },
+  project: { en: ["{n} project", "{n} projects"], uz: "{n} ta loyiha", ru: ["{n} проект", "{n} проекта", "{n} проектов"] },
+  "PyBuddy message a day": { en: ["{n} PyBuddy message a day", "{n} PyBuddy messages a day"], uz: "kuniga {n} ta PyBuddy xabari", ru: ["{n} сообщение PyBuddy в день", "{n} сообщения PyBuddy в день", "{n} сообщений PyBuddy в день"] },
+  problem: { en: ["{n} problem", "{n} problems"], uz: "{n} ta masala", ru: ["{n} задача", "{n} задачи", "{n} задач"] },
+  second: { en: ["{n} second", "{n} seconds"], uz: "{n} soniya", ru: ["{n} секунда", "{n} секунды", "{n} секунд"] },
+  user: { en: ["{n} user", "{n} users"], uz: "{n} foydalanuvchi", ru: ["{n} пользователь", "{n} пользователя", "{n} пользователей"] },
+  contestant: { en: ["{n} contestant", "{n} contestants"], uz: "{n} ishtirokchi", ru: ["{n} участник", "{n} участника", "{n} участников"] },
 };
 function ruForm(n: number) {
+  if (!Number.isInteger(n)) return 1; // 1,5 секунды
   const a = Math.abs(n) % 100, b = a % 10;
   if (a > 10 && a < 20) return 2;
   if (b === 1) return 0;
