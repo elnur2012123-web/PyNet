@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     const { data: c } = await admin.from("contests").select("starts_at, duration_minutes").eq("id", id).maybeSingle();
     if (!c) return error("Round not found", 404);
     const ended = new Date(c.starts_at).getTime() + c.duration_minutes * 60e3 <= Date.now();
-    const added = await scanContest(admin, id, ended);
+    const added = await scanContest(admin, id, ended, true);
     return json({ added });
   }
 

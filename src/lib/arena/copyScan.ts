@@ -12,7 +12,14 @@ export interface CodeSub {
 export interface CopyMatch {
   sub: CodeSub; other: CodeSub; score: number; containment: number;
   rareShared: string[]; sameWrongAnswer: boolean; common: boolean;
+  /** One of the two programs is short: honest people often write short solutions the same way. */
+  short: boolean;
+  /** How similar two independent solutions of this problem usually are (90th percentile), if known. */
+  typical: number | null;
 }
+
+/** Programs shorter than this (in tokens) need real proof (unusual names, same wrong answer…). */
+export const SHORT_TOKENS = 60;
 
 const SIMILAR_AT = 85, CONTAINED_AT = 90;
 
@@ -65,6 +72,23 @@ export function findCopies(firstOk: CodeSub[], everyone: CodeSub[]): CopyMatch[]
   const rareLimit = totalUsers >= 6 ? Math.max(3, Math.ceil(totalUsers * 0.2)) : 2;
   const rare = (n: string) => totalUsers >= 3 && (nameUsers.get(n)?.size ?? 0) <= rareLimit;
 
+  // Baseline: how similar are DIFFERENT people's solutions of this problem usually? For an easy
+  // problem honest solutions can be 90% alike, so only a pair clearly above normal is suspicious.
+  const reps = new Map<string, CodeSub>();
+  for (const s of pool) if (s.verdict === "OK" && fpOf(s).tokens >= MIN_TOKENS) reps.set(`${s.user_id}:${s.language}`, s);
+  const repList = [...reps.values()].slice(-60);
+  const baseline: number[] = [];
+  for (let i = 0; i < repList.length; i++) for (let j = i + 1; j < repList.length; j++) {
+    if (repList[i].user_id === repList[j].user_id || repList[i].language !== repList[j].language) continue;
+    const sc = compareInGroup(fpOf(repList[i]), fpOf(repList[j]), df, Math.max(totalUsers, 1)).score;
+    // Near-identical pairs may be copies themselves; they mustn't raise the bar for other copies.
+    if (sc < 97) baseline.push(sc);
+  }
+  baseline.sort((x, y) => x - y);
+  const typical = baseline.length >= 6 ? baseline[Math.floor(baseline.length * 0.9)] : null;
+  // Suspicious only above what's normal for this problem (at least 85, at most 98).
+  const threshold = Math.min(98, Math.max(SIMILAR_AT, typical === null ? SIMILAR_AT : typical + 8));
+
   const matches: CopyMatch[] = [];
   let similarPairs = 0, comparedPairs = 0;
   for (const s of firstOk) {
@@ -79,14 +103,15 @@ export function findCopies(firstOk: CodeSub[], everyone: CodeSub[]): CopyMatch[]
       const r = compareInGroup(a, b, df, Math.max(totalUsers, 1));
       const otherNames = chosenNames(o.code, o.language);
       const rareShared = myNames.filter((n) => otherNames.has(n));
-      const copied = r.score >= SIMILAR_AT || (r.containment >= CONTAINED_AT && r.shared >= 25)
+      const short = Math.min(a.tokens, b.tokens) < SHORT_TOKENS;
+      const copied = r.score >= threshold || (!short && r.containment >= Math.max(CONTAINED_AT, threshold) && r.shared >= 25)
         // two or more unusual names in common (at least one distinctive): copied, even if the code was rearranged
         || (rareShared.length >= 2 && rareShared.some((n) => n.length >= 6))
         || (r.score >= 40 && rareShared.length >= 3);
       if (o.inRound) { comparedPairs++; if (r.score >= SIMILAR_AT) similarPairs++; }
       if (!copied) continue;
       const prev = best.get(o.user_id);
-      const m: CopyMatch = { sub: s, other: o, score: r.score, containment: r.containment, rareShared, sameWrongAnswer: false, common: false };
+      const m: CopyMatch = { sub: s, other: o, score: r.score, containment: r.containment, rareShared, sameWrongAnswer: false, common: false, short, typical };
       if (!prev || m.score + m.rareShared.length * 5 > prev.score + prev.rareShared.length * 5) best.set(o.user_id, m);
     }
     // At most the 2 strongest sources per solution (several people may share one original).
@@ -102,7 +127,8 @@ export function findCopies(firstOk: CodeSub[], everyone: CodeSub[]): CopyMatch[]
   }
 
   // When most of the round wrote the same thing, it's probably the natural solution.
-  const common = firstOk.length >= 4 && similarPairs / Math.max(1, comparedPairs) > 0.5;
+  // …or when independent solutions of this problem are usually this similar anyway.
+  const common = (firstOk.length >= 4 && similarPairs / Math.max(1, comparedPairs) > 0.5) || (typical !== null && typical >= SIMILAR_AT);
   for (const m of matches) m.common = common && m.rareShared.length < 2;
   return matches;
 }

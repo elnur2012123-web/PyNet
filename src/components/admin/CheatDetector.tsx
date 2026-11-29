@@ -41,7 +41,7 @@ export function CheatDetector({ canBan = true }: { canBan?: boolean }) {
     const j = await r.json().catch(() => ({}));
     setBusy(null);
     if (!r.ok) setMsg({ ok: false, text: j.error || "Failed" });
-    else setMsg({ ok: true, text: j.message ?? (j.added !== undefined ? `Scan finished: ${j.added} new flag${j.added === 1 ? "" : "s"}.` : "Done") });
+    else setMsg({ ok: true, text: j.message ?? (j.added !== undefined ? `Scan finished: ${j.added} open flag${j.added === 1 ? "" : "s"} for this round (old open flags were replaced; reviewed ones are kept).` : "Done") });
     load();
   };
 

@@ -24,7 +24,7 @@ const CONTAINED_AT = 90;
  *     own earlier code, pasted code after leaving the tab, impossible typing speed. Strong flags
  *     need several independent kinds of evidence.
  */
-export async function scanContest(admin: SupabaseClient, contestId: number, markChecked: boolean) {
+export async function scanContest(admin: SupabaseClient, contestId: number, markChecked: boolean, replaceOpen = false) {
   const { data: c } = await admin.from("contests").select("id, starts_at").eq("id", contestId).maybeSingle();
   if (!c) return 0;
   const cols = "id, user_id, problem_id, code, created_at, language, verdict, failed_test, contest_id";
@@ -50,17 +50,21 @@ export async function scanContest(admin: SupabaseClient, contestId: number, mark
   const ids = [...new Set([...first.values()].map((s) => s.user_id))];
   const allIds = [...new Set([...all, ...outside].map((s) => s.user_id))];
   const [{ data: profs }, { data: past }] = await Promise.all([
-    allIds.length ? admin.from("profiles").select("id, username").in("id", allIds.slice(0, 1000)) : Promise.resolve({ data: [] }),
+    allIds.length ? admin.from("profiles").select("id, username, rating").in("id", allIds.slice(0, 1000)) : Promise.resolve({ data: [] }),
     // each contestant's own earlier accepted code, as their personal style baseline
     ids.length ? admin.from("submissions").select("user_id, code, language").in("user_id", ids).eq("verdict", "OK").lt("created_at", c.starts_at).order("created_at", { ascending: false }).limit(600) : Promise.resolve({ data: [] }),
   ]);
   const name = new Map(((profs ?? []) as { id: string; username: string }[]).map((p) => [p.id, p.username]));
+  const ratingOf = new Map(((profs ?? []) as { id: string; rating: number | null }[]).map((p) => [p.id, p.rating]));
   const history = new Map<string, { code: string; language: string }[]>();
   for (const h of (past ?? []) as { user_id: string; code: string; language: string }[]) {
     const list = history.get(h.user_id) ?? [];
     if (list.length < 15) history.set(h.user_id, [...list, h]);
   }
-  const flags = analyzeContest({ contestId, start: new Date(c.starts_at).getTime(), rating, all, name, history, outside });
+  const flags = analyzeContest({ contestId, start: new Date(c.starts_at).getTime(), rating, all, name, history, outside, ratingOf });
+  // A manual re-scan replaces this round's OPEN flags with fresh results, so flags the improved
+  // detector no longer agrees with disappear. Reviewed flags (dismissed / actioned) are kept.
+  if (replaceOpen) await admin.from("cheat_flags").delete().eq("contest_id", contestId).eq("status", "open");
   let added = 0;
   for (const f of flags) {
     const { error } = await admin.from("cheat_flags").insert(f);
@@ -79,10 +83,12 @@ export interface ScanInput {
   history: Map<string, { code: string; language: string }[]>; // each user's earlier accepted code
   /** Everyone's other code for these problems: practice and other rounds (to catch copies of old solutions). */
   outside?: Sub[];
+  /** Each contestant's rating before the round (a strong player solving fast is normal). */
+  ratingOf?: Map<string, number | null>;
 }
 
 /** The analysis itself (no database): returns the flags for one round. */
-export function analyzeContest({ contestId, start, rating, all, name, history, outside = [] }: ScanInput): Flag[] {
+export function analyzeContest({ contestId, start, rating, all, name, history, outside = [], ratingOf = new Map() }: ScanInput): Flag[] {
   const first = new Map<string, Sub>();
   for (const s of all) if (s.verdict === "OK" && !first.has(`${s.user_id}:${s.problem_id}`)) first.set(`${s.user_id}:${s.problem_id}`, s);
   const flags: Flag[] = [];
@@ -105,11 +111,14 @@ export function analyzeContest({ contestId, start, rating, all, name, history, o
       for (const s of list) {
         const minute = (new Date(s.created_at).getTime() - start) / 60000;
         const limit = info.rating / 300;
+        // Normal for someone already rated at (or near) the problem's level.
+        const own = ratingOf.get(s.user_id);
+        if (own !== null && own !== undefined && own >= info.rating - 100) continue;
         if (minute < limit) {
           flags.push({
             kind: "fast_solve", severity: minute < limit / 2 ? "medium" : "low", contest_id: contestId, problem_id: pid,
             user_id: s.user_id, submission_id: s.id, score: Math.max(0, Math.round(minute)),
-            details: `Problem ${info.letter} (*${info.rating}) accepted ${minute < 1 ? "in under a minute" : `${Math.round(minute)} min`} after the start.`,
+            details: `Problem ${info.letter} (*${info.rating}) accepted ${minute < 1 ? "in under a minute" : `${Math.round(minute)} min`} after the start by a contestant rated ${own ?? "unrated"}.`,
           });
         }
       }
@@ -125,11 +134,15 @@ export function analyzeContest({ contestId, start, rating, all, name, history, o
       const st = styleOf(s.code, s.language);
       const past = (history.get(s.user_id) ?? []).filter((h) => h.language === s.language).map((h) => styleOf(h.code, h.language));
       const boost: Evidence[] = !triedBefore && info.rating >= 1600 ? [{ points: 8, text: `Accepted on the first try on a hard problem (*${info.rating}).` }] : [];
+      const leftovers = chatLeftovers(s.code), shift = styleShift(st, past);
+      // Pasting code written in their own editor is common: if it looks just like their usual code, it counts half.
+      const ownStyle = past.length >= 3 && !shift.length && !leftovers.length;
+      const editor = editorEvidence(s.telemetry ?? null, s.code.length).map((e) => (ownStyle ? { ...e, points: Math.round(e.points / 2), text: `${e.text} (The code looks like their usual style, so this counts less.)` } : e));
       const v = combine([
-        chatLeftovers(s.code),
+        leftovers,
         styleEvidence(st),
-        styleShift(st, past),
-        editorEvidence(s.telemetry ?? null, s.code.length),
+        shift,
+        editor,
         triedBefore ? [] : speedEvidence(s.code.length, minutes, Boolean(s.telemetry)),
       ], boost);
       if (!v.severity) continue;
@@ -140,23 +153,35 @@ export function analyzeContest({ contestId, start, rating, all, name, history, o
     }
   }
   // ---- copies → flags. The same pair matching on several problems is much stronger evidence.
+  // Only matches that mean something by themselves count here: not short, not the problem's usual
+  // similarity, not an easy problem — otherwise two honest people writing the natural solution of two
+  // easy problems would "match on 2 problems".
+  const easy = (pid: number) => (rating.get(pid)?.rating ?? 800) <= 1200;
+  const meaningful = (m: CopyMatch & { pid: number }) => m.rareShared.length >= 2 || m.sameWrongAnswer || (!m.short && !m.common && !easy(m.pid));
   const pairProblems = new Map<string, Set<number>>();
   for (const m of copies) {
+    if (!meaningful(m)) continue;
     const key = [m.sub.user_id, m.other.user_id].sort().join(":");
     (pairProblems.get(key) ?? pairProblems.set(key, new Set()).get(key)!).add(m.pid);
   }
   for (const m of copies) {
     const late = m.sub as Sub, early = m.other;
-    const others = pairProblems.get([late.user_id, early.user_id].sort().join(":"))!.size;
+    const others = pairProblems.get([late.user_id, early.user_id].sort().join(":"))?.size ?? 0;
     const gap = Math.round((new Date(late.created_at).getTime() - new Date(early.created_at).getTime()) / 60000);
     const t = late.telemetry;
     // Typed it all in the editor (no big paste): retyping a friend's code is possible, but so is an honest standard solution.
     const typedItself = Boolean(t && t.typed >= late.code.length * 0.7 && t.lastPaste < late.code.length * 0.3);
     const near = m.score >= 95 || m.containment >= 97;
+    // Pasted in one go and near-identical to another contestant's earlier code: proof even on an easy problem.
+    const pastedCopy = Boolean(t && !typedItself && t.lastPaste >= late.code.length * 0.8 && near && early.inRound);
     // The standard solution most people wrote, with nothing else pointing to copying: not worth a flag.
-    if (m.common && m.rareShared.length < 2 && !m.sameWrongAnswer && others < 2) continue;
+    if (m.common && m.rareShared.length < 2 && !m.sameWrongAnswer && others < 2 && !pastedCopy) continue;
     const namesOnly = m.score < SIMILAR_AT && m.containment < CONTAINED_AT; // matched mainly through unusual names
-    const proof = m.rareShared.length >= 3 || m.sameWrongAnswer || others >= 2; // evidence that survives "standard solution"
+    const proof = m.rareShared.length >= 3 || m.sameWrongAnswer || others >= 2 || pastedCopy; // evidence that survives "standard solution"
+    // Short programs are often written the same way by honest people: only flag them with real proof.
+    if (m.short && !proof && m.rareShared.length < 2) continue;
+    // Easy problems: honest solutions are naturally alike, so without real proof it's only a note.
+    if (easy(m.pid) && !proof && m.rareShared.length < 2) continue;
     let sev: Flag["severity"] = near ? "high" : "medium";
     if (typedItself && !proof) sev = "medium";
     if (m.score < SIMILAR_AT && m.containment < CONTAINED_AT && !proof) sev = "medium";
@@ -173,7 +198,8 @@ export function analyzeContest({ contestId, start, rating, all, name, history, o
       m.sameWrongAnswer ? "both failed the same test with near-identical code before (the bug was copied too)" : "",
       others >= 2 ? `the same two people match on ${others} problems of this round` : "",
       m.common && !proof ? "many contestants wrote similar code — may be the standard solution" : "",
-      typedItself ? "the editor shows it was typed, not pasted" : t && t.lastPaste >= late.code.length * 0.5 ? "most of it was pasted in one go" : "",
+      m.typical !== null ? `for comparison, two different people's solutions of this problem are usually up to ${m.typical}% alike` : "",
+      typedItself ? "the editor shows it was typed, not pasted" : pastedCopy ? "the whole solution was pasted into the editor in one go" : t && t.lastPaste >= late.code.length * 0.5 ? "most of it was pasted in one go" : "",
     ].filter(Boolean);
     flags.push({
       kind: "similar_code", severity: sev, contest_id: contestId, problem_id: m.pid,
