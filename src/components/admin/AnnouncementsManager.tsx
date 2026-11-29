@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Loader2, Megaphone, Trash2 } from "lucide-react";
 import { LOCALES } from "@/i18n/locales";
 
-interface Row { id: string; title: string; body: string; link: string | null; kind: string; lang: string; published: boolean; banner: boolean; banner_until: string | null; created_at: string }
+interface Row { id: string; title: string; body: string; link: string | null; kind: string; lang: string; published: boolean; banner: boolean; banner_until: string | null; publish_at: string | null; created_at: string }
 
 async function call(body: Record<string, unknown>) {
   const r = await fetch("/api/admin/announcements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -17,7 +17,7 @@ const inDays = (days: number) => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-const EMPTY = { title: "", body: "", link: "", kind: "update", lang: "en", inBell: true, banner: false, until: inDays(3) };
+const EMPTY = { title: "", body: "", link: "", kind: "update", lang: "en", inBell: true, banner: false, until: inDays(3), schedule: false, at: inDays(1) };
 
 /** Global announcements: in everyone's bell, and optionally a banner on every page. */
 export function AnnouncementsManager() {
@@ -41,11 +41,14 @@ export function AnnouncementsManager() {
   };
   const post = async () => {
     if (!f.inBell && !f.banner) { setMsg({ ok: false, text: "Choose at least one place to show it: the bell or the banner." }); return; }
-    const done = await act({ action: "create", title: f.title, body: f.body, link: f.link, kind: f.kind, lang: f.lang, inBell: f.inBell, banner: f.banner, bannerUntil: f.banner ? new Date(f.until).toISOString() : null },
-      f.banner ? "Posted. The banner shows on every page (within about a minute)." : "Posted. Everyone sees it in the bell (within about a minute).");
+    const publishAt = f.schedule ? new Date(f.at).toISOString() : null;
+    const done = await act({ action: "create", title: f.title, body: f.body, link: f.link, kind: f.kind, lang: f.lang, inBell: f.inBell, banner: f.banner, bannerUntil: f.banner ? new Date(f.until).toISOString() : null, publishAt },
+      publishAt ? `Scheduled. It appears for everyone on ${when(publishAt)}.`
+        : f.banner ? "Posted. The banner shows on every page (within about a minute)." : "Posted. Everyone sees it in the bell (within about a minute).");
     if (done) setF({ ...EMPTY, lang: f.lang });
   };
-  const live = (r: Row) => r.banner && r.banner_until && new Date(r.banner_until) > new Date();
+  const scheduled = (r: Row) => Boolean(r.publish_at && new Date(r.publish_at) > new Date());
+  const live = (r: Row) => !scheduled(r) && r.banner && r.banner_until && new Date(r.banner_until) > new Date();
 
   return (
     <section className="card space-y-4 p-5">
@@ -73,8 +76,20 @@ export function AnnouncementsManager() {
             <label className="block space-y-1 text-sm"><span className="label">Banner shows until (your time)</span>
               <input type="datetime-local" className="input w-full" value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></label>
           )}
+          <div className="space-y-2 rounded-xl border border-border p-3 text-sm">
+            <p className="label">When</p>
+            <div className="flex flex-wrap gap-4">
+              <label className="flex items-center gap-2"><input type="radio" name="when" checked={!f.schedule} onChange={() => setF({ ...f, schedule: false })} /> Post now</label>
+              <label className="flex items-center gap-2"><input type="radio" name="when" checked={f.schedule} onChange={() => setF({ ...f, schedule: true })} /> Schedule for later</label>
+            </div>
+            {f.schedule && (
+              <label className="block space-y-1"><span className="text-xs text-muted">Appears on (your time)</span>
+                <input type="datetime-local" className="input w-full" value={f.at} onChange={(e) => setF({ ...f, at: e.target.value })} /></label>
+            )}
+            {f.schedule && <p className="text-xs text-muted">Nobody sees it before then. It shows up in the bell (and as a banner, if chosen) by itself at that time.</p>}
+          </div>
           <p className="text-xs text-muted">Readers who use another language get it translated: English is translated automatically, Oʻzbekcha is also shown in Ўзбекча. Readers can close a banner.</p>
-          <button className="btn-primary btn-sm" disabled={busy || !f.title.trim()}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} Post announcement</button>
+          <button className="btn-primary btn-sm" disabled={busy || !f.title.trim()}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} {f.schedule ? "Schedule announcement" : "Post announcement"}</button>
         </form>
 
         <div>
@@ -89,6 +104,8 @@ export function AnnouncementsManager() {
                 {r.body && <p className="mt-0.5 line-clamp-2 text-muted">{r.body}</p>}
                 <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                   {when(r.created_at)} · {LOCALES.find((l) => l.id === r.lang)?.label ?? r.lang}
+                  {scheduled(r) && <><span className="chip !py-0 text-warn">scheduled for {when(r.publish_at!)}</span>
+                    <button className="link" onClick={() => act({ action: "publish_now", id: r.id }, "Published now.")}>publish now</button></>}
                   {r.published && <span className="chip !py-0">bell</span>}
                   {live(r) && <><span className="chip !py-0 text-accent">banner until {when(r.banner_until!)}</span>
                     <button className="link" onClick={() => act({ action: "end_banner", id: r.id }, "The banner is off.")}>end banner now</button></>}

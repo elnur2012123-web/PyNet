@@ -16,8 +16,14 @@ export async function GET(req: Request) {
   const locale = await getLocale();
 
   if (Number.isInteger(contest) && contest > 0) {
-    const { data } = await sb.from("contest_announcements").select("id, body, lang, created_at").eq("contest_id", contest).order("created_at", { ascending: false }).limit(50);
-    const rows = (data ?? []) as { id: string; body: string; lang: string; created_at: string }[];
+    const q = (cols: string) => sb.from("contest_announcements").select(cols).eq("contest_id", contest).order("created_at", { ascending: false }).limit(60);
+    let { data, error: e } = await q("id, body, lang, created_at, publish_at");
+    if (e) ({ data } = await q("id, body, lang, created_at")); // before migration 0024
+    const now = Date.now();
+    // Shown at their publish time; staff also get the scheduled ones (marked) so they can check them.
+    const rows = ((data ?? []) as unknown as { id: string; body: string; lang: string; created_at: string; publish_at?: string | null }[])
+      .map((r) => ({ id: r.id, body: r.body, lang: r.lang, created_at: r.publish_at ?? r.created_at, scheduled: Boolean(r.publish_at && new Date(r.publish_at).getTime() > now) }))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 50);
     const out = await localizeWritten(locale, rows, ["body"], (r) => r.lang);
     return Response.json({ announcements: out }, { headers: { "Cache-Control": "no-store" } });
   }

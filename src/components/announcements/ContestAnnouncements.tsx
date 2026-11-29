@@ -4,7 +4,7 @@ import { BellRing, Loader2, Megaphone, Send, Trash2, X } from "lucide-react";
 import { useLocale, useT } from "@/components/i18n/LocaleProvider";
 import { LOCALES } from "@/i18n/locales";
 
-interface A { id: string; body: string; created_at: string }
+interface A { id: string; body: string; created_at: string; scheduled?: boolean }
 const seenKey = (id: number) => `pynest-contest-ann-${id}`;
 const readSeen = (id: number) => { try { return localStorage.getItem(seenKey(id)) ?? ""; } catch { return ""; } };
 const writeSeen = (id: number, v: string) => { try { localStorage.setItem(seenKey(id), v); } catch { /* ignore */ } };
@@ -27,7 +27,8 @@ export function ContestAnnouncements({ contestId, running, canPost }: { contestI
     if (!r?.ok) return;
     const items = ((await r.json()).announcements ?? []) as A[];
     setList((old) => {
-      if (!first.current && items[0] && !old.some((o) => o.id === items[0].id)) setToast(items[0]);
+      const fresh = items.find((a) => !a.scheduled);
+      if (!first.current && fresh && !old.some((o) => o.id === fresh.id && !o.scheduled)) setToast(fresh);
       return items;
     });
     first.current = false;
@@ -43,12 +44,14 @@ export function ContestAnnouncements({ contestId, running, canPost }: { contestI
     return () => { clearInterval(t); window.removeEventListener("focus", onFocus); };
   }, [contestId, running, load]);
 
-  // Whatever is on screen counts as read next time.
-  useEffect(() => { if (list[0]) writeSeen(contestId, list[0].created_at); }, [list, contestId]);
+  // Whatever is on screen counts as read next time (scheduled ones, which only staff see, don't count).
+  useEffect(() => { const top = list.find((a) => !a.scheduled); if (top) writeSeen(contestId, top.created_at); }, [list, contestId]);
 
   // ---- staff
   const [text, setText] = useState("");
   const [lang, setLang] = useState<string>(locale);
+  const [later, setLater] = useState(false);
+  const [at, setAt] = useState(() => { const d = new Date(Date.now() + 3600e3); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const send = async (body: Record<string, unknown>) => {
@@ -61,7 +64,7 @@ export function ContestAnnouncements({ contestId, running, canPost }: { contestI
     await load();
     return true;
   };
-  const post = async () => { if (text.trim() && (await send({ action: "contest_post", contestId, body: text, lang }))) setText(""); };
+  const post = async () => { if (text.trim() && (await send({ action: "contest_post", contestId, body: text, lang, publishAt: later ? new Date(at).toISOString() : null }))) { setText(""); setLater(false); } };
   const remove = (id: string) => { if (confirm("Delete this announcement?")) send({ action: "contest_delete", id }); };
 
   if (!list.length && !canPost) return null;
@@ -73,12 +76,13 @@ export function ContestAnnouncements({ contestId, running, canPost }: { contestI
         {list.length > 0 && (
           <ul className="mt-2 space-y-2">
             {shown.map((a) => (
-              <li key={a.id} className="flex items-start gap-2 rounded-xl bg-accent/5 px-3 py-2 text-sm">
+              <li key={a.id} className={`flex items-start gap-2 rounded-xl px-3 py-2 text-sm ${a.scheduled ? "border border-dashed border-warn/50 bg-warn/5" : "bg-accent/5"}`}>
                 <div className="min-w-0 flex-1">
                   <p className="whitespace-pre-line break-words">{a.body}</p>
                   <p className="mt-0.5 text-xs text-muted">
                     {new Date(a.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
-                    {seen && a.created_at > seen && <span className="chip ml-2 !py-0 text-accent">{tx("New")}</span>}
+                    {a.scheduled && <span className="chip ml-2 !py-0 text-warn">scheduled · only staff see it until then</span>}
+                    {!a.scheduled && seen && a.created_at > seen && <span className="chip ml-2 !py-0 text-accent">{tx("New")}</span>}
                   </p>
                 </div>
                 {canPost && <button onClick={() => remove(a.id)} className="text-muted hover:text-danger" aria-label="Delete announcement" title="Delete"><Trash2 className="h-4 w-4" /></button>}
@@ -96,7 +100,9 @@ export function ContestAnnouncements({ contestId, running, canPost }: { contestI
                   {LOCALES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
                 </select>
               </label>
-              <button className="btn-primary btn-sm ml-auto" disabled={busy || !text.trim()} onClick={post}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Post to the round</button>
+              <label className="flex items-center gap-1.5 text-xs text-muted"><input type="checkbox" checked={later} onChange={(e) => setLater(e.target.checked)} /> Schedule</label>
+              {later && <input type="datetime-local" className="input !py-1 text-xs" value={at} onChange={(e) => setAt(e.target.value)} aria-label="Publish at" />}
+              <button className="btn-primary btn-sm ml-auto" disabled={busy || !text.trim()} onClick={post}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {later ? "Schedule" : "Post to the round"}</button>
             </div>
             {err && <p className="text-xs text-danger">{err}</p>}
             <p className="text-xs text-muted">Only staff who can host contests see this box. Contestants see new posts within 20 seconds.</p>

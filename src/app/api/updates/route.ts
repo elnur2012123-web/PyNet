@@ -11,8 +11,8 @@ export async function GET() {
   const supabase = await getServerSupabase();
   if (supabase) {
     const { data } = await supabase.from("announcements").select("*").eq("published", true).order("created_at", { ascending: false }).limit(50);
-    dbUpdates = ((data ?? []) as { id: string; title: string; body: string; link: string | null; kind: UpdateEntry["kind"]; created_at: string; lang?: string }[])
-      .map((a) => ({ id: `db-${a.id}`, date: a.created_at, title: a.title, body: a.body, link: a.link ?? undefined, kind: a.kind, lang: a.lang ?? "en" }));
+    dbUpdates = ((data ?? []) as { id: string; title: string; body: string; link: string | null; kind: UpdateEntry["kind"]; created_at: string; publish_at?: string | null; lang?: string }[])
+      .map((a) => ({ id: `db-${a.id}`, date: a.publish_at ?? a.created_at, title: a.title, body: a.body, link: a.link ?? undefined, kind: a.kind, lang: a.lang ?? "en" }));
   }
   const all = [...dbUpdates, ...CODE_UPDATES.map((u) => ({ ...u, lang: "en" }))].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50);
   const localized = await localizeWritten(await getLocale(), all, ["title", "body"], (u) => u.lang);

@@ -714,3 +714,33 @@ delete from contests where id = 99003;
 delete from problems where id in (99003, 99004);
 delete from roles where id = 'helper_t';
 select 'STAFF CONTEST PREVIEW TESTS PASSED' as result;
+
+-- scheduled announcements (migration 0024)
+reset role;
+insert into announcements (id, title, published, publish_at) values
+  ('b0000000-0000-0000-0000-000000000001', 'later', true, now() + interval '1 hour'),
+  ('b0000000-0000-0000-0000-000000000002', 'due', true, now() - interval '1 minute'),
+  ('b0000000-0000-0000-0000-000000000003', 'later banner', false, now() + interval '1 hour');
+update announcements set banner = true, banner_until = now() + interval '1 day' where id = 'b0000000-0000-0000-0000-000000000003';
+insert into contests (id, title, starts_at, duration_minutes) values (99005, 'Sched test', now() - interval '5 minutes', 60);
+insert into contest_announcements (contest_id, body, publish_at) values (99005, 'soon', now() + interval '10 minutes'), (99005, 'now', null);
+insert into roles (id, name, color, rank, permissions) values ('helper_s', 'Helper S', 'teal', 10, array['read_suggestions']) on conflict (id) do nothing;
+set role anon;
+do $$ begin
+  if exists (select 1 from announcements where title in ('later', 'later banner')) then raise exception 'scheduled announcement visible early'; end if;
+  if not exists (select 1 from announcements where title = 'due') then raise exception 'due announcement hidden'; end if;
+  if (select count(*) from contest_announcements where contest_id = 99005) <> 1 then raise exception 'scheduled contest announcement visible to anon'; end if;
+end $$;
+reset role;
+update profiles set role = 'helper_s' where id = '22222222-2222-2222-2222-222222222222';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if (select count(*) from contest_announcements where contest_id = 99005) <> 2 then raise exception 'staff cannot see the scheduled contest announcement'; end if;
+end $$;
+reset role;
+update profiles set role = 'user' where id = '22222222-2222-2222-2222-222222222222';
+delete from contests where id = 99005;
+delete from announcements where id::text like 'b0000000%';
+delete from roles where id = 'helper_s';
+select 'SCHEDULED ANNOUNCEMENT TESTS PASSED' as result;
