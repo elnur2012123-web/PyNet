@@ -98,3 +98,19 @@ export function compareInGroup(a: Fingerprint, b: Fingerprint, df: Map<string, n
   const containment = Math.round((100 * common) / Math.min(sizeA, sizeB));
   return { score, containment, shared: common };
 }
+
+/**
+ * Which lines of two programs match, ignoring names, spacing, comments and numbers — for showing
+ * copied parts side by side. Trivial lines (`else:`, a lone bracket, `print(x)`) don't count.
+ */
+export function matchingLines(a: string, b: string, language = "python") {
+  const shape = (line: string) => normalize(line, language).join(" ");
+  const meaningful = (sh: string) => sh.split(" ").length >= 4;
+  const linesA = a.split("\n"), linesB = b.split("\n");
+  const shapesA = linesA.map(shape), shapesB = linesB.map(shape);
+  const inB = new Set(shapesB.filter(meaningful)), inA = new Set(shapesA.filter(meaningful));
+  const a2 = shapesA.map((sh) => meaningful(sh) && inB.has(sh));
+  const b2 = shapesB.map((sh) => meaningful(sh) && inA.has(sh));
+  const count = (xs: boolean[], ls: string[]) => xs.filter(Boolean).length / Math.max(1, ls.filter((l) => l.trim()).length);
+  return { a: a2, b: b2, shareA: Math.round(count(a2, linesA) * 100), shareB: Math.round(count(b2, linesB) * 100) };
+}

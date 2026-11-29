@@ -29,11 +29,22 @@ export async function GET(req: Request) {
     contests.length ? admin.from("contests").select("id, title").in("id", contests) : Promise.resolve({ data: [] }),
     admin.from("contests").select("id, title, starts_at").lte("starts_at", new Date().toISOString()).order("starts_at", { ascending: false }).limit(20),
   ]);
+  // Earlier record: flags on the same people that staff already confirmed (actioned) in other rounds.
+  const { data: past } = users.length ? await admin.from("cheat_flags").select("user_id, contest_id, kind").eq("status", "actioned").in("user_id", users).limit(500) : { data: [] };
+  const pastRounds = [...new Set(((past ?? []) as { contest_id: number | null }[]).map((p) => p.contest_id).filter(Boolean) as number[])];
+  const { data: pastTitles } = pastRounds.length ? await admin.from("contests").select("id, title").in("id", pastRounds) : { data: [] };
+  const PT = new Map(((pastTitles ?? []) as { id: number; title: string }[]).map((c) => [c.id, c.title]));
+  const record: Record<string, { contest_id: number | null; title: string | null; kind: string }[]> = {};
+  for (const p of (past ?? []) as { user_id: string; contest_id: number | null; kind: string }[]) {
+    const list = (record[p.user_id] ??= []);
+    if (!list.some((x) => x.contest_id === p.contest_id)) list.push({ contest_id: p.contest_id, title: p.contest_id ? PT.get(p.contest_id) ?? null : null, kind: p.kind });
+  }
   const P = new Map(((profs ?? []) as { id: string; username: string; rating: number | null }[]).map((p) => [p.id, p]));
   const S = new Map(((codes ?? []) as { id: number; code: string; created_at: string }[]).map((s) => [s.id, s]));
   const C = new Map(((cs ?? []) as { id: number; title: string }[]).map((c) => [c.id, c.title]));
   return json({
     rounds,
+    record,
     flags: flags.map((f) => ({
       ...f,
       user: P.get(f.user_id) ?? null,
