@@ -54,9 +54,18 @@ export async function POST(req: Request) {
       if (!c) return error("Round not found", 404);
       const when = publishTime(body.publishAt);
       if (when.err) return error(when.err);
-      const { data, error: e } = await admin.from("contest_announcements").insert({ contest_id: contestId, body: text, lang: asLang(body.lang), created_by: user.id, publish_at: when.at }).select("id").single();
+      // Optional: only for one contestant (a private warning). Nobody else sees it.
+      const to = String(body.to ?? "").trim().replace(/^@/, "");
+      let target: { id: string; username: string } | null = null;
+      if (to) {
+        const { data: p } = await admin.from("profiles").select("id, username").eq("username", to).maybeSingle();
+        if (!p) return error(`No user called @${to}.`, 404);
+        target = p as { id: string; username: string };
+      }
+      const { data, error: e } = await admin.from("contest_announcements").insert({ contest_id: contestId, body: text, lang: asLang(body.lang), created_by: user.id, publish_at: when.at, ...(target ? { target_user_id: target.id } : {}) }).select("id").single();
+      if (e && target && /target_user_id/.test(e.message)) return error("Run the migration 0033_private_contest_messages.sql in Supabase first.", 500);
       if (e || !data) return error(e && /contest_announcements|publish_at/.test(e.message) ? MIGRATION : "Could not post it.", 500);
-      await log("contest_announce", `#${contestId}${when.at ? ` (scheduled for ${utc(when.at)})` : ""}: ${text.slice(0, 200)}`);
+      await log("contest_announce", `#${contestId}${target ? ` (private, to @${target.username})` : ""}${when.at ? ` (scheduled for ${utc(when.at)})` : ""}: ${text.slice(0, 200)}`);
       return json({ id: data.id });
     }
     if (action === "contest_delete") {

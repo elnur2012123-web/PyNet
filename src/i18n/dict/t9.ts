@@ -105,4 +105,7 @@ export const T9: [string, string, string][] = [
   ["Search by username…", "Foydalanuvchi nomi boʻyicha qidirish…", "Поиск по имени пользователя…"],
   ["Search by username", "Foydalanuvchi nomi boʻyicha qidirish", "Поиск по имени пользователя"],
   ["Nobody whose username contains that has submitted here.", "Nomida shu soʻz bor foydalanuvchilar bu yerda yechim yubormagan.", "Здесь нет решений от пользователей с таким именем."],
+  // private contest messages
+  ["Only for you", "Faqat siz uchun", "Только для вас"],
+  ["A message for you", "Sizga xabar", "Сообщение для вас"],
 ];

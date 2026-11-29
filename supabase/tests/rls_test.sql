@@ -938,3 +938,37 @@ delete from contests where id = 99015;
 delete from submissions where problem_id = 99015;
 delete from problems where id = 99015;
 select 'STATUS SEARCH TESTS PASSED' as result;
+
+-- private contest messages (migration 0033)
+reset role;
+insert into contests (id, title, starts_at, duration_minutes) values (99016, 'Private msg', now() - interval '5 minutes', 60);
+insert into contest_announcements (contest_id, body, target_user_id) values
+  (99016, 'warning for bob', '22222222-2222-2222-2222-222222222222'),
+  (99016, 'for everyone', null);
+insert into roles (id, name, color, rank, permissions) values ('helper_p', 'Helper P', 'teal', 10, array['read_suggestions']) on conflict (id) do nothing;
+set role anon;
+do $$ begin
+  if exists (select 1 from contest_announcements where body = 'warning for bob') then raise exception 'anon read a private message'; end if;
+  if not exists (select 1 from contest_announcements where body = 'for everyone') then raise exception 'public message hidden'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if exists (select 1 from contest_announcements where body = 'warning for bob') then raise exception 'another contestant read a private message'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if not exists (select 1 from contest_announcements where body = 'warning for bob') then raise exception 'recipient cannot read the private message'; end if;
+end $$;
+reset role;
+update profiles set role = 'helper_p' where id = '11111111-1111-1111-1111-111111111111';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if not exists (select 1 from contest_announcements where body = 'warning for bob') then raise exception 'staff cannot read the private message'; end if;
+end $$;
+reset role;
+update profiles set role = 'user' where id = '11111111-1111-1111-1111-111111111111';
+delete from contests where id = 99016;
+delete from roles where id = 'helper_p';
+select 'PRIVATE MESSAGE TESTS PASSED' as result;
