@@ -1,6 +1,6 @@
 import "server-only";
 import { getAdminSupabase } from "@/lib/supabase/admin";
-import { computeRatingChanges, computeSmallRoundChanges, placesFromRanks, SMALL_ROUND } from "@/lib/arena/rating";
+import { computePerformanceRatings, type Cell } from "@/lib/arena/rating";
 import { isEligible } from "@/lib/arena/divisions";
 
 export interface ContestRow {
@@ -55,7 +55,7 @@ export async function finalizeFinishedContests() {
     if ((count ?? 0) > 0 && Date.now() < endsAt(c).getTime() + REVIEW_WINDOW_MS) continue;
     const { data: rows } = await admin.rpc("get_contest_standings", { p_contest: c.id });
     // Only contestants inside the division's rating limit are rated; re-rank among them.
-    const all = (rows ?? []) as { rank: number; user_id: string; rating: number | null; solved: number; penalty: number }[];
+    const all = (rows ?? []) as { rank: number; user_id: string; rating: number | null; solved: number; penalty: number; cells: Record<string, Cell> | null }[];
     const standings = all.filter((r) => isEligible(c.division, r.rating));
     let prev = "", rank = 0;
     standings.forEach((r, i) => { const key = `${r.solved}:${r.penalty}`; if (key !== prev) { rank = i + 1; prev = key; } r.rank = rank; });
@@ -64,19 +64,16 @@ export async function finalizeFinishedContests() {
       await admin.rpc("apply_contest_ratings", { p_contest: c.id, p_changes: [] });
       continue;
     }
-    let changes;
-    if (standings.length < SMALL_ROUND) {
-      // Small round: pairwise Elo that is gentle about speed-only differences.
-      const ids = standings.map((r) => r.user_id);
-      const { data: past } = ids.length ? await admin.from("rating_changes").select("user_id").in("user_id", ids) : { data: [] };
-      const rounds = new Map<string, number>();
-      for (const p of (past ?? []) as { user_id: string }[]) rounds.set(p.user_id, (rounds.get(p.user_id) ?? 0) + 1);
-      changes = computeSmallRoundChanges(standings.map((r) => ({ userId: r.user_id, rank: Number(r.rank), rating: r.rating, solved: r.solved, penalty: r.penalty, rounds: rounds.get(r.user_id) ?? 0 })));
-    } else {
-      const places = placesFromRanks(standings.map((r) => Number(r.rank)));
-      changes = computeRatingChanges(standings.map((r, i) => ({ userId: r.user_id, place: places[i], rating: r.rating })))
-        .map((ch, i) => ({ ...ch, rank: Number(standings[i].rank) }));
-    }
+    // How many rated rounds each person played (new players move faster).
+    const ids = standings.map((r) => r.user_id);
+    const { data: past } = ids.length ? await admin.from("rating_changes").select("user_id").in("user_id", ids) : { data: [] };
+    const rounds = new Map<string, number>();
+    for (const p of (past ?? []) as { user_id: string }[]) rounds.set(p.user_id, (rounds.get(p.user_id) ?? 0) + 1);
+    // Decided by how each person did: problems solved first, then speed and wrong tries (see rating.ts).
+    const played = Math.max(1, Math.round((endsAt(c).getTime() - new Date(c.starts_at).getTime()) / 60000));
+    const changes = computePerformanceRatings(standings.map((r) => ({
+      userId: r.user_id, rank: Number(r.rank), rating: r.rating, rounds: rounds.get(r.user_id) ?? 0, cells: r.cells ?? {},
+    })), played);
     await admin.rpc("apply_contest_ratings", { p_contest: c.id, p_changes: changes });
   }
 }

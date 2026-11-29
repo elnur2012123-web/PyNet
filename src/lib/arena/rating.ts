@@ -87,3 +87,54 @@ export function computeSmallRoundChanges(rows: SmallInput[]): RatingChange[] {
     return { user_id: r.userId, rank: r.rank, old_rating: cur[i], new_rating: Math.max(1, Math.round(cur[i] + (k * sum) / (n - 1))) };
   });
 }
+
+// ------------------------------------------------------------------ performance-based rating
+/**
+ * One method for every round size. Each pair of contestants plays a "match" decided by how they
+ * actually did, not only their place:
+ *   - more problems solved        → a clear win (one more ≈ 0.92, two more ≈ 0.99)
+ *   - same number of problems     → decided by QUALITY: how fast each problem was solved and how
+ *                                   many wrong tries came before Accepted. The bigger the gap, the
+ *                                   bigger the win (between 0.2 and 0.8; one minute or one try
+ *                                   apart is almost a draw)
+ *   - identical result            → a draw
+ * Wrong tries on problems you never solved don't count against you.
+ * Change = K × average over opponents of (result − Elo expectation). Beating stronger players is
+ * worth more. New players move faster: K = 100 for their first 3 rated rounds, 72 up to 6, then 48.
+ * A round can never move anyone by more than K.
+ */
+export interface Cell { ok: boolean; wrong: number; minute: number | null }
+export interface PerfInput { userId: string; rank: number; rating: number | null; rounds: number; cells: Record<string, Cell> }
+
+/** Quality of one accepted problem, 0.3–1: fast and clean = 1. */
+export function problemQuality(c: Cell, durationMinutes: number) {
+  const late = Math.min(1, Math.max(0, (c.minute ?? 0) / Math.max(1, durationMinutes)));
+  return Math.max(0.3, 1 - 0.45 * late - 0.08 * Math.min(6, c.wrong));
+}
+
+export function performance(cells: Record<string, Cell>, durationMinutes: number) {
+  const solved = Object.values(cells).filter((c) => c.ok);
+  const quality = solved.length ? solved.reduce((a, c) => a + problemQuality(c, durationMinutes), 0) / solved.length : 0;
+  return { solved: solved.length, quality };
+}
+
+/** Result of i against j, 0–1. */
+export function matchResult(a: { solved: number; quality: number }, b: { solved: number; quality: number }) {
+  if (a.solved !== b.solved) return 0.5 + 0.5 * Math.tanh(1.2 * (a.solved - b.solved));
+  return 0.5 + 0.3 * Math.tanh(4 * (a.quality - b.quality));
+}
+
+export const kFactor = (rounds: number) => (rounds < 3 ? 100 : rounds < 6 ? 72 : 48);
+
+export function computePerformanceRatings(rows: PerfInput[], durationMinutes: number): RatingChange[] {
+  const n = rows.length;
+  const cur = rows.map((r) => r.rating ?? START_RATING);
+  if (n < 2) return rows.map((r, i) => ({ user_id: r.userId, rank: r.rank, old_rating: cur[i], new_rating: cur[i] }));
+  const perf = rows.map((r) => performance(r.cells, durationMinutes));
+  return rows.map((r, i) => {
+    let sum = 0;
+    for (let j = 0; j < n; j++) if (j !== i) sum += matchResult(perf[i], perf[j]) - winProb(cur[i], cur[j]);
+    const delta = (kFactor(r.rounds) * sum) / (n - 1);
+    return { user_id: r.userId, rank: r.rank, old_rating: cur[i], new_rating: Math.max(1, Math.round(cur[i] + delta)) };
+  });
+}
