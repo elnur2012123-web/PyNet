@@ -829,6 +829,7 @@ insert into submissions (user_id, problem_id, contest_id, code, verdict, tests_t
   ('11111111-1111-1111-1111-111111111111', 99012, 99012, 'a', 'OK', 1, now() - interval '10 minutes'),
   ('22222222-2222-2222-2222-222222222222', 99012, 99012, 'b', 'OK', 1, now() - interval '15 minutes');
 insert into contest_ghosts (contest_id, user_id) values (99012, '22222222-2222-2222-2222-222222222222');
+update profiles set role = 'user' where id = '11111111-1111-1111-1111-111111111111';  -- a normal contestant looks
 select set_config('request.jwt.claim.sub', '', false);
 do $$ begin  -- service role (rating calculation): ghost is left out
   if exists (select 1 from get_contest_standings(99012) where username = 'bob') then raise exception 'ghost counted for ratings'; end if;
@@ -972,3 +973,39 @@ update profiles set role = 'user' where id = '11111111-1111-1111-1111-1111111111
 delete from contests where id = 99016;
 delete from roles where id = 'helper_p';
 select 'PRIVATE MESSAGE TESTS PASSED' as result;
+
+-- staff see disqualified contestants and ghosts in the standings (migration 0034)
+reset role;
+insert into problems (id, title, statement, rating, visibility) values (99018, 'DQ view', 'x', 800, 'public');
+insert into contests (id, title, starts_at, duration_minutes) values (99018, 'DQ view', now() - interval '2 hours', 60);
+insert into contest_problems (contest_id, letter, problem_id) values (99018, 'A', 99018);
+insert into submissions (user_id, problem_id, contest_id, code, verdict, tests_total, created_at) values
+  ('11111111-1111-1111-1111-111111111111', 99018, 99018, 'a', 'OK', 1, now() - interval '100 minutes'),
+  ('22222222-2222-2222-2222-222222222222', 99018, 99018, 'b', 'OK', 1, now() - interval '110 minutes');
+insert into contest_disqualifications (contest_id, user_id, reason) values (99018, '22222222-2222-2222-2222-222222222222', 'test');
+insert into roles (id, name, color, rank, permissions) values ('coordinator_v', 'Coordinator V', 'teal', 30, array['edit_problems']) on conflict (id) do nothing;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin  -- rating calculation (no signed-in user): DQ left out
+  if exists (select 1 from get_contest_standings(99018) where username = 'bob') then raise exception 'DQ counted for ratings'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if exists (select 1 from get_contest_standings(99018) where username = 'bob') then raise exception 'normal user sees the DQ row'; end if;
+  if (select rank from get_contest_standings(99018) where username = 'alice') <> 1 then raise exception 'normal ranks wrong'; end if;
+end $$;
+reset role;
+update profiles set role = 'coordinator_v' where id = '11111111-1111-1111-1111-111111111111';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if not exists (select 1 from get_contest_standings(99018) where username = 'bob' and disqualified and rank is null) then raise exception 'coordinator cannot see the DQ row (unranked)'; end if;
+  if (select rank from get_contest_standings(99018) where username = 'alice') <> 1 then raise exception 'DQ row changed the places for staff'; end if;
+end $$;
+reset role;
+update profiles set role = 'user' where id = '11111111-1111-1111-1111-111111111111';
+delete from contests where id = 99018;
+delete from submissions where problem_id = 99018;
+delete from problems where id = 99018;
+delete from roles where id = 'coordinator_v';
+select 'STAFF SEE DQ TESTS PASSED' as result;

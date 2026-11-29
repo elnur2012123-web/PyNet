@@ -6,7 +6,7 @@ import { finalizeFinishedContests, type ContestRow } from "@/lib/server/arena";
 import { localizeProblemTitles, translateTexts } from "@/i18n/content";
 import { getLocale } from "@/i18n/server";
 
-export interface StandingRow { rank: number; user_id: string; username: string; rating: number | null; country: string | null; solved: number; penalty: number; cells: Record<string, { ok: boolean; wrong: number; minute: number | null }> }
+export interface StandingRow { rank: number | null; disqualified?: boolean; ghost?: boolean; user_id: string; username: string; rating: number | null; country: string | null; solved: number; penalty: number; cells: Record<string, { ok: boolean; wrong: number; minute: number | null }> }
 export interface Registrant { username: string; rating: number | null; country: string | null; registered_at: string; ghost?: boolean }
 export interface ContestProblem { letter: string; problem_id: number; title: string; rating: number; tags: string[]; time_limit_ms: number }
 
@@ -58,7 +58,8 @@ export const loadContest = cache(async (id: number) => {
     participants: count ?? 0,
     registered: Boolean(reg.data),
     problems: problems.map((p) => ({ ...p, title: titles.get(p.problem_id) ?? p.title })),
-    standings: ((stand.data ?? []) as StandingRow[]).map((r) => ({ ...r, rank: Number(r.rank) })),
+    // rank is null for disqualified contestants and ghosts (only staff get those rows)
+    standings: ((stand.data ?? []) as StandingRow[]).map((r) => ({ ...r, rank: r.rank === null || r.rank === undefined ? null : Number(r.rank) })),
     authors,
     /** Any role other than a normal user: sees the problems and contestants before the start. */
     isStaff,

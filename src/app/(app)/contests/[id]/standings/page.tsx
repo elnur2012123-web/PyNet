@@ -26,14 +26,17 @@ export default async function StandingsPage({ params }: { params: Promise<{ id: 
     changes = new Map((rc ?? []).map((r) => [r.user_id as string, r]));
   }
   const showDelta = changes.size > 0;
-  const accepted = (l: string) => standings.filter((r) => r.cells[l]?.ok).length;
-  const tried = (l: string) => standings.filter((r) => r.cells[l]).length;
+  // Totals count the contestants everyone sees (not DQ/ghost rows that only staff get).
+  const counted = standings.filter((r) => !r.disqualified && !r.ghost);
+  const accepted = (l: string) => counted.filter((r) => r.cells[l]?.ok).length;
+  const tried = (l: string) => counted.filter((r) => r.cells[l]).length;
+  const hiddenRows = standings.length - counted.length;
 
   return (
     <div className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
         <h1 className="font-semibold">{c.title} — {phase === "running" ? "live standings" : "final standings"}</h1>
-        <span className="text-xs text-muted"><Tp word="contestant" n={standings.length} /> <T k="with submissions" />{divisionOf(c.division).ratedBelow ? ` · * = out of competition (rating ${divisionOf(c.division).ratedBelow}+)` : ""}</span>
+        <span className="text-xs text-muted"><Tp word="contestant" n={counted.length} /> <T k="with submissions" />{hiddenRows > 0 && ` · staff also see ${hiddenRows} disqualified/ghost`}{divisionOf(c.division).ratedBelow ? ` · * = out of competition (rating ${divisionOf(c.division).ratedBelow}+)` : ""}</span>
       </div>
       {phase === "finished" && c.rated && c.rating_applied && changes.size === 0 && (
         <p className="border-b border-border bg-elevated/50 px-4 py-2 text-xs text-muted"><T k="Ratings didn't change in this round: a rated round needs at least" />{" "}{MIN_RATED_CONTESTANTS} <T k="contestants inside the division limit." /></p>
@@ -57,8 +60,10 @@ export default async function StandingsPage({ params }: { params: Promise<{ id: 
             {standings.map((r, i) => {
               const ch = changes.get(r.user_id);
               return (
-                <tr key={r.user_id} className={`border-t border-border/60 text-center ${r.user_id === me ? "bg-accent/10" : i % 2 ? "bg-elevated/30" : ""}`}>
-                  <td className="px-3 py-2">{r.rank}</td>
+                <tr key={r.user_id} className={`border-t border-border/60 text-center ${r.disqualified ? "bg-danger/5 opacity-70" : r.ghost ? "opacity-60" : r.user_id === me ? "bg-accent/10" : i % 2 ? "bg-elevated/30" : ""}`}>
+                  <td className="px-3 py-2">{r.disqualified
+                    ? <span className="rounded bg-danger/15 px-1.5 py-0.5 text-[10px] font-bold text-danger" title="Disqualified — only staff see this row">DQ</span>
+                    : r.ghost ? <span title="Ghost — only staff see this row">👻</span> : r.rank}</td>
                   <td className="px-3 py-2 text-left"><Handle username={r.username} rating={ch ? ch.old_rating : r.rating} />{c.rated && !ch && !isEligible(c.division, r.rating) && <span className="ml-1 text-muted" title={tx("Out of competition: rating is above this division's limit")}>*</span>}</td>
                   <td className="px-2 py-2 font-semibold">{r.solved}</td>
                   <td className="px-2 py-2 tabular-nums">{r.penalty}</td>

@@ -24,7 +24,7 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
   const staff = data.isStaff ? await getStaff().catch(() => null) : null;
   const canGhost = Boolean(staff?.can("host_contests") || staff?.can("review_cheating"));
   const myRow = standings.find((r) => r.user_id === me);
-  const solvedCount = (letter: string) => standings.filter((r) => r.cells[letter]?.ok).length;
+  const solvedCount = (letter: string) => standings.filter((r) => !r.disqualified && !r.ghost && r.cells[letter]?.ok).length;
 
   return (
     <div className="space-y-4">
