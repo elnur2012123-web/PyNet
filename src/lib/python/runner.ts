@@ -74,7 +74,7 @@ class PythonRuntime {
     this.readyPromise = new Promise<void>((resolve, reject) => {
       let worker: Worker;
       try {
-        worker = new Worker("/pyodide-worker.mjs", { type: "module" });
+        worker = new Worker("/pyodide-worker.mjs?v=2", { type: "module" }); // bump v when the worker changes
       } catch (e) {
         this.fail(String(e));
         reject(e);
