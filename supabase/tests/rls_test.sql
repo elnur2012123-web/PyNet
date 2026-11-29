@@ -819,3 +819,42 @@ delete from submissions where problem_id = 99010;
 delete from contests where id = 99009;
 delete from problems where id in (99010, 99011);
 select 'CONTEST CODE PRIVACY TESTS PASSED' as result;
+
+-- ghost mode (migration 0028)
+reset role;
+insert into problems (id, title, statement, rating, visibility) values (99012, 'Ghost P', 'x', 800, 'hidden');
+insert into contests (id, title, starts_at, duration_minutes) values (99012, 'Ghost round', now() - interval '20 minutes', 60);
+insert into contest_problems (contest_id, letter, problem_id) values (99012, 'A', 99012);
+insert into submissions (user_id, problem_id, contest_id, code, verdict, tests_total, created_at) values
+  ('11111111-1111-1111-1111-111111111111', 99012, 99012, 'a', 'OK', 1, now() - interval '10 minutes'),
+  ('22222222-2222-2222-2222-222222222222', 99012, 99012, 'b', 'OK', 1, now() - interval '15 minutes');
+insert into contest_ghosts (contest_id, user_id) values (99012, '22222222-2222-2222-2222-222222222222');
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin  -- service role (rating calculation): ghost is left out
+  if exists (select 1 from get_contest_standings(99012) where username = 'bob') then raise exception 'ghost counted for ratings'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if exists (select 1 from get_contest_standings(99012) where username = 'bob') then raise exception 'others see the ghost'; end if;
+  if (select rank from get_contest_standings(99012) where username = 'alice') <> 1 then raise exception 'ranks not closed up around the ghost'; end if;
+  begin
+    perform 1 from contest_ghosts;
+    raise exception 'browser read the ghost list';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if not exists (select 1 from get_contest_standings(99012) where username = 'bob') then raise exception 'ghost cannot see themselves'; end if;
+  begin
+    delete from contest_ghosts where user_id = auth.uid();
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+do $$ begin
+  if not exists (select 1 from contest_ghosts where contest_id = 99012) then raise exception 'ghost removed themselves'; end if;
+end $$;
+delete from contests where id = 99012;
+delete from submissions where problem_id = 99012;
+delete from problems where id = 99012;
+select 'GHOST MODE TESTS PASSED' as result;

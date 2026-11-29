@@ -7,7 +7,7 @@ import { localizeProblemTitles, translateTexts } from "@/i18n/content";
 import { getLocale } from "@/i18n/server";
 
 export interface StandingRow { rank: number; user_id: string; username: string; rating: number | null; country: string | null; solved: number; penalty: number; cells: Record<string, { ok: boolean; wrong: number; minute: number | null }> }
-export interface Registrant { username: string; rating: number | null; country: string | null; registered_at: string }
+export interface Registrant { username: string; rating: number | null; country: string | null; registered_at: string; ghost?: boolean }
 export interface ContestProblem { letter: string; problem_id: number; title: string; rating: number; tags: string[]; time_limit_ms: number }
 
 export const loadContest = cache(async (id: number) => {

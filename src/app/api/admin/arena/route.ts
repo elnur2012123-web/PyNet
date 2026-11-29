@@ -47,8 +47,28 @@ export async function POST(req: Request) {
 
   const need = body.action === "create_problem" ? "create_problems"
     : body.action === "get_problem" || body.action === "update_problem" ? "edit_problems"
-    : body.action === "end_contest" ? "end_contests" : "host_contests";
+    : body.action === "end_contest" ? "end_contests"
+    : body.action === "ghost_add" || body.action === "ghost_remove" ? (staff.can("review_cheating") ? "review_cheating" : "host_contests")
+    : "host_contests";
   if (!staff.can(need)) return error(need === "create_problems" ? "Your role can't create problems." : need === "edit_problems" ? "Your role can't edit problems." : need === "end_contests" ? "Your role can't end contests." : "Your role can't host contests.", 403);
+
+  // Ghost mode: the user can still take part, but nobody else sees them in the standings and they aren't rated.
+  if (body.action === "ghost_add" || body.action === "ghost_remove") {
+    const contestId = Number(body.contestId);
+    const username = String(body.username ?? "").trim().replace(/^@/, "");
+    const { data: c } = await admin.from("contests").select("id, title, rating_applied").eq("id", contestId).maybeSingle();
+    if (!c) return error("Round not found", 404);
+    const { data: prof } = await admin.from("profiles").select("id, username").eq("username", username).maybeSingle();
+    if (!prof) return error(`No user called @${username}.`, 404);
+    if (body.action === "ghost_add") {
+      const { error: e } = await admin.from("contest_ghosts").upsert({ contest_id: contestId, user_id: prof.id, reason: str(body.reason, 300), created_by: user.id });
+      if (e) return error(/contest_ghosts/.test(e.message) ? "Run the migration 0028_contest_ghosts.sql in Supabase first." : "Could not ghost this user.", 500);
+    } else {
+      await admin.from("contest_ghosts").delete().eq("contest_id", contestId).eq("user_id", prof.id);
+    }
+    await admin.from("moderation_log").insert({ actor_id: user.id, action: body.action === "ghost_add" ? "contest_ghost" : "contest_unghost", details: `#${contestId} ${c.title}: @${prof.username}${body.reason ? ` — ${str(body.reason, 300)}` : ""}` }).then(() => null, () => null);
+    return json({ ok: true, username: prof.username, ghost: body.action === "ghost_add" });
+  }
 
   if (body.action === "end_contest") {
     const id = Number(body.id);
