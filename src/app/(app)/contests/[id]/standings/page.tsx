@@ -49,7 +49,7 @@ export default async function StandingsPage({ params }: { params: Promise<{ id: 
               <th className="px-3 py-2 text-left"><T k="Who" /></th>
               <th className="px-2 py-2" title={tx("Problems solved")}>=</th>
               <th className="px-2 py-2"><T k="Penalty" /></th>
-              {problems.map((p) => <th key={p.letter} className="px-2 py-2"><a href={`/contests/${c.id}/problem/${p.letter}`} className="hover:text-fg" title={p.title}>{p.letter}</a></th>)}
+              {problems.map((p) => <th key={p.letter} className="px-2 py-2">{data.problemsHidden ? p.letter : <a href={`/contests/${c.id}/problem/${p.letter}`} className="hover:text-fg" title={p.title}>{p.letter}</a>}</th>)}
               {showDelta && <th className="px-3 py-2"><T k="Δ rating" /></th>}
             </tr>
           </thead>

@@ -90,4 +90,6 @@ export const T9: [string, string, string][] = [
   // PyBuddy during contests
   ["PyBuddy is turned off while you're taking part in a contest. It comes back when the round ends.", "Musobaqada qatnashayotganingizda PyBuddy oʻchirib qoʻyiladi. Raund tugashi bilan u yana ishlaydi.", "Пока вы участвуете в соревновании, PyBuddy выключен. Он снова заработает, когда раунд закончится."],
   ["ends at", "tugash vaqti", "закончится в"],
+  ["The round is running. Register to see the problems.", "Raund ketmoqda. Masalalarni koʻrish uchun roʻyxatdan oʻting.", "Раунд идёт. Зарегистрируйтесь, чтобы увидеть задачи."],
+  ["Use the Register button on the right — you can still join now. After the round ends, everyone can open the problems for practice.", "Oʻngdagi «Roʻyxatdan oʻtish» tugmasini bosing — hozir ham qoʻshilish mumkin. Raund tugagach, masalalarni hamma mashq uchun ochishi mumkin.", "Нажмите кнопку регистрации справа — присоединиться ещё можно. После окончания раунда задачи сможет открыть любой для практики."],
 ];

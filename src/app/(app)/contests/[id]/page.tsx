@@ -38,7 +38,12 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
           <span><b><T k="Staff preview." /></b>{" "}<T k="Only staff can see these problems before the round starts. Contestants see them at the start time. Submitting opens when the round starts." /></span>
         </p>
       )}
-      {phase === "upcoming" && !data.isStaff ? (
+      {data.problemsHidden ? (
+        <div className="card p-8 text-center">
+          <p className="text-lg font-semibold"><T k="The round is running. Register to see the problems." /></p>
+          <p className="mt-1 text-sm text-muted"><T k="Use the Register button on the right — you can still join now. After the round ends, everyone can open the problems for practice." /></p>
+        </div>
+      ) : phase === "upcoming" && !data.isStaff ? (
         <div className="card p-8 text-center">
           <p className="text-lg font-semibold"><T k="The problems will appear here when the round starts." /></p>
           <p className="mt-1 text-sm text-muted"><T k="Register now so you don't miss it. While you wait, warm up in the" />{" "}<Link href="/problemset" className="link"><T k="problemset" /></Link>.</p>

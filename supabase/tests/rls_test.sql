@@ -332,7 +332,11 @@ select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222
 do $$
 declare v_id bigint;
 begin
-  if not exists (select 1 from problems where id = 1101) then raise exception 'started round problem should be readable'; end if;
+  if exists (select 1 from problems where id = 1101) then raise exception 'unregistered user read a live round problem'; end if;
+  if exists (select 1 from get_contest_problems(900)) then raise exception 'unregistered user got the live round problem list'; end if;
+  if (select count(*) from get_contest_letters(900)) < 1 then raise exception 'letters of a live round should be visible'; end if;
+  insert into contest_registrations (contest_id, user_id) values (900, auth.uid());
+  if not exists (select 1 from problems where id = 1101) then raise exception 'registered contestant cannot read the live round problem'; end if;
   if exists (select 1 from get_problemset() where id = 1101) then raise exception 'running round problem listed in problemset'; end if;
   if not exists (select 1 from get_problemset() where id = 1102) then raise exception 'finished round problem should be listed'; end if;
   if exists (select 1 from problems where id = 1103) then raise exception 'unused hidden problem readable'; end if;
@@ -354,8 +358,7 @@ begin
   if (select solved from get_contest_standings(900) where username = 'alice') <> 1 then raise exception 'standings solved'; end if;
   if (select penalty from get_contest_standings(900) where username = 'alice') <> 40 then raise exception 'standings penalty %', (select penalty from get_contest_standings(900) where username = 'alice'); end if;
   if exists (select 1 from get_contest_standings(900) where username = 'bob') then raise exception 'CE-only user in standings'; end if;
-  -- registration: own only
-  insert into contest_registrations (contest_id, user_id) values (900, auth.uid());
+  -- registration: own only (already registered above)
   begin
     insert into contest_registrations (contest_id, user_id) values (900, '11111111-1111-1111-1111-111111111111');
     raise exception 'registered someone else';
@@ -744,3 +747,19 @@ delete from contests where id = 99005;
 delete from announcements where id::text like 'b0000000%';
 delete from roles where id = 'helper_s';
 select 'SCHEDULED ANNOUNCEMENT TESTS PASSED' as result;
+
+-- contest problems: registrants during the round, everyone after (migration 0025)
+reset role;
+insert into problems (id, title, statement, rating, visibility) values (99006, 'Live Hidden', 'x', 1200, 'hidden'), (99007, 'Old Hidden', 'x', 1200, 'hidden');
+insert into contests (id, title, starts_at, duration_minutes) values (99006, 'Live', now() - interval '10 minutes', 60), (99007, 'Over', now() - interval '3 hours', 60);
+insert into contest_problems (contest_id, letter, problem_id) values (99006, 'A', 99006), (99007, 'A', 99007);
+set role anon;
+do $$ begin
+  if exists (select 1 from problems where id = 99006) then raise exception 'anon read a live round problem'; end if;
+  if not exists (select 1 from problems where id = 99007) then raise exception 'anon cannot read a finished round problem'; end if;
+  if (select count(*) from get_contest_problems(99007)) <> 1 then raise exception 'finished round problem list hidden'; end if;
+end $$;
+reset role;
+delete from contests where id in (99006, 99007);
+delete from problems where id in (99006, 99007);
+select 'CONTEST PROBLEM ACCESS TESTS PASSED' as result;

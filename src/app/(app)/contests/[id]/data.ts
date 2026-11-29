@@ -28,7 +28,17 @@ export const loadContest = cache(async (id: number) => {
   ]);
   const isStaff = Boolean(staff.data);
   const registrants = isStaff ? (((await sb.rpc("get_contest_registrants", { p_contest: id })).data ?? []) as Registrant[]) : [];
-  const problems = (probs.data ?? []) as ContestProblem[];
+  let problems = (probs.data ?? []) as ContestProblem[];
+  // During a round, only registered contestants (and staff) get the problems; others still see the letters.
+  let problemsHidden = false;
+  if (!problems.length && new Date(c.starts_at).getTime() <= Date.now()) {
+    const { data: letters } = await sb.rpc("get_contest_letters", { p_contest: id });
+    const list = ((letters ?? []) as unknown[]).map((x) => (typeof x === "string" ? x : String((x as { get_contest_letters?: string }).get_contest_letters ?? "")));
+    if (list.length) {
+      problemsHidden = true;
+      problems = list.map((letter) => ({ letter, problem_id: 0, title: "", rating: 0, tags: [], time_limit_ms: 0 }));
+    }
+  }
   const contest = c as ContestRow & { description?: string | null };
   const locale = await getLocale();
   const [tr, titles] = await Promise.all([
@@ -48,5 +58,7 @@ export const loadContest = cache(async (id: number) => {
     /** Any role other than a normal user: sees the problems and contestants before the start. */
     isStaff,
     registrants,
+    /** The round is running and this visitor isn't registered: they see the letters but not the problems. */
+    problemsHidden,
   };
 });
