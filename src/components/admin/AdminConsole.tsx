@@ -6,7 +6,7 @@ import { PlansManager } from "./PlansManager";
 import { AnnouncementsManager } from "./AnnouncementsManager";
 import type { Permission } from "@/lib/permissions";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Gavel, ShieldCheck, Terminal } from "lucide-react";
+import { Crown, Gavel, Lightbulb, Megaphone, ShieldCheck, Swords, Terminal, Users } from "lucide-react";
 import { Markdown } from "@/components/tutor/Markdown";
 import { sendCommand } from "./useCommand";
 import { Spinner } from "@/components/ui/States";
@@ -21,6 +21,29 @@ export function AdminConsole({ roleName, username, permissions }: { role: string
   const [form, setForm] = useState({ user: "", duration: "1d", reason: "" });
   const [version, setVersion] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
+
+  // ---- tabs: only the ones this role can use; the open tab is kept in the address (?tab=)
+  const TABS = ([
+    { id: "moderation", label: "Moderation", icon: Gavel, show: true },
+    { id: "team", label: "Team & roles", icon: Users, show: true },
+    { id: "arena", label: "Contests & problems", icon: Swords, show: can("host_contests") || can("create_problems") || can("edit_problems") || can("review_cheating") },
+    { id: "announcements", label: "Announcements", icon: Megaphone, show: can("post_announcements") },
+    { id: "plans", label: "Plans", icon: Crown, show: can("give_plans") },
+    { id: "suggestions", label: "Suggestions", icon: Lightbulb, show: can("read_suggestions") },
+  ] as const).filter((x) => x.show);
+  type TabId = (typeof TABS)[number]["id"];
+  const [tab, setTab] = useState<TabId>("moderation");
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("tab");
+    if (want && TABS.some((x) => x.id === want)) setTab(want as TabId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const openTab = (id: TabId) => {
+    setTab(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", id);
+    window.history.replaceState(null, "", url);
+  };
 
   const refresh = useCallback(async () => {
     const [b, l] = await Promise.all([
@@ -51,7 +74,16 @@ export function AdminConsole({ roleName, username, permissions }: { role: string
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <nav className="thin-scroll -mx-1 flex gap-1 overflow-x-auto border-b border-border px-1" role="tablist" aria-label="Admin sections">
+        {TABS.map((x) => (
+          <button key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => openTab(x.id)}
+            className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition ${tab === x.id ? "border-accent font-medium text-accent" : "border-transparent text-muted hover:text-fg"}`}>
+            <x.icon className="h-4 w-4" /> {x.label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === "moderation" && <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <section className="card flex min-h-[420px] flex-col overflow-hidden">
           <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-semibold"><Terminal className="h-4 w-4" /> Command console</div>
           <div className="thin-scroll flex-1 space-y-4 overflow-y-auto p-4">
@@ -85,15 +117,15 @@ export function AdminConsole({ roleName, username, permissions }: { role: string
               </div>
             </form>
           </section>}
-          <RolesManager run={run} version={version} />
           {(can("ban_users") || can("view_logs")) && <section className="card p-5"><h2 className="mb-2 font-semibold">Active bans</h2><Markdown text={bans || "Loading…"} /></section>}
           {can("view_logs") && <section className="card p-5"><h2 className="mb-2 font-semibold">Moderation log</h2><Markdown text={log || "Loading…"} /></section>}
         </div>
-      </div>
-      {can("post_announcements") && <AnnouncementsManager />}
-      {can("give_plans") && <PlansManager />}
-      {can("read_suggestions") && <SuggestionsInbox />}
-      {(can("host_contests") || can("create_problems") || can("edit_problems") || can("review_cheating")) && <ArenaAdmin permissions={permissions} />}
+      </div>}
+      {tab === "team" && <RolesManager run={run} version={version} />}
+      {tab === "arena" && <ArenaAdmin permissions={permissions} />}
+      {tab === "announcements" && <AnnouncementsManager />}
+      {tab === "plans" && <PlansManager />}
+      {tab === "suggestions" && <SuggestionsInbox />}
     </div>
   );
 }

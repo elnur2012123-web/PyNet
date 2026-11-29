@@ -679,3 +679,38 @@ end $$;
 delete from contests where id = 99002;
 delete from announcements where id::text like 'a0000000%';
 select 'BANNER AND CONTEST ANNOUNCEMENT TESTS PASSED' as result;
+
+-- staff preview of upcoming rounds (migration 0023)
+reset role;
+insert into roles (id, name, color, rank, permissions) values ('helper_t', 'Helper T', 'teal', 10, array['read_suggestions'])
+  on conflict (id) do update set permissions = excluded.permissions;
+insert into problems (id, title, statement, rating, visibility) values (99003, 'Round Secret', 'Hidden until the start.', 1200, 'hidden'),
+  (99004, 'Not In A Round', 'Hidden forever.', 1200, 'hidden');
+insert into contests (id, title, starts_at, duration_minutes) values (99003, 'Preview test', now() + interval '2 days', 60);
+insert into contest_problems (contest_id, letter, problem_id) values (99003, 'A', 99003);
+insert into contest_registrations (contest_id, user_id) values (99003, '11111111-1111-1111-1111-111111111111');
+update profiles set role = 'user' where id = '22222222-2222-2222-2222-222222222222';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if exists (select 1 from public.get_contest_problems(99003)) then raise exception 'normal user saw problems before the start'; end if;
+  if exists (select 1 from problems where id = 99003) then raise exception 'normal user read a round problem early'; end if;
+  if exists (select 1 from contest_problems where contest_id = 99003) then raise exception 'normal user read the problem list early'; end if;
+  if exists (select 1 from public.get_contest_registrants(99003)) then raise exception 'normal user saw the contestants list'; end if;
+end $$;
+reset role;
+update profiles set role = 'helper_t' where id = '22222222-2222-2222-2222-222222222222';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if (select count(*) from public.get_contest_problems(99003)) <> 1 then raise exception 'staff cannot see the round problems early'; end if;
+  if not exists (select 1 from problems where id = 99003) then raise exception 'staff cannot open a round problem early'; end if;
+  if exists (select 1 from problems where id = 99004) then raise exception 'staff read a hidden problem that is in no round'; end if;
+  if (select count(*) from public.get_contest_registrants(99003)) <> 1 then raise exception 'staff cannot see contestants'; end if;
+end $$;
+reset role;
+update profiles set role = 'user' where id = '22222222-2222-2222-2222-222222222222';
+delete from contests where id = 99003;
+delete from problems where id in (99003, 99004);
+delete from roles where id = 'helper_t';
+select 'STAFF CONTEST PREVIEW TESTS PASSED' as result;

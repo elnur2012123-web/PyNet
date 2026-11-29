@@ -80,4 +80,11 @@ export const T9: [string, string, string][] = [
   ["Could not check your PyBuddy allowance. Please try again.", "PyBuddy limitingizni tekshirib boʻlmadi. Qayta urinib koʻring.", "Не удалось проверить ваш лимит PyBuddy. Попробуйте ещё раз."],
   ["You've used all {n} PyBuddy messages for today. They come back at 00:00 UTC.", "Bugungi barcha {n} ta PyBuddy xabaringizni ishlatib boʻldingiz. Ular soat 00:00 da (UTC) yangilanadi.", "Вы использовали все {n} сообщений PyBuddy на сегодня. Они обновятся в 00:00 по UTC."],
   ["Pro gives you 100 a day, Max gives you 400.", "Pro tarifida kuniga 100 ta, Max’da esa 400 ta.", "В Pro — 100 в день, в Max — 400."],
+  // staff contest preview
+  ["Contestants", "Ishtirokchilar", "Участники"],
+  ["Staff preview.", "Xodimlar uchun oldindan koʻrish.", "Предпросмотр для команды."],
+  ["Only staff can see these problems before the round starts. Contestants see them at the start time. Submitting opens when the round starts.", "Raund boshlanishidan oldin bu masalalarni faqat xodimlar koʻradi. Ishtirokchilar ularni boshlanish vaqtida koʻradi. Yechim yuborish raund boshlanganda ochiladi.", "До начала раунда эти задачи видит только команда. Участники увидят их в момент старта. Отправка решений откроется, когда раунд начнётся."],
+  ["Only staff see this list.", "Bu roʻyxatni faqat xodimlar koʻradi.", "Этот список видит только команда."],
+  ["Nobody has registered yet.", "Hali hech kim roʻyxatdan oʻtmagan.", "Пока никто не зарегистрировался."],
+  ["Staff preview. Submitting opens when the round starts.", "Xodimlar uchun oldindan koʻrish. Yechim yuborish raund boshlanganda ochiladi.", "Предпросмотр для команды. Отправка решений откроется, когда раунд начнётся."],
 ];

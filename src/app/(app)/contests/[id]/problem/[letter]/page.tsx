@@ -8,6 +8,7 @@ import { ProblemStatement, type ProblemView } from "@/components/arena/Statement
 import { SolvePanel } from "@/components/arena/SolvePanel";
 import { getLocale } from "@/i18n/server";
 import { localizeProblem } from "@/i18n/content";
+import { T } from "@/components/i18n/T";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,8 @@ export default async function ContestProblemPage({ params }: { params: Promise<{
   if (!data) notFound();
   const phase = contestPhase(data.contest);
   const entry = data.problems.find((p) => p.letter === letter);
-  if (phase === "upcoming" || !entry) notFound();
+  const preview = phase === "upcoming"; // only staff get problems before the start (the database decides)
+  if ((preview && !data.isStaff) || !entry) notFound();
   const sb = (await getServerSupabase())!;
   const { data: problem } = await sb.from("problems").select("id, title, statement, input_spec, output_spec, notes, examples, tags, rating, time_limit_ms").eq("id", entry.problem_id).maybeSingle();
   if (!problem) notFound();
@@ -37,7 +39,9 @@ export default async function ContestProblemPage({ params }: { params: Promise<{
         ))}
       </div>
       <ProblemStatement problem={await localizeProblem(await getLocale(), problem as ProblemView)} letter={letter} showTags={phase === "finished"} />
-      <SolvePanel problemId={problem.id} contestId={phase === "running" ? data.contest.id : undefined} contestRunning={phase === "running"} examples={(problem as ProblemView).examples} timeLimitMs={problem.time_limit_ms} />
+      {preview ? (
+        <p className="card p-4 text-sm text-muted"><T k="Staff preview. Submitting opens when the round starts." /></p>
+      ) : <SolvePanel problemId={problem.id} contestId={phase === "running" ? data.contest.id : undefined} contestRunning={phase === "running"} examples={(problem as ProblemView).examples} timeLimitMs={problem.time_limit_ms} />}
     </div>
   );
 }
