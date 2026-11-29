@@ -73,4 +73,11 @@ export const T9: [string, string, string][] = [
   ["New announcement", "Yangi eʼlon", "Новое объявление"],
   ["Show all", "Hammasini koʻrsatish", "Показать все"],
   ["Show less", "Kamroq koʻrsatish", "Свернуть"],
+  // PyBuddy
+  ["Please sign in to chat with PyBuddy.", "PyBuddy bilan suhbatlashish uchun tizimga kiring.", "Войдите, чтобы общаться с PyBuddy."],
+  ["This PyBuddy feature is part of the {plan} plan.", "PyBuddy’ning bu imkoniyati {plan} tarifiga kiradi.", "Эта функция PyBuddy входит в тариф {plan}."],
+  ["You're sending messages very quickly. Try again in {s} seconds.", "Xabarlarni juda tez yuboryapsiz. {s} soniyadan keyin qayta urinib koʻring.", "Вы отправляете сообщения слишком быстро. Попробуйте снова через {s} с."],
+  ["Could not check your PyBuddy allowance. Please try again.", "PyBuddy limitingizni tekshirib boʻlmadi. Qayta urinib koʻring.", "Не удалось проверить ваш лимит PyBuddy. Попробуйте ещё раз."],
+  ["You've used all {n} PyBuddy messages for today. They come back at 00:00 UTC.", "Bugungi barcha {n} ta PyBuddy xabaringizni ishlatib boʻldingiz. Ular soat 00:00 da (UTC) yangilanadi.", "Вы использовали все {n} сообщений PyBuddy на сегодня. Они обновятся в 00:00 по UTC."],
+  ["Pro gives you 100 a day, Max gives you 400.", "Pro tarifida kuniga 100 ta, Max’da esa 400 ta.", "В Pro — 100 в день, в Max — 400."],
 ];

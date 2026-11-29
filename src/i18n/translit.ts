@@ -88,6 +88,8 @@ function looksLikeCodeToken(w: string, str: string, off: number) {
   if (/[0-9]/.test(prev) || /[0-9]/.test(next)) return true;
   if (next === "." && /[A-Za-z_]/.test(next2)) return true;
   if (prev === "." && /[A-Za-z_)\]]/.test(str[off - 2] ?? "")) return true;
+  const brand = /^([A-Za-z+]+)['ʻ‘’`ʼ]/.exec(w);
+  if (brand && PROTECT.has(brand[1])) return false; // "PyNest’ning": the brand stays, the suffix is converted
   if (/[a-z][A-Z]/.test(w)) return true;
   return /^[A-Za-z]$/.test(w) && w !== "u" && w !== "U";
 }

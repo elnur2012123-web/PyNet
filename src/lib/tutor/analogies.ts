@@ -1,5 +1,5 @@
 /** Real-life comparisons for lessons, matched by lesson id. Used to explain ideas simply. */
-const ANALOGIES: [RegExp, string][] = [
+export const ANALOGIES: [RegExp, string][] = [
   [/m1-what-is-programming/, "A program is like a recipe. The computer is a cook who follows every step exactly, in order, and never guesses what you meant."],
   [/m1-what-is-python/, "Python is like a language with very simple grammar. You can say a lot with few words, so it's the perfect first language to learn."],
   [/m1-setup/, "Python is the engine and the editor is the car's dashboard: the engine does the work, the dashboard is where you control it."],
@@ -49,3 +49,4 @@ const ANALOGIES: [RegExp, string][] = [
 export function analogyFor(lessonId: string): string | null {
   return ANALOGIES.find(([re]) => re.test(lessonId))?.[1] ?? null;
 }
+export const ANALOGY_LIST = ANALOGIES.map((a) => a[1]);

@@ -13,6 +13,14 @@ export interface UpdateEntry {
 
 export const CODE_UPDATES: UpdateEntry[] = [
   {
+    id: "2026-11-29-pybuddy-languages",
+    date: "2026-11-29T12:00:00Z",
+    kind: "feature",
+    title: "PyBuddy now speaks Uzbek and Russian",
+    body: "Ask PyBuddy in Oʻzbekcha, Ўзбекча or Русский — \"oʻzgaruvchi nima?\", \"tushunmadim\", \"что такое список?\" — and it answers in your language. Code stays in English, exactly as Python writes it. It also remembers your code: paste it, then just say \"ishlamayapti\" or \"не работает\". Free accounts get 15 messages a day, Pro 100 and Max 400.",
+    link: "/tutor",
+  },
+  {
     id: "2026-11-26-problem-languages",
     date: "2026-11-26T15:00:00Z",
     kind: "feature",

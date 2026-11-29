@@ -10,6 +10,11 @@ import { HOWTOS } from "./howtos";
 import { REFERENCE } from "./reference";
 import { EXTRA_ERRORS } from "./reference/errors-extra";
 import { analogyFor } from "./analogies";
+import { c, t, t as tr } from "./i18n";
+import { looksLikeCode } from "@/i18n/content";
+
+/** A quiz option: program output and code stay as they are, words are translated. */
+const option = (o: string, q: object) => ((q as { type?: string }).type === "output" || looksLikeCode(o) ? o : c(o));
 
 /**
  * PyBuddy Lite — a free, rule-based Python tutor. No API key, no cost.
@@ -74,8 +79,8 @@ interface Doc {
 
 const DOCS: Doc[] = [
   ...HOWTOS.map((g) => ({ kind: "glossary" as const, id: g.id, title: g.title, head: `${g.title} ${g.keywords.join(" ")}`.toLowerCase(), body: g.answer.toLowerCase(), glossary: g })),
-  ...REFERENCE.map((g) => ({ kind: "glossary" as const, id: g.id, title: g.title, head: `${g.title} ${g.keywords.join(" ")}`.toLowerCase(), body: g.answer.toLowerCase(), glossary: g })),
   ...GLOSSARY.map((g) => ({ kind: "glossary" as const, id: g.id, title: g.title, head: `${g.title} ${g.keywords.join(" ")}`.toLowerCase(), body: g.answer.toLowerCase(), glossary: g })),
+  ...REFERENCE.map((g) => ({ kind: "glossary" as const, id: g.id, title: g.title, head: `${g.title} ${g.keywords.join(" ")}`.toLowerCase(), body: g.answer.toLowerCase(), glossary: g })),
   ...MODULES.flatMap((m) =>
     m.lessons.filter((l) => l.kind !== "project").map((l) => ({
       kind: "lesson" as const, id: l.id, title: l.title, lesson: l, moduleTitle: m.title,
@@ -154,7 +159,7 @@ const firstParagraphs = (text: string, n = 2) => {
   while (k < ps.length && ps[k - 1].trim().endsWith(":")) k++;
   return ps.slice(0, k).join("\n\n");
 };
-const lessonLink = (l: Lesson) => `👉 Full lesson: **${l.title}** — open it at \`/learn/${l.id}\``;
+const lessonLink = (l: Lesson) => t`👉 Full lesson: **${c(l.title)}** — open it at \`/learn/${l.id}\``;
 const fence = (code: string) => "```python\n" + code + "\n```";
 
 function extractCode(msg: string): string | null {
@@ -173,61 +178,67 @@ function explainLine(raw: string): string | null {
   const line = raw.trim();
   if (!line) return null;
   let m: RegExpExecArray | null;
-  if (line.startsWith("#")) return "A **comment** — Python ignores it. It's a note for humans.";
-  if ((m = /^import\s+([\w., ]+)(?:\s+as\s+(\w+))?$/.exec(line))) return `Loads the module${m[1].includes(",") ? "s" : ""} \`${m[1]}\` so you can use its tools${m[2] ? `, nicknamed \`${m[2]}\`` : ""}.`;
-  if ((m = /^from\s+([\w.]+)\s+import\s+(.+)$/.exec(line))) return `Takes \`${m[2]}\` out of the \`${m[1]}\` module so you can use it directly.`;
-  if ((m = /^def\s+(\w+)\s*\((.*)\)\s*:$/.exec(line))) return `Defines a **function** named \`${m[1]}\`${m[2].trim() ? ` that takes ${m[2].split(",").map((p) => `\`${p.trim()}\``).join(", ")}` : " with no inputs"}. The indented lines below are its body; they run only when the function is called.`;
-  if ((m = /^class\s+(\w+)(?:\((\w+)\))?\s*:$/.exec(line))) return `Defines a **class** (a blueprint) called \`${m[1]}\`${m[2] ? ` that inherits from \`${m[2]}\`` : ""}.`;
+  if (line.startsWith("#")) return t`A **comment** — Python ignores it. It's a note for humans.`;
+  if ((m = /^import\s+([\w., ]+)(?:\s+as\s+(\w+))?$/.exec(line))) return (m[1].includes(",") ? t`Loads the modules \`${m[1]}\` so you can use their tools.` : t`Loads the module \`${m[1]}\` so you can use its tools.`) + (m[2] ? " " + t`Its nickname here is \`${m[2]}\`.` : "");
+  if ((m = /^from\s+([\w.]+)\s+import\s+(.+)$/.exec(line))) return t`Takes \`${m[2]}\` out of the \`${m[1]}\` module so you can use it directly.`;
+  if ((m = /^def\s+(\w+)\s*\((.*)\)\s*:$/.exec(line))) return (m[2].trim() ? t`Defines a **function** named \`${m[1]}\` that takes ${m[2].split(",").map((p) => `\`${p.trim()}\``).join(", ")}.` : t`Defines a **function** named \`${m[1]}\` with no inputs.`) + " " + t`The indented lines below are its body; they run only when the function is called.`;
+  if ((m = /^class\s+(\w+)(?:\((\w+)\))?\s*:$/.exec(line))) return m[2] ? t`Defines a **class** (a blueprint) called \`${m[1]}\` that inherits from \`${m[2]}\`.` : t`Defines a **class** (a blueprint) called \`${m[1]}\`.`;
   if ((m = /^for\s+(.+?)\s+in\s+(.+):$/.exec(line))) {
     const r = /^range\((.*)\)$/.exec(m[2].trim());
-    return `A **for loop**: repeats the indented lines once for each item in \`${m[2]}\`, storing the current item in \`${m[1]}\`.${r ? ` \`range(${r[1]})\` produces a sequence of numbers (the stop value is not included).` : ""}`;
+    return t`A **for loop**: repeats the indented lines once for each item in \`${m[2]}\`, storing the current item in \`${m[1]}\`.` + (r ? " " + t`\`range(${r[1]})\` produces a sequence of numbers (the stop value is not included).` : "");
   }
-  if ((m = /^while\s+(.+):$/.exec(line))) return m[1] === "True" ? "An endless **while loop** — it runs until a `break` stops it." : `A **while loop**: keeps repeating the indented lines as long as \`${m[1]}\` is True.`;
-  if ((m = /^if\s+(.+):$/.exec(line))) return `Checks the condition \`${m[1]}\`. The indented lines run only if it is **True**.`;
-  if ((m = /^elif\s+(.+):$/.exec(line))) return `"Else if": checked only when the conditions above were False. Runs its block if \`${m[1]}\` is True.`;
-  if (/^else\s*:$/.test(line)) return "Runs its indented block when none of the conditions above were True.";
-  if (/^try\s*:$/.test(line)) return "Starts a **try** block: Python attempts the indented code and watches for errors.";
-  if ((m = /^except\s*(\w+)?(?:\s+as\s+(\w+))?\s*:$/.exec(line))) return `Runs if ${m[1] ? `a \`${m[1]}\`` : "any error"} happens in the try block${m[2] ? ` (the error is stored in \`${m[2]}\`)` : ""}.`;
-  if (/^finally\s*:$/.test(line)) return "The **finally** block always runs — error or not.";
-  if ((m = /^with\s+open\((.+)\)\s+as\s+(\w+)\s*:$/.exec(line))) return `Opens a file (\`open(${m[1]})\`) and calls it \`${m[2]}\`. The file is closed automatically when the indented block ends.`;
-  if ((m = /^return\s*(.*)$/.exec(line))) return m[1] ? `Sends the value of \`${m[1]}\` back to whoever called the function, and ends the function.` : "Ends the function (returns `None`).";
-  if (line === "break") return "**break** — leaves the loop immediately.";
-  if (line === "continue") return "**continue** — skips the rest of this loop round and goes to the next one.";
-  if (line === "pass") return "**pass** — does nothing; a placeholder where Python requires a line.";
-  if ((m = /^raise\s+(\w+)/.exec(line))) return `Deliberately creates a \`${m[1]}\` error to stop the program with a message.`;
-  if ((m = /^print\((.*)\)$/.exec(line))) return `Shows \`${m[1] || "an empty line"}\` on the screen.${/^f["']/.test(m[1]) ? " The `f` before the quotes makes it an **f-string**: values inside `{ }` are filled in." : ""}`;
-  if ((m = /^(\w[\w, ]*?)\s*=\s*int\(input\((.*)\)\)$/.exec(line))) return `Asks the user ${m[2] ? `\`${m[2]}\`` : "for input"}, converts the answer to a whole number with \`int()\`, and stores it in \`${m[1]}\`.`;
-  if ((m = /^(\w+)\s*=\s*float\(input\((.*)\)\)$/.exec(line))) return `Asks the user ${m[2] ? `\`${m[2]}\`` : "for input"}, converts the answer to a decimal number, and stores it in \`${m[1]}\`.`;
-  if ((m = /^(\w+)\s*=\s*input\((.*)\)$/.exec(line))) return `Asks the user ${m[2] ? `\`${m[2]}\`` : "to type something"} and stores their answer (always text/a string) in \`${m[1]}\`.`;
-  if ((m = /^(\w+)\s*(\+|-|\*|\/|\/\/|%|\*\*)=\s*(.+)$/.exec(line))) return `Updates \`${m[1]}\`: it becomes \`${m[1]} ${m[2]} ${m[3]}\`.`;
+  if ((m = /^while\s+(.+):$/.exec(line))) return m[1] === "True" ? t`An endless **while loop** — it runs until a \`break\` stops it.` : t`A **while loop**: keeps repeating the indented lines as long as \`${m[1]}\` is True.`;
+  if ((m = /^if\s+(.+):$/.exec(line))) return t`Checks the condition \`${m[1]}\`. The indented lines run only if it is **True**.`;
+  if ((m = /^elif\s+(.+):$/.exec(line))) return t`"Else if": checked only when the conditions above were False. Runs its block if \`${m[1]}\` is True.`;
+  if (/^else\s*:$/.test(line)) return t`Runs its indented block when none of the conditions above were True.`;
+  if (/^try\s*:$/.test(line)) return t`Starts a **try** block: Python attempts the indented code and watches for errors.`;
+  if ((m = /^except\s*(\w+)?(?:\s+as\s+(\w+))?\s*:$/.exec(line))) return (m[1] ? t`Runs if a \`${m[1]}\` happens in the try block.` : t`Runs if any error happens in the try block.`) + (m[2] ? " " + t`The error is stored in \`${m[2]}\`.` : "");
+  if (/^finally\s*:$/.test(line)) return t`The **finally** block always runs — error or not.`;
+  if ((m = /^with\s+open\((.+)\)\s+as\s+(\w+)\s*:$/.exec(line))) return t`Opens a file (\`open(${m[1]})\`) and calls it \`${m[2]}\`. The file is closed automatically when the indented block ends.`;
+  if ((m = /^return\s*(.*)$/.exec(line))) return m[1] ? t`Sends the value of \`${m[1]}\` back to whoever called the function, and ends the function.` : t`Ends the function (returns \`None\`).`;
+  if (line === "break") return t`**break** — leaves the loop immediately.`;
+  if (line === "continue") return t`**continue** — skips the rest of this loop round and goes to the next one.`;
+  if (line === "pass") return t`**pass** — does nothing; a placeholder where Python requires a line.`;
+  if ((m = /^raise\s+(\w+)/.exec(line))) return t`Deliberately creates a \`${m[1]}\` error to stop the program with a message.`;
+  if ((m = /^print\((.*)\)$/.exec(line))) return (m[1] ? t`Shows \`${m[1]}\` on the screen.` : t`Prints an empty line.`) + (/^f["']/.test(m[1]) ? " " + t`The \`f\` before the quotes makes it an **f-string**: values inside \`{ }\` are filled in.` : "");
+  if ((m = /^(\w[\w, ]*?)\s*=\s*int\(input\((.*)\)\)$/.exec(line))) return m[2] ? t`Asks the user \`${m[2]}\`, converts the answer to a whole number with \`int()\`, and stores it in \`${m[1]}\`.` : t`Asks the user for input, converts the answer to a whole number with \`int()\`, and stores it in \`${m[1]}\`.`;
+  if ((m = /^(\w+)\s*=\s*float\(input\((.*)\)\)$/.exec(line))) return m[2] ? t`Asks the user \`${m[2]}\`, converts the answer to a decimal number, and stores it in \`${m[1]}\`.` : t`Asks the user for input, converts the answer to a decimal number, and stores it in \`${m[1]}\`.`;
+  if ((m = /^(\w+)\s*=\s*input\((.*)\)$/.exec(line))) return m[2] ? t`Asks the user \`${m[2]}\` and stores their answer (always text/a string) in \`${m[1]}\`.` : t`Asks the user to type something and stores their answer (always text/a string) in \`${m[1]}\`.`;
+  if ((m = /^(\w+)\s*(\+|-|\*|\/|\/\/|%|\*\*)=\s*(.+)$/.exec(line))) return t`Updates \`${m[1]}\`: it becomes \`${m[1]} ${m[2]} ${m[3]}\`.`;
   if ((m = /^([\w.]+)\.(append|insert|remove|pop|sort|reverse|extend|clear)\((.*)\)$/.exec(line))) {
-    const what: Record<string, string> = { append: `adds \`${m[3]}\` to the end of`, insert: `inserts (${m[3]}) into`, remove: `removes the first \`${m[3]}\` from`, pop: "removes (and gives back) an item from", sort: "sorts", reverse: "reverses the order of", extend: `adds all items of \`${m[3]}\` to`, clear: "empties" };
-    return `${what[m[2]][0].toUpperCase()}${what[m[2]].slice(1)} the list \`${m[1]}\`.`;
+    const L = m[1], A = m[3];
+    const what: Record<string, string> = {
+      append: t`Adds \`${A}\` to the end of the list \`${L}\`.`, insert: t`Inserts (${A}) into the list \`${L}\`.`,
+      remove: t`Removes the first \`${A}\` from the list \`${L}\`.`, pop: t`Removes (and gives back) an item from the list \`${L}\`.`,
+      sort: t`Sorts the list \`${L}\`.`, reverse: t`Reverses the order of the list \`${L}\`.`, extend: t`Adds all items of \`${A}\` to the list \`${L}\`.`, clear: t`Empties the list \`${L}\`.`,
+    };
+    return what[m[2]];
   }
   if ((m = /^([\w, ]+?)\s*=\s*(.+)$/.exec(line)) && !line.includes("==")) {
     const names = m[1].split(",").map((s) => s.trim());
     const v = m[2].trim();
-    const kind = /^["'f]/.test(v) ? " (text / a string)" : /^\d+$/.test(v) ? " (a whole number)" : /^\d*\.\d+$/.test(v) ? " (a decimal number)" : /^\[/.test(v) ? " (a list)" : /^\{/.test(v) ? (/:/.test(v) || v === "{}" ? " (a dictionary)" : " (a set)") : /^\(/.test(v) ? " (a tuple)" : /^(True|False)$/.test(v) ? " (a boolean)" : "";
-    return names.length > 1 ? `Stores several values at once: ${names.map((n) => `\`${n}\``).join(", ")} get the values from \`${v}\`.` : `Creates/updates the variable \`${names[0]}\` and stores \`${v}\`${kind} in it.`;
+    const kind = /^["'f]/.test(v) ? t`text / a string` : /^\d+$/.test(v) ? t`a whole number` : /^\d*\.\d+$/.test(v) ? t`a decimal number` : /^\[/.test(v) ? t`a list` : /^\{/.test(v) ? (/:/.test(v) || v === "{}" ? t`a dictionary` : t`a set`) : /^\(/.test(v) ? t`a tuple` : /^(True|False)$/.test(v) ? t`a boolean` : "";
+    if (names.length > 1) return t`Stores several values at once: ${names.map((n) => `\`${n}\``).join(", ")} get the values from \`${v}\`.`;
+    return kind ? t`Creates/updates the variable \`${names[0]}\` and stores \`${v}\` (${kind}) in it.` : t`Creates/updates the variable \`${names[0]}\` and stores \`${v}\` in it.`;
   }
-  if ((m = /^(\w+)\((.*)\)$/.exec(line))) return `Calls (runs) the function \`${m[1]}\`${m[2] ? ` with \`${m[2]}\`` : ""}.`;
+  if ((m = /^(\w+)\((.*)\)$/.exec(line))) return m[2] ? t`Calls (runs) the function \`${m[1]}\` with \`${m[2]}\`.` : t`Calls (runs) the function \`${m[1]}\`.`;
   return null;
 }
 
 function explainCode(code: string): string {
   const lines = code.split("\n");
-  const out: string[] = ["Here's what your code does, line by line:", ""];
+  const out: string[] = [t`Here's what your code does, line by line:`, ""];
   let n = 0;
   lines.forEach((l, i) => {
     const e = explainLine(l);
     if (!l.trim()) return;
     n++;
-    out.push(`${i + 1}. \`${l.trim().slice(0, 70)}\` — ${e ?? "Runs this statement."}`);
+    out.push(`${i + 1}. \`${l.trim().slice(0, 70)}\` — ${e ?? t`Runs this statement.`}`);
   });
-  if (!n) return "I couldn't find any code in your message. Paste it inside the box and I'll explain it.";
+  if (!n) return t`I couldn't find any code in your message. Paste it inside the box and I'll explain it.`;
   const issues = findIssues(code);
-  if (issues.length) out.push("", "**Things to double-check:**", ...issues.map((x) => `- ${x}`));
-  out.push("", "Tip: paste this into the **Playground** and press Run to see it in action.");
+  if (issues.length) out.push("", t`**Things to double-check:**`, ...issues.map((x) => `- ${x}`));
+  out.push("", t`Tip: paste this into the **Playground** and press Run to see it in action.`);
   return out.join("\n");
 }
 
@@ -241,20 +252,20 @@ function findIssues(code: string): string[] {
     const line = raw.replace(/#.*$/, "");
     const t = line.trim();
     if (!t) return;
-    if (/^(if|elif|else|for|while|def|class|try|except|finally|with)\b/.test(t) && !t.endsWith(":")) issues.push(`Line ${n}: lines starting with \`${t.split(/[\s(:]/)[0]}\` must end with a colon \`:\` (otherwise: SyntaxError).`);
-    if (/^(if|elif|while)\b[^=!<>]*[^=!<>]=[^=]/.test(t)) issues.push(`Line ${n}: a single \`=\` stores a value. To **compare**, use \`==\`.`);
-    if (/^print\s+["'\w]/.test(t)) issues.push(`Line ${n}: in Python 3, print needs brackets: \`print(...)\`.`);
-    if (/^(Print|PRINT|Input|Def|If|For|While|Return)\b/.test(t)) issues.push(`Line ${n}: Python is case-sensitive — use lowercase \`${t.split(/\W/)[0].toLowerCase()}\`.`);
-    if (/\b(true|false|none|null)\b/.test(t.replace(/(["']).*?\1/g, ""))) issues.push(`Line ${n}: Python writes \`True\`, \`False\` and \`None\` with a capital letter (and there is no \`null\`).`);
+    if (/^(if|elif|else|for|while|def|class|try|except|finally|with)\b/.test(t) && !t.endsWith(":")) issues.push(tr`Line ${n}: lines starting with \`${t.split(/[\s(:]/)[0]}\` must end with a colon \`:\` (otherwise: SyntaxError).`);
+    if (/^(if|elif|while)\b[^=!<>]*[^=!<>]=[^=]/.test(t)) issues.push(tr`Line ${n}: a single \`=\` stores a value. To **compare**, use \`==\`.`);
+    if (/^print\s+["'\w]/.test(t)) issues.push(tr`Line ${n}: in Python 3, print needs brackets: \`print(...)\`.`);
+    if (/^(Print|PRINT|Input|Def|If|For|While|Return)\b/.test(t)) issues.push(tr`Line ${n}: Python is case-sensitive — use lowercase \`${t.split(/\W/)[0].toLowerCase()}\`.`);
+    if (/\b(true|false|none|null)\b/.test(t.replace(/(["']).*?\1/g, ""))) issues.push(tr`Line ${n}: Python writes \`True\`, \`False\` and \`None\` with a capital letter (and there is no \`null\`).`);
     const opens = (t.match(/[([{]/g) ?? []).length, closes = (t.match(/[)\]}]/g) ?? []).length;
-    if (opens !== closes) issues.push(`Line ${n}: brackets don't match (${opens} opening vs ${closes} closing).`);
-    if (((t.replace(/\\["']/g, "").match(/"/g) ?? []).length % 2) === 1) issues.push(`Line ${n}: a double quote \`"\` is not closed.`);
-    if (/["']\s*\+\s*[a-z_]\w*\s*($|\+|\))/i.test(t) && /(int\(|len\(|\d)/.test(code) && !/str\(/.test(t)) issues.push(`Line ${n}: if you're joining text with a number using \`+\`, convert the number with \`str()\` or use an f-string — otherwise TypeError.`);
-    if (/\.(push|length|size|add)\(/.test(t) && /\[/.test(code)) issues.push(`Line ${n}: lists don't have \`${/\.(push|length|size|add)\(/.exec(t)![1]}()\`. Use \`.append()\` to add, \`len(x)\` for the length.`);
-    if (/\/\s*0(?!\.\d)\b/.test(t)) issues.push(`Line ${n}: dividing by 0 raises ZeroDivisionError.`);
-    if (/^while\s+True\s*:/.test(t) && !/\bbreak\b|\breturn\b/.test(code)) issues.push(`Line ${n}: \`while True\` with no \`break\` runs forever (infinite loop).`);
-    if (i > 0 && /:\s*$/.test(lines[i - 1].replace(/#.*$/, "")) && raw.search(/\S/) <= lines[i - 1].search(/\S/)) issues.push(`Line ${n}: should be indented (4 spaces) because line ${n - 1} ends with a colon — otherwise IndentationError.`);
-    if (/\t/.test(raw.match(/^\s*/)![0]) && / /.test(raw.match(/^\s*/)![0])) issues.push(`Line ${n}: mixes tabs and spaces for indentation. Use 4 spaces.`);
+    if (opens !== closes) issues.push(tr`Line ${n}: brackets don't match (${opens} opening vs ${closes} closing).`);
+    if (((t.replace(/\\["']/g, "").match(/"/g) ?? []).length % 2) === 1) issues.push(tr`Line ${n}: a double quote \`"\` is not closed.`);
+    if (/["']\s*\+\s*[a-z_]\w*\s*($|\+|\))/i.test(t) && /(int\(|len\(|\d)/.test(code) && !/str\(/.test(t)) issues.push(tr`Line ${n}: if you're joining text with a number using \`+\`, convert the number with \`str()\` or use an f-string — otherwise TypeError.`);
+    if (/\.(push|length|size|add)\(/.test(t) && /\[/.test(code)) issues.push(tr`Line ${n}: lists don't have \`${/\.(push|length|size|add)\(/.exec(t)![1]}()\`. Use \`.append()\` to add, \`len(x)\` for the length.`);
+    if (/\/\s*0(?!\.\d)\b/.test(t)) issues.push(tr`Line ${n}: dividing by 0 raises ZeroDivisionError.`);
+    if (/^while\s+True\s*:/.test(t) && !/\bbreak\b|\breturn\b/.test(code)) issues.push(tr`Line ${n}: \`while True\` with no \`break\` runs forever (infinite loop).`);
+    if (i > 0 && /:\s*$/.test(lines[i - 1].replace(/#.*$/, "")) && raw.search(/\S/) <= lines[i - 1].search(/\S/)) issues.push(tr`Line ${n}: should be indented (4 spaces) because line ${n - 1} ends with a colon — otherwise IndentationError.`);
+    if (/\t/.test(raw.match(/^\s*/)![0]) && / /.test(raw.match(/^\s*/)![0])) issues.push(tr`Line ${n}: mixes tabs and spaces for indentation. Use 4 spaces.`);
     // simple NameError detection
     let m: RegExpExecArray | null;
     const assign = /^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*(?:=|\+=|-=)(?!=)/.exec(t);
@@ -269,7 +280,7 @@ function findIssues(code: string): string[] {
     const KW = new Set("and or not in is if elif else for while def class return import from as try except finally with lambda pass break continue raise global nonlocal yield assert del print".split(" "));
     for (const u of used) {
       if (!defined.has(u) && !KW.has(u) && !/^[A-Z][a-z]+Error$/.test(u) && !/^(def|class|for)\b/.test(t)) {
-        issues.push(`Line ${n}: \`${u}\` is used but I can't see where it was created — if it's a typo or created later, you'll get **NameError**.`);
+        issues.push(tr`Line ${n}: \`${u}\` is used but I can't see where it was created — if it's a typo or created later, you'll get **NameError**.`);
         defined.add(u);
       }
     }
@@ -288,35 +299,35 @@ function errorAnswer(msg: string, code: string | null): string | null {
   const lineNo = [...msg.matchAll(/line (\d+)/g)].pop()?.[1];
   const out: string[] = [];
   if (e) {
-    out.push(`**${e.name}** — ${e.summary}`, "", e.meaning);
+    out.push(`**${e.name}** — ${c(e.summary)}`, "", c(e.meaning));
     let specific = "";
     let mm: RegExpExecArray | null;
-    if ((mm = /name '(\w+)' is not defined/.exec(detail))) specific = `Python doesn't know \`${mm[1]}\`. Check the spelling (capital letters matter), make sure you created \`${mm[1]}\` **before** this line, or add quotes if it's meant to be text: \`"${mm[1]}"\`.`;
-    else if (/can only concatenate str/.test(detail)) specific = "You're joining text and a number with `+`. Wrap the number in `str()` — or, easier, use an f-string: `f\"Age: {age}\"`.";
-    else if (/unsupported operand type/.test(detail)) specific = "You're doing math with values of different types (often a string from `input()`). Convert with `int()` or `float()` first.";
-    else if ((mm = /invalid literal for int\(\) with base 10: '(.*)'/.exec(detail))) specific = `\`int()\` can't turn \`'${mm[1]}'\` into a whole number. Check what was typed, or use \`float()\` for decimals.`;
-    else if (/list index out of range|string index out of range/.test(detail)) specific = "You asked for a position that doesn't exist. Indexes start at 0 and the last one is `len(...) - 1` (or use `[-1]`).";
-    else if ((mm = /has no attribute '(\w+)'/.exec(detail))) specific = `That value has no \`.${mm[1]}\`. Check the spelling of the method, and the type of the value (it might be \`None\`).`;
-    else if (/expected ':'/.test(detail)) specific = "Add a colon `:` at the end of the `if`/`for`/`while`/`def` line.";
-    else if (/expected an indented block/.test(detail)) specific = "The line after a colon must be indented by 4 spaces.";
-    else if (/missing \d+ required positional argument/.test(detail)) specific = "You called a function with fewer arguments than it needs. Compare the call with the `def` line.";
-    else if (/division by zero/.test(detail)) specific = "Check the number you divide by before dividing: `if count != 0:`.";
-    if (specific || lineNo) out.push("", `**In your case:** ${lineNo ? `the problem is on **line ${lineNo}**. ` : ""}${specific}`);
-    out.push("", "**Common causes:**", ...e.why.map((w) => `- ${w}`));
-    out.push("", "**Example — broken:**", fence(e.badCode), "**Fixed:**", fence(e.fixedCode));
-    out.push("", "**How to avoid it:**", ...e.prevent.map((w) => `- ${w}`));
-    out.push("", `👉 More practice: open \`/errors/${e.slug}\` in the Error Explorer.`);
+    if ((mm = /name '(\w+)' is not defined/.exec(detail))) specific = t`Python doesn't know \`${mm[1]}\`. Check the spelling (capital letters matter), make sure you created \`${mm[1]}\` **before** this line, or add quotes if it's meant to be text: \`"${mm[1]}"\`.`;
+    else if (/can only concatenate str/.test(detail)) specific = t`You're joining text and a number with \`+\`. Wrap the number in \`str()\` — or, easier, use an f-string: \`f"Age: {age}"\`.`;
+    else if (/unsupported operand type/.test(detail)) specific = t`You're doing math with values of different types (often a string from \`input()\`). Convert with \`int()\` or \`float()\` first.`;
+    else if ((mm = /invalid literal for int\(\) with base 10: '(.*)'/.exec(detail))) specific = t`\`int()\` can't turn \`'${mm[1]}'\` into a whole number. Check what was typed, or use \`float()\` for decimals.`;
+    else if (/list index out of range|string index out of range/.test(detail)) specific = t`You asked for a position that doesn't exist. Indexes start at 0 and the last one is \`len(...) - 1\` (or use \`[-1]\`).`;
+    else if ((mm = /has no attribute '(\w+)'/.exec(detail))) specific = t`That value has no \`.${mm[1]}\`. Check the spelling of the method, and the type of the value (it might be \`None\`).`;
+    else if (/expected ':'/.test(detail)) specific = t`Add a colon \`:\` at the end of the \`if\`/\`for\`/\`while\`/\`def\` line.`;
+    else if (/expected an indented block/.test(detail)) specific = t`The line after a colon must be indented by 4 spaces.`;
+    else if (/missing \d+ required positional argument/.test(detail)) specific = t`You called a function with fewer arguments than it needs. Compare the call with the \`def\` line.`;
+    else if (/division by zero/.test(detail)) specific = t`Check the number you divide by before dividing: \`if count != 0:\`.`;
+    if (specific || lineNo) out.push("", `${t`**In your case:**`} ${lineNo ? t`the problem is on **line ${lineNo}**.` + " " : ""}${specific}`.trim());
+    out.push("", t`**Common causes:**`, ...e.why.map((w) => `- ${c(w)}`));
+    out.push("", t`**Example — broken:**`, fence(e.badCode), t`**Fixed:**`, fence(e.fixedCode));
+    out.push("", t`**How to avoid it:**`, ...e.prevent.map((w) => `- ${c(w)}`));
+    out.push("", t`👉 More practice: open \`/errors/${e.slug}\` in the Error Explorer.`);
   } else if (EXTRA_ERRORS[name]) {
     const x = EXTRA_ERRORS[name];
-    out.push(`**${name}**${detail ? `: ${detail}` : ""}`, "", `**What it means:** ${x.meaning}`, "", `**How to fix it:** ${x.fix}`);
+    out.push(`**${name}**${detail ? `: ${detail}` : ""}`, "", `${t`**What it means:**`} ${c(x.meaning)}`, "", `${t`**How to fix it:**`} ${c(x.fix)}`);
     if (x.example) out.push("", fence(x.example));
-    if (lineNo) out.push("", `The problem is on **line ${lineNo}** — look at that line and the one just before it.`);
+    if (lineNo) out.push("", t`The problem is on **line ${lineNo}** — look at that line and the one just before it.`);
   } else {
-    out.push(`**${name}**${detail ? `: ${detail}` : ""}`, "", "Read the last line of the error: it names the problem. The `line N` part shows where it happened. Check that line and the one before it.", "", "If you paste your code together with the full error, I can point at the exact problem.");
+    out.push(`**${name}**${detail ? `: ${detail}` : ""}`, "", t`Read the last line of the error: it names the problem. The \`line N\` part shows where it happened. Check that line and the one before it.`, "", t`If you paste your code together with the full error, I can point at the exact problem.`);
   }
   if (code) {
     const issues = findIssues(code);
-    if (issues.length) out.push("", "**I also noticed in your code:**", ...issues.map((x) => `- ${x}`));
+    if (issues.length) out.push("", t`**I also noticed in your code:**`, ...issues.map((x) => `- ${x}`));
   }
   return out.join("\n");
 }
@@ -326,11 +337,11 @@ function practiceAnswer(q: string): string {
   const lesson = hit?.lesson ?? MODULES[0].lessons[4];
   const tasks = lesson.practice.slice(0, 3);
   return [
-    `Here are 3 practice questions about **${lesson.title}**:`,
+    tr`Here are 3 practice questions about **${c(lesson.title)}**:`,
     "",
-    ...tasks.map((t, i) => `${i + 1}. ${t.prompt}${t.tests[0]?.input ? ` (example input: \`${t.tests[0].input.join(" / ")}\`)` : ""} — expected output: \`${t.tests[0]?.expected.split("\n").join(" ⏎ ") || "(nothing)"}\``),
+    ...tasks.map((p, i) => `${i + 1}. ${c(p.prompt)}${p.tests[0]?.input ? " " + tr`(example input: \`${p.tests[0].input.join(" / ")}\`)` : ""} — ${tr`expected output:`} \`${p.tests[0]?.expected.split("\n").join(" ⏎ ") || tr`(nothing)`}\``),
     "",
-    `Try them in the **Practice** section of the lesson \`/learn/${lesson.id}\` — it checks your answers automatically. Stuck? Ask me for a **hint** on question 1, 2 or 3.`,
+    tr`Try them in the **Practice** section of the lesson \`/learn/${lesson.id}\` — it checks your answers automatically. Stuck? Ask me for a **hint** on question 1, 2 or 3.`,
   ].join("\n");
 }
 
@@ -338,12 +349,12 @@ function hintAnswer(msg: string): string | null {
   const ex = EXERCISES.find((e) => msg.toLowerCase().includes(`"${e.title.toLowerCase()}"`) || msg.toLowerCase().includes(e.title.toLowerCase()));
   if (!ex) return null;
   return [
-    `Let's work through **${ex.title}** together — I'll give hints, not the answer. 🙂`,
+    t`Let's work through **${c(ex.title)}** together — I'll give hints, not the answer. 🙂`,
     "",
-    `**Hint 1:** ${ex.hints[0]}`,
-    ex.hints[1] ? `\n**Hint 2 (only if you're still stuck):** ${ex.hints[1]}` : "",
+    `${t`**Hint 1:**`} ${c(ex.hints[0])}`,
+    ex.hints[1] ? `\n${t`**Hint 2 (only if you're still stuck):**`} ${c(ex.hints[1])}` : "",
     "",
-    "Plan it in small steps: 1) read the input, 2) do the calculation, 3) print exactly the expected output. Press **Run** often to check each step.",
+    t`Plan it in small steps: 1) read the input, 2) do the calculation, 3) print exactly the expected output. Press **Run** often to check each step.`,
   ].join("\n");
 }
 
@@ -351,11 +362,11 @@ function compareAnswer(q: string): string | null {
   const m = /(?:difference|differences|compare|vs\.?|versus)\s+(?:between\s+)?(.+?)\s+(?:and|vs\.?|versus|or)\s+(.+?)[?.!]*$/i.exec(q) ?? /^(.+?)\s+(?:vs\.?|versus)\s+(.+?)[?.!]*$/i.exec(q);
   if (!m) return null;
   const special = [...GLOSSARY, ...REFERENCE].find((g) => g.compare && g.compare.every((c) => new RegExp(`\\b${c}\\b`, "i").test(q)));
-  if (special) return special.answer;
+  if (special) return c(special.answer);
   const a = search(m[1], undefined, 1)[0]?.d, b = search(m[2], undefined, 1)[0]?.d;
   if (!a || !b || a.id === b.id) return null;
-  const brief = (d: Doc) => d.glossary ? d.glossary.answer : d.lesson ? lessonAnswer(d.lesson, d.moduleTitle!, true) : `**${d.title}**`;
-  return [`Good question! Let's compare them one at a time.`, "", brief(a), "", "---", "", brief(b)].join("\n");
+  const brief = (d: Doc) => d.glossary ? c(d.glossary.answer) : d.lesson ? lessonAnswer(d.lesson, d.moduleTitle!, true) : `**${c(d.title)}**`;
+  return [t`Good question! Let's compare them one at a time.`, "", brief(a), "", "---", "", brief(b)].join("\n");
 }
 
 // ----------------------------------------------------------------- rich lesson answers
@@ -364,23 +375,24 @@ type Turn = { role: string; content: string };
 const LESSON_INDEX = MODULES.flatMap((m) => m.lessons.map((l, i) => ({ l, m, i })));
 const lessonById = (id: string) => LESSON_INDEX.find((x) => x.l.id === id);
 
-const SUGGEST = (topic: string) =>
-  `\n\n---\n**What next?** You can reply with:\n- "explain it simpler" — if something wasn't clear\n- "another example"\n- "why would I use this?"\n- "give me practice on ${topic.toLowerCase()}"`;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const SUGGEST = (_topic: string) =>
+  "\n\n---\n" + t`**What next?** You can reply with:` + "\n- " + t`"explain it simpler" — if something wasn't clear` + "\n- " + t`"another example"` + "\n- " + t`"why would I use this?"` + "\n- " + t`"give me practice on this topic"`;
 
 /** Split a paragraph into sentences for step-by-step explanations. */
 const sentences = (t: string) => t.replace(/\n/g, " ").split(/(?<=[.!?])\s+(?=[A-Z`*])/).map((x) => x.trim()).filter(Boolean);
 
 function codeWalkthrough(code: string, limit = 8) {
   return code.split("\n").filter((l) => l.trim()).slice(0, limit)
-    .map((l, i) => `${i + 1}. \`${l.trim()}\` — ${explainLine(l) ?? "runs this statement."}`).join("\n");
+    .map((l, i) => `${i + 1}. \`${l.trim()}\` — ${explainLine(l) ?? t`Runs this statement.`}`).join("\n");
 }
 
 function mistakeBlock(l: Lesson, n = 2) {
   const out: string[] = [];
   for (const mk of l.mistakes.slice(0, n)) {
     const code = /\n|[=(]/.test(mk.wrong) && !/[.!?]$/.test(mk.wrong.trim());
-    if (code) out.push("❌ Wrong:", fence(mk.wrong), "✅ Right:", fence(mk.right), mk.why, "");
-    else out.push(`- ❌ ${mk.wrong}\n  ✅ ${mk.right} — ${mk.why}`);
+    if (code) out.push(t`❌ Wrong:`, fence(mk.wrong), t`✅ Right:`, fence(mk.right), c(mk.why), "");
+    else out.push(`- ❌ ${c(mk.wrong)}\n  ✅ ${c(mk.right)} — ${c(mk.why)}`);
   }
   return out.join("\n").trim();
 }
@@ -388,86 +400,86 @@ function mistakeBlock(l: Lesson, n = 2) {
 function lessonAnswer(l: Lesson, moduleTitle: string, brief = false): string {
   if (brief) {
     const ex = l.examples[0];
-    return [`### ${l.title}`, "", firstParagraphs(l.intro, 1), ...(ex ? ["", fence(ex.code)] : [])].join("\n");
+    return [`### ${c(l.title)}`, "", firstParagraphs(c(l.intro), 1), ...(ex ? ["", fence(ex.code)] : [])].join("\n");
   }
   const analogy = analogyFor(l.id);
-  const out = [`### ${l.title}`, "", l.intro.trim()];
-  if (analogy) out.push("", `💡 **Think of it like this:** ${analogy}`);
-  if (l.syntax) out.push("", "**The basic pattern:**", fence(l.syntax));
+  const out = [`### ${c(l.title)}`, "", c(l.intro.trim())];
+  if (analogy) out.push("", `💡 ${t`**Think of it like this:**`} ${c(analogy)}`);
+  if (l.syntax) out.push("", t`**The basic pattern:**`, fence(l.syntax));
   l.examples.slice(0, 2).forEach((ex, i) => {
-    out.push("", `**Example ${i + 1} — ${ex.title}:**`, fence(ex.code));
-    if (ex.note) out.push(ex.note);
+    out.push("", t`**Example ${i + 1} — ${c(ex.title)}:**`, fence(ex.code));
+    if (ex.note) out.push(c(ex.note));
   });
-  out.push("", `**Where you'll see this in real life:** ${l.realWorld}`);
-  if (l.mistakes.length) out.push("", "**A mistake almost everyone makes at first:**", mistakeBlock(l, 1));
-  out.push("", "**Try it yourself** — paste this into the Playground, run it, then change something and run it again:", fence(l.tryIt));
-  out.push("", `${lessonLink(l)} · Module: ${moduleTitle}`);
+  out.push("", `${t`**Where you'll see this in real life:**`} ${c(l.realWorld)}`);
+  if (l.mistakes.length) out.push("", t`**A mistake almost everyone makes at first:**`, mistakeBlock(l, 1));
+  out.push("", t`**Try it yourself** — paste this into the Playground, run it, then change something and run it again:`, fence(l.tryIt));
+  out.push("", `${lessonLink(l)} · ${t`Module: ${c(moduleTitle)}`}`);
   return out.join("\n") + SUGGEST(l.title);
 }
 
 function simplerAnswer(l: Lesson): string {
   const analogy = analogyFor(l.id);
-  const first = sentences(firstParagraphs(l.intro, 1));
+  const first = sentences(firstParagraphs(c(l.intro), 1));
   const ex = l.examples[0];
-  const out = [`No problem — let's slow down and go step by step through **${l.title}**. 🙂`, ""];
-  if (analogy) out.push(`💡 **Picture it like this:** ${analogy}`, "");
-  out.push("**The idea in small steps:**");
+  const out = [t`No problem — let's slow down and go step by step through **${c(l.title)}**. 🙂`, ""];
+  if (analogy) out.push(`💡 ${t`**Picture it like this:**`} ${c(analogy)}`, "");
+  out.push(t`**The idea in small steps:**`);
   first.slice(0, 5).forEach((sn, i) => out.push(`${i + 1}. ${sn}`));
   if (ex) {
-    out.push("", "**Now a tiny example, one line at a time:**", fence(ex.code), codeWalkthrough(ex.code));
-    if (ex.note) out.push("", `**What you'll see:** ${ex.note}`);
+    out.push("", t`**Now a tiny example, one line at a time:**`, fence(ex.code), codeWalkthrough(ex.code));
+    if (ex.note) out.push("", `${t`**What you'll see:**`} ${c(ex.note)}`);
   }
-  out.push("", `**In one sentence:** ${first[0] ?? l.title}`);
-  out.push("", "Still fuzzy? Tell me **which word or line** confuses you (for example \"what does the `=` do here?\") and I'll explain just that part.");
+  out.push("", `${t`**In one sentence:**`} ${first[0] ?? c(l.title)}`);
+  out.push("", t`Still fuzzy? Tell me **which word or line** confuses you (for example "what does the \`=\` do here?") and I'll explain just that part.`);
   return out.join("\n");
 }
 
 function moreAnswer(l: Lesson, moduleTitle: string): string {
-  const out = [`Let's go deeper into **${l.title}**.`, ""];
-  const paras = l.intro.trim().split(/\n\s*\n/);
+  const out = [t`Let's go deeper into **${c(l.title)}**.`, ""];
+  const paras = c(l.intro.trim()).split(/\n\s*\n/);
   if (paras.length > 2) out.push(paras.slice(2).join("\n\n"), "");
   const extra = l.examples.slice(1);
-  extra.forEach((ex) => { out.push(`**${ex.title}:**`, fence(ex.code), ...(ex.note ? [ex.note] : []), ""); });
-  if (l.mistakes.length) out.push("**Common mistakes to watch for:**", mistakeBlock(l, 3), "");
+  extra.forEach((ex) => { out.push(`**${c(ex.title)}:**`, fence(ex.code), ...(ex.note ? [c(ex.note)] : []), ""); });
+  if (l.mistakes.length) out.push(t`**Common mistakes to watch for:**`, mistakeBlock(l, 3), "");
   const idx = LESSON_INDEX.findIndex((x) => x.l.id === l.id);
   const next = LESSON_INDEX[idx + 1];
-  if (next) out.push(`**What comes next:** after this, learners usually study **${next.l.title}** (\`/learn/${next.l.id}\`).`);
-  out.push(`Module: ${moduleTitle}`);
+  out.push(`${t`Lesson: \`/learn/${l.id}\``} · ${t`Module: ${c(moduleTitle)}`}`);
+  if (next) out.push(t`**What comes next:** after this, learners usually study **${c(next.l.title)}** (\`/learn/${next.l.id}\`).`);
   return out.join("\n") + SUGGEST(l.title);
 }
 
 function exampleAnswer(l: Lesson): string {
-  const out = [`Here are more examples of **${l.title}** — run each one and look at the output.`, ""];
-  [...l.examples].reverse().forEach((ex) => out.push(`**${ex.title}:**`, fence(ex.code), ...(ex.note ? [ex.note] : []), ""));
-  out.push("**And one to play with:**", fence(l.tryIt), "Change a value, run it again, and see what changes — that's the fastest way to learn.");
+  const out = [t`Here are more examples of **${c(l.title)}** — run each one and look at the output.`, ""];
+  [...l.examples].reverse().forEach((ex) => out.push(`**${c(ex.title)}:**`, fence(ex.code), ...(ex.note ? [c(ex.note)] : []), ""));
+  out.push(t`**And one to play with:**`, fence(l.tryIt), t`Change a value, run it again, and see what changes — that's the fastest way to learn.`);
   return out.join("\n") + SUGGEST(l.title);
 }
 
 function whyAnswer(l: Lesson): string {
   const analogy = analogyFor(l.id);
   return [
-    `Good question — knowing **why** makes it stick. Here's why **${l.title.toLowerCase()}** matters:`, "",
-    l.realWorld, "",
-    ...(analogy ? [`💡 ${analogy}`, ""] : []),
-    "Without it, you'd have to repeat yourself, write much longer code, or your program would break in situations it doesn't expect.",
-    ...(l.mistakes[0] ? ["", `It also helps you avoid problems like this: ${l.mistakes[0].why}`] : []),
+    t`Good question — knowing **why** makes it stick. Here's why **${c(l.title)}** matters:`, "",
+    c(l.realWorld), "",
+    ...(analogy ? [`💡 ${c(analogy)}`, ""] : []),
+    t`Without it, you'd have to repeat yourself, write much longer code, or your program would break in situations it doesn't expect.`,
+    ...(l.mistakes[0] ? ["", `${t`It also helps you avoid problems like this:`} ${c(l.mistakes[0].why)}`] : []),
   ].join("\n") + SUGGEST(l.title);
 }
 
 function lessonPractice(l: Lesson): string {
   return [
-    `Here's some practice on **${l.title}**. Try each one before looking anything up:`, "",
-    ...l.practice.map((t, i) => `**${i + 1}.** ${t.prompt}${t.tests[0]?.input?.length ? `\n   Example input: \`${t.tests[0].input.join(" / ")}\`` : ""}\n   Expected output: \`${t.tests[0]?.expected.split("\n").join(" ⏎ ") || "(nothing)"}\``),
+    t`Here's some practice on **${c(l.title)}**. Try each one before looking anything up:`, "",
+    ...l.practice.map((p, i) => `**${i + 1}.** ${c(p.prompt)}${p.tests[0]?.input?.length ? `\n   ${t`Example input:`} \`${p.tests[0].input.join(" / ")}\`` : ""}\n   ${t`Expected output:`} \`${p.tests[0]?.expected.split("\n").join(" ⏎ ") || t`(nothing)`}\``),
     "",
-    ...l.quiz.map((q, i) => `**Quick check ${i + 1}:** ${q.q}${q.code ? "\n" + fence(q.code) : ""}\n${q.options.map((o, j) => `   ${String.fromCharCode(65 + j)}) ${o}`).join("\n")}`),
+    ...l.quiz.map((q, i) => `${t`**Quick check ${i + 1}:**`} ${c(q.q)}${q.code ? "\n" + fence(q.code) : ""}\n${q.options.map((o, j) => `   ${String.fromCharCode(65 + j)}) ${option(o, q)}`).join("\n")}`),
     "",
-    `The practice tasks are checked automatically in the lesson: \`/learn/${l.id}\`. Stuck on one? Say **"hint for question 1"**.`,
+    t`The practice tasks are checked automatically in the lesson: \`/learn/${l.id}\`. Stuck on one? Say **"hint for question 1"**.`,
   ].join("\n");
 }
 
 function practiceHint(l: Lesson, n: number): string {
-  const t = l.practice[Math.min(Math.max(n - 1, 0), l.practice.length - 1)];
-  return `**Hint for question ${n}:** ${t.hint}\n\nTry it now. If it still doesn't work, paste your code here and I'll check it with you.`;
+  const p = l.practice[Math.min(Math.max(n - 1, 0), l.practice.length - 1)];
+  return `${t`**Hint for question ${n}:**`} ${c(p.hint)}\n\n${t`Try it now. If it still doesn't work, paste your code here and I'll check it with you.`}`;
 }
 
 // ----------------------------------------------------------------- follow-ups & context
@@ -513,21 +525,19 @@ function historyTopic(messages: Turn[]): Topic | null {
   return null;
 }
 
-const OFF_TOPIC =
-  "I'm your Python tutor, so I stick to **Python and programming** — that's where I can really help. 🐍\n\nHere are some things you can ask me:\n- \"What is a variable?\"\n- \"How does a for loop work?\"\n- \"Why do I get NameError?\"\n- \"How do I reverse a string?\"\n- Paste your code and ask \"explain this\" or \"why doesn't this work?\"\n- \"Give me practice questions about lists\"";
+const OFF_TOPIC = () => t`I'm your Python tutor, so I stick to **Python and programming** — that's where I can really help. 🐍\n\nHere are some things you can ask me:\n- "What is a variable?"\n- "How does a for loop work?"\n- "Why do I get NameError?"\n- "How do I reverse a string?"\n- Paste your code and ask "explain this" or "why doesn't this work?"\n- "Give me practice questions about lists"`;
 
-const CAPABILITIES =
-  "I'm **PyBuddy**, your Python tutor. Here's how I can help:\n\n- **Explain any topic** — \"what is a dictionary?\", \"how does `range()` work?\"\n- **Go at your pace** — say \"I didn't understand\" or \"explain it simpler\" and I'll slow down; say \"another example\" or \"more\" to go deeper\n- **Read your errors** — paste the error message and I'll tell you what it means and how to fix it\n- **Read your code** — paste it and I'll explain it line by line, or say \"it doesn't work\" and I'll look for bugs\n- **How-to questions** — \"how do I sort a list?\", \"how do I read a file?\"\n- **Practice** — \"give me practice on loops\", and I'll give hints instead of answers\n\nWhat would you like to learn first?";
+const CAPABILITIES = () => t`I'm **PyBuddy**, your Python tutor. Here's how I can help:\n\n- **Explain any topic** — "what is a dictionary?", "how does \`range()\` work?"\n- **Go at your pace** — say "I didn't understand" or "explain it simpler" and I'll slow down; say "another example" or "more" to go deeper\n- **Read your errors** — paste the error message and I'll tell you what it means and how to fix it\n- **Read your code** — paste it and I'll explain it line by line, or say "it doesn't work" and I'll look for bugs\n- **How-to questions** — "how do I sort a list?", "how do I read a file?"\n- **Practice** — "give me practice on loops", and I'll give hints instead of answers\n\nWhat would you like to learn first?`;
 
 function styleReview(code: string): string[] {
   const tips: string[] = [];
-  if (/^\s*[a-z]\s*=/m.test(code)) tips.push("Use descriptive variable names (`total_price` instead of `t`) — your future self will thank you.");
-  if (/"\s*\+\s*str\(/.test(code)) tips.push("Joining text with `+ str(...)` works, but an f-string is cleaner: `f\"Total: {total}\"`.");
-  if (/for \w+ in range\(len\((\w+)\)\)/.test(code)) tips.push("`for i in range(len(items))` can usually be `for item in items` (or `enumerate(items)` if you need the index).");
-  if (/==\s*True|==\s*False/.test(code)) tips.push("You can write `if done:` instead of `if done == True:`.");
-  if (!/^\s*#/m.test(code) && code.split("\n").length > 8) tips.push("Add a short comment above tricky parts to explain *why* the code does something.");
-  if (/except\s*:/.test(code)) tips.push("Catch a specific error (`except ValueError:`) instead of a bare `except:` so real bugs aren't hidden.");
-  if (/open\(/.test(code) && !/with open/.test(code)) tips.push("Use `with open(...) as f:` so the file closes automatically.");
+  if (/^\s*[a-z]\s*=/m.test(code)) tips.push(t`Use descriptive variable names (\`total_price\` instead of \`t\`) — your future self will thank you.`);
+  if (/"\s*\+\s*str\(/.test(code)) tips.push(t`Joining text with \`+ str(...)\` works, but an f-string is cleaner: \`f"Total: {total}"\`.`);
+  if (/for \w+ in range\(len\((\w+)\)\)/.test(code)) tips.push(t`\`for i in range(len(items))\` can usually be \`for item in items\` (or \`enumerate(items)\` if you need the index).`);
+  if (/==\s*True|==\s*False/.test(code)) tips.push(t`You can write \`if done:\` instead of \`if done == True:\`.`);
+  if (!/^\s*#/m.test(code) && code.split("\n").length > 8) tips.push(t`Add a short comment above tricky parts to explain *why* the code does something.`);
+  if (/except\s*:/.test(code)) tips.push(t`Catch a specific error (\`except ValueError:\`) instead of a bare \`except:\` so real bugs aren't hidden.`);
+  if (/open\(/.test(code) && !/with open/.test(code)) tips.push(t`Use \`with open(...) as f:\` so the file closes automatically.`);
   return tips;
 }
 
@@ -547,18 +557,18 @@ function askQuestion(lessonId: string, title: string, i: number, score: number, 
   const q = pool[i];
   return [
     prefix,
-    `**Quiz: ${title}** — question ${i + 1} of ${pool.length}`,
+    t`**Quiz: ${c(title)}** — question ${i + 1} of ${pool.length}`,
     "",
-    q.q,
+    c(q.q),
     ...(q.code ? [fence(q.code)] : []),
     "",
-    ...q.options.map((o, j) => `- **${LETTERS[j]})** ${o}`),
+    ...q.options.map((o, j) => `- **${LETTERS[j]})** ${option(o, q as { type?: string })}`),
     "",
-    `Reply with **${LETTERS.slice(0, q.options.length).join(", ")}**. _(quiz ${lessonId} q${i + 1} score ${score})_`,
+    `${t`Reply with **${LETTERS.slice(0, q.options.length).join(", ")}**.`} _(quiz ${lessonId} q${i + 1} score ${score})_`,
   ].filter((x, k) => k > 0 || x).join("\n");
 }
 function startQuiz(lessonId: string, title: string): string {
-  return askQuestion(lessonId, title, 0, 0, `Let's see what you remember about **${title}**. No pressure — wrong answers are how you learn. 🙂\n`);
+  return askQuestion(lessonId, title, 0, 0, t`Let's see what you remember about **${c(title)}**. No pressure — wrong answers are how you learn. 🙂` + "\n");
 }
 /** If the last assistant turn asked a quiz question and the user replied with a letter, grade it. */
 function quizReply(messages: Turn[], raw: string): string | null {
@@ -577,16 +587,16 @@ function quizReply(messages: Turn[], raw: string): string | null {
   const right = pick === q.answer;
   const score = Number(sc) + (right ? 1 : 0);
   const feedback = right
-    ? `✅ **Correct!** ${q.explain}`
-    : `❌ **Not quite** — the answer is **${LETTERS[q.answer]}) ${q.options[q.answer]}**. ${q.explain}`;
+    ? `✅ ${t`**Correct!**`} ${c(q.explain)}`
+    : `❌ ${t`**Not quite** — the answer is **${LETTERS[q.answer]}) ${option(q.options[q.answer], q as { type?: string })}**.`} ${c(q.explain)}`;
   if (i + 1 < pool.length) return askQuestion(lessonId, hit.l.title, i + 1, score, feedback + "\n\n---\n");
   const pct = Math.round((score / pool.length) * 100);
-  const verdict = pct === 100 ? "Perfect score! 🏆" : pct >= 60 ? "Nice work! 👏" : "Good effort — let's review it together.";
+  const verdict = pct === 100 ? t`Perfect score! 🏆` : pct >= 60 ? t`Nice work! 👏` : t`Good effort — let's review it together.`;
   return [
     feedback, "", "---", "",
-    `**You got ${score} out of ${pool.length}** (${pct}%). ${verdict}`, "",
-    pct < 60 ? `Want me to explain **${hit.l.title}** again in a simpler way? Just say "explain it simpler".` : `Ready for the full module quiz? It's at \`/quizzes/${hit.m.id}\` and gives you XP. Or say "quiz me" again for another round.`,
-    "", `Lesson: \`/learn/${lessonId}\``,
+    `${t`**You got ${score} out of ${pool.length}** (${pct}%).`} ${verdict}`, "",
+    pct < 60 ? t`Want me to explain **${c(hit.l.title)}** again in a simpler way? Just say "explain it simpler".` : t`Ready for the full module quiz? It's at \`/quizzes/${hit.m.id}\` and gives you XP. Or say "quiz me" again for another round.`,
+    "", t`Lesson: \`/learn/${lessonId}\``,
   ].join("\n");
 }
 
@@ -595,23 +605,28 @@ export function localTutorAnswer(messages: Turn[], feature: AiFeature): string {
   const raw = messages[messages.length - 1].content.trim();
   const msg = extractCode(raw) || /\b[A-Z][A-Za-z]*(Error|Exception)\b/.test(raw) ? raw : correctTypos(raw);
   const lower = raw.toLowerCase();
-  const code = extractCode(raw);
+  // "It doesn't work" right after pasting code: use the code from the earlier message.
+  const wantsFix = feature === "debug" || /(not working|doesn'?t work|wrong|bug|fix|broken|error|why .*(not|wrong))/.test(lower);
+  const earlierCode = wantsFix && raw.length < 120
+    ? [...messages].slice(0, -1).reverse().filter((m) => m.role === "user").map((m) => extractCode(m.content)).find(Boolean) ?? null
+    : null;
+  const code = extractCode(raw) ?? earlierCode;
   const follow = followUpType(raw);
   const prev = messages.length > 1 ? historyTopic(messages) : null;
 
   if (/^(hi|hello|hey|salom|assalomu|privet|good (morning|evening|afternoon))\b/.test(lower) && msg.length < 40) {
-    return "Hi! 👋 I'm **PyBuddy**, your Python tutor.\n\nYou can ask me about any Python topic, paste an error message, or paste your code and I'll walk through it with you. If anything I say isn't clear, just tell me \"I didn't understand\" and I'll explain it another way.\n\nWhat are you learning right now?";
+    return t`Hi! 👋 I'm **PyBuddy**, your Python tutor.` + "\n\n" + t`You can ask me about any Python topic, paste an error message, or paste your code and I'll walk through it with you. If anything I say isn't clear, just tell me "I didn't understand" and I'll explain it another way.` + "\n\n" + t`What are you learning right now?`;
   }
-  if (/^(thanks|thank you|thx|rahmat|спасибо)\b/.test(lower) && msg.length < 40) return "You're welcome! 😊 Keep going — every bug you fix makes you a better programmer. Ask me anything else whenever you're ready.";
-  if (/(what can you do|how can you help|who are you|what are you|help me|^help\b)/.test(lower) && !code && msg.length < 60) return CAPABILITIES;
+  if (/^(thanks|thank you|thx|rahmat|спасибо)\b/.test(lower) && msg.length < 40) return t`You're welcome! 😊 Keep going — every bug you fix makes you a better programmer. Ask me anything else whenever you're ready.`;
+  if (/(what can you do|how can you help|who are you|what are you|help me|^help\b)/.test(lower) && !code && msg.length < 60) return CAPABILITIES();
 
   // 0. answering a quiz question, or starting a quiz
   const graded = quizReply(messages, raw);
   if (graded) return graded;
   if (/\b(quiz|test) me\b|\bquiz\b.*\b(on|about)\b|^quiz\b/.test(lower)) {
-    const t = (() => { const o = topicOf(msg.replace(/\b(quiz|test|me|on|about)\b/gi, " ")); return o ? docToLesson(o.doc) : null; })() ?? prev;
-    if (t) return startQuiz(t.lesson.id, t.lesson.title);
-    return "Sure! Which topic should I quiz you on? For example: \"quiz me on loops\", \"quiz me on strings\" or \"quiz me on functions\".";
+    const topic = (() => { const o = topicOf(msg.replace(/\b(quiz|test|me|on|about)\b/gi, " ")); return o ? docToLesson(o.doc) : null; })() ?? prev;
+    if (topic) return startQuiz(topic.lesson.id, topic.lesson.title);
+    return t`Sure! Which topic should I quiz you on? For example: "quiz me on loops", "quiz me on strings" or "quiz me on functions".`;
   }
 
   // 1. error messages
@@ -631,13 +646,13 @@ export function localTutorAnswer(messages: Turn[], feature: AiFeature): string {
     if (feature === "debug" || /(not working|doesn'?t work|wrong|bug|fix|broken|error|why .*(not|wrong))/.test(lower)) {
       const issues = findIssues(code);
       return issues.length
-        ? ["I went through your code carefully. Here's what looks wrong:", "", ...issues.map((x) => `- ${x}`), "", "Fix them **one at a time** and press **Run** after each fix — that way you'll know exactly which change helped.", "", "If there's still an error, paste the **full error message** (especially the last line) and I'll explain it."].join("\n")
-        : "I read your code line by line and couldn't spot an obvious mistake. 🔍\n\nTo find it together:\n1. Run it and paste the **exact error message** here, if there is one.\n2. If there's no error but the result is wrong, tell me what you **expected** and what you **got**.\n3. Add `print()` lines to see the values of your variables at each step — most bugs show up immediately that way.\n\nHere's what your code does, so you can compare it with what you intended:\n\n" + codeWalkthrough(code, 15);
+        ? [t`I went through your code carefully. Here's what looks wrong:`, "", ...issues.map((x) => `- ${x}`), "", t`Fix them **one at a time** and press **Run** after each fix — that way you'll know exactly which change helped.`, "", t`If there's still an error, paste the **full error message** (especially the last line) and I'll explain it.`].join("\n")
+        : t`I read your code line by line and couldn't spot an obvious mistake. 🔍` + "\n\n" + t`To find it together:` + "\n1. " + t`Run it and paste the **exact error message** here, if there is one.` + "\n2. " + t`If there's no error but the result is wrong, tell me what you **expected** and what you **got**.` + "\n3. " + t`Add \`print()\` lines to see the values of your variables at each step — most bugs show up immediately that way.` + "\n\n" + t`Here's what your code does, so you can compare it with what you intended:` + "\n\n" + codeWalkthrough(code, 15);
     }
     const out = explainCode(code);
     if (feature === "review") {
       const tips = styleReview(code);
-      return out + (tips.length ? "\n\n**Ways to make it even better:**\n" + tips.map((t) => `- ${t}`).join("\n") : "\n\n**Style:** this already looks clean and readable — nice work! ✨");
+      return out + (tips.length ? "\n\n" + t`**Ways to make it even better:**` + "\n" + tips.map((x) => `- ${x}`).join("\n") : "\n\n" + t`**Style:** this already looks clean and readable — nice work! ✨`);
     }
     return out;
   }
@@ -653,11 +668,11 @@ export function localTutorAnswer(messages: Turn[], feature: AiFeature): string {
       case "example": return exampleAnswer(l);
       case "why": return whyAnswer(l);
       case "practice": return lessonPractice(l);
-      case "mistakes": return `Here are the mistakes beginners make most often with **${l.title}**:\n\n${mistakeBlock(l, 3)}` + SUGGEST(l.title);
+      case "mistakes": return t`Here are the mistakes beginners make most often with **${c(l.title)}**:` + `\n\n${mistakeBlock(l, 3)}` + SUGGEST(l.title);
       case "hint": return practiceHint(l, 1);
     }
   }
-  if (follow === "simpler" && !prev) return "No worries! Tell me **which topic** you'd like me to explain more simply — for example \"variables\", \"for loops\" or \"functions\" — and I'll take it step by step.";
+  if (follow === "simpler" && !prev) return t`No worries! Tell me **which topic** you'd like me to explain more simply — for example "variables", "for loops" or "functions" — and I'll take it step by step.`;
 
   // 5. practice questions on a named topic
   if ((follow === "practice" || feature === "generate") && /(give|make|create|generate|some|more|\d|on|about)/.test(lower)) {
@@ -674,7 +689,7 @@ export function localTutorAnswer(messages: Turn[], feature: AiFeature): string {
       ?? REFERENCE.find((g) => g.keywords.some((k) => k.toLowerCase() === name));
     if (ref) {
       const lt = ref.lesson ? lessonById(ref.lesson) : null;
-      return ref.answer + (lt ? `\n\n**Learn more:** the lesson **${lt.l.title}** covers this with practice — \`/learn/${lt.l.id}\`` + SUGGEST(lt.l.title) : "");
+      return c(ref.answer) + (lt ? "\n\n" + t`**Learn more:** the lesson **${c(lt.l.title)}** covers this with practice — \`/learn/${lt.l.id}\`` + SUGGEST(lt.l.title) : "");
     }
   }
 
@@ -690,10 +705,10 @@ export function localTutorAnswer(messages: Turn[], feature: AiFeature): string {
     const near = search(msg, ["lesson"], 3, 1);
     if (pythonish) {
       return near.length
-        ? `I want to make sure I answer the right thing. 🤔 Did you mean one of these?\n\n${near.map((r) => `- **${r.d.title}** — ask me "explain ${r.d.title.toLowerCase().replace(/[?]/g, "")}"`).join("\n")}\n\nOr rephrase your question with the Python word you're curious about (for example "how does a while loop stop?").`
-        : `I'm not sure I understood that question. Could you rephrase it with the Python word you're asking about? For example: "what is a list", "how do I use input()", or paste your code and I'll take a look.`;
+        ? t`I want to make sure I answer the right thing. 🤔 Did you mean one of these?` + `\n\n${near.map((r) => `- **${c(r.d.title)}** — ${t`ask me "explain ${c(r.d.title).toLowerCase().replace(/[?]/g, "")}"`}`).join("\n")}\n\n` + t`Or rephrase your question with the Python word you're curious about (for example "how does a while loop stop?").`
+        : t`I'm not sure I understood that question. Could you rephrase it with the Python word you're asking about? For example: "what is a list", "how do I use input()", or paste your code and I'll take a look.`;
     }
-    return OFF_TOPIC;
+    return OFF_TOPIC();
   }
 
   // 8. best match — give the full, rich answer
@@ -701,20 +716,20 @@ export function localTutorAnswer(messages: Turn[], feature: AiFeature): string {
   if (best.glossary) {
     const lessonHit = search(msg, ["lesson"], 1)[0];
     const lt = lessonHit && lessonHit.s >= 5 ? docToLesson(lessonHit.d) : docToLesson(best);
-    if (!lt) return best.glossary.answer;
+    if (!lt) return c(best.glossary.answer);
     const l = lt.lesson;
     const analogy = analogyFor(l.id);
-    const out = [best.glossary.answer];
-    if (analogy && !best.id.startsWith("howto-")) out.push("", `💡 **Think of it like this:** ${analogy}`);
+    const out = [c(best.glossary.answer)];
+    if (analogy && !best.id.startsWith("howto-")) out.push("", `💡 ${t`**Think of it like this:**`} ${c(analogy)}`);
     const ex = l.examples.find((e) => !best.glossary!.answer.includes(e.code.split("\n")[0]));
-    if (ex) out.push("", `**Another example — ${ex.title}:**`, fence(ex.code), ...(ex.note ? [ex.note] : []));
-    if (l.mistakes.length) out.push("", "**Watch out for this common mistake:**", mistakeBlock(l, 1));
-    out.push("", "**Try it yourself:**", fence(l.tryIt));
-    out.push("", `${lessonLink(l)} · Module: ${lt.moduleTitle}`);
+    if (ex) out.push("", t`**Another example — ${c(ex.title)}:**`, fence(ex.code), ...(ex.note ? [c(ex.note)] : []));
+    if (l.mistakes.length) out.push("", t`**Watch out for this common mistake:**`, mistakeBlock(l, 1));
+    out.push("", t`**Try it yourself:**`, fence(l.tryIt));
+    out.push("", `${lessonLink(l)} · ${t`Module: ${c(lt.moduleTitle)}`}`);
     return out.join("\n") + SUGGEST(l.title);
   }
   if (best.kind === "error") return errorAnswer(best.title, null)!;
   const answer = lessonAnswer(best.lesson!, best.moduleTitle!);
-  const also = results.slice(1).filter((r) => r.d.lesson).map((r) => `**${r.d.title}** (\`/learn/${r.d.id}\`)`);
-  return answer + (also.length ? `\n\nRelated: ${also.join(", ")}` : "");
+  const also = results.slice(1).filter((r) => r.d.lesson).map((r) => `**${c(r.d.title)}** (\`/learn/${r.d.id}\`)`);
+  return answer + (also.length ? `\n\n${t`Related:`} ${also.join(", ")}` : "");
 }

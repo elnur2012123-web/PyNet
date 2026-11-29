@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { Locale } from "./locales";
 import { latinToCyrillic } from "./translit";
+import { pieces } from "./paragraphs";
 import { CONTENT } from "./content/index";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { machineTranslate, mtProvider } from "@/lib/server/mt";
@@ -15,10 +16,24 @@ for (const [en, uz, ru] of CONTENT) { if (uz) UZ.set(norm(en), uz); if (ru) RU.s
 function humanLookup(dict: Map<string, string>, text: string): string | undefined {
   const whole = dict.get(norm(text));
   if (whole) return whole;
-  const paras = norm(text).split(/\n\n/);
-  if (paras.length < 2) return undefined;
-  const out = paras.map((p) => dict.get(p));
-  return out.every(Boolean) ? out.join("\n\n") : undefined;
+  const parts = pieces(text);
+  if (parts.filter((p) => p.prose).length < 2 && parts.every((p) => p.prose || !p.text.includes("```"))) return undefined;
+  let ok = true;
+  const out = parts.map((p) => {
+    if (!p.prose) return p.text;
+    const hit = dict.get(norm(p.text));
+    if (!hit) ok = false;
+    const lead = /^\s*/.exec(p.text)![0], trail = /\s*$/.exec(p.text)![0];
+    return lead + (hit ?? "") + trail;
+  });
+  return ok ? out.join("") : undefined;
+}
+
+/** Human translation only (no database, no machine translation), or undefined. Synchronous. */
+export function humanText(locale: Locale, text: string): string | undefined {
+  if (locale === "en" || !text) return text;
+  const hit = humanLookup(locale === "ru" ? RU : UZ, text);
+  return hit && locale === "uz-Cyrl" ? latinToCyrillic(hit) : hit;
 }
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");

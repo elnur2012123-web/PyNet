@@ -6,12 +6,13 @@ import { error, readJson, sameOrigin } from "@/lib/server/http";
 import { AI_DAILY_LIMIT, AI_FEATURE_MIN_PLAN, planAtLeast, type AiFeature, type Plan } from "@/lib/plans";
 import { isSupabaseConfigured } from "@/lib/env";
 import { localTutorAnswer } from "@/lib/tutor/local";
-import { getLocale } from "@/i18n/server";
+import { withLocale } from "@/lib/tutor/i18n";
+import { understand } from "@/lib/tutor/understand";
+import { getLocale, getT } from "@/i18n/server";
 import type { Locale } from "@/i18n/locales";
-import { geminiStream, GeminiError } from "@/lib/server/gemini";
 
-/** Which AI answers: Claude if its key is set, otherwise Gemini, otherwise the free rule-based PyBuddy Lite. */
-const provider = () => (process.env.ANTHROPIC_API_KEY ? "claude" : process.env.GEMINI_API_KEY ? "gemini" : "lite");
+/** Which AI answers: Claude if its key is set, otherwise PyBuddy's own built-in engine (no API, no cost). */
+const provider = () => (process.env.ANTHROPIC_API_KEY ? "claude" : "lite");
 
 const LANGUAGE_RULE: Record<Locale, string> = {
   en: "Reply in simple English.",
@@ -109,14 +110,8 @@ export async function POST(req: Request) {
   const messages = validate(body?.messages);
   if (!messages) return error("Invalid conversation");
   const feature: AiFeature = body?.feature && body.feature in FEATURE_PROMPTS ? body.feature : "chat";
+  const tx = await getT();
 
-  // Free mode: no API key configured -> PyBuddy Lite (rule-based, no cost, no quota).
-  if (provider() === "lite") {
-    if (isSupabaseConfigured && !(await getUserContext())) return error("Please sign up or sign in to chat with PyBuddy.", 401, { signIn: true });
-    const burst = rateLimit(`lite:${clientIp(req)}`, 30, 60_000);
-    if (!burst.ok) return error(`You're sending messages very quickly. Try again in ${burst.retryAfter}s.`, 429);
-    return streamText(localTutorAnswer(messages, feature), { "X-AI-Mode": "lite" });
-  }
   const context = typeof body?.context === "string" ? body.context.slice(0, 500) : "";
 
   // --- who is asking, and are they allowed? ---------------------------------
@@ -127,23 +122,23 @@ export async function POST(req: Request) {
 
   if (isSupabaseConfigured) {
     const ctx = await getUserContext();
-    if (!ctx) return error("Please sign in to chat with PyBuddy.", 401, { signIn: true });
+    if (!ctx) return error(tx("Please sign in to chat with PyBuddy."), 401, { signIn: true });
     plan = ctx.plan;
     userId = ctx.user.id;
     if (!planAtLeast(plan, AI_FEATURE_MIN_PLAN[feature])) {
-      return error(`This PyBuddy feature is part of the ${AI_FEATURE_MIN_PLAN[feature]} plan.`, 403, { upgrade: true });
+      return error(tx("This PyBuddy feature is part of the {plan} plan.", { plan: AI_FEATURE_MIN_PLAN[feature] === "MAX" ? "Max" : "Pro" }), 403, { upgrade: true });
     }
     const burst = rateLimit(`ai:${userId}`, 8, 60_000);
-    if (!burst.ok) return error(`You're sending messages very quickly. Try again in ${burst.retryAfter}s.`, 429);
+    if (!burst.ok) return error(tx("You're sending messages very quickly. Try again in {s} seconds.", { s: burst.retryAfter }), 429);
     const admin = getAdminSupabase();
     if (!admin) return error("Server is missing SUPABASE_SERVICE_ROLE_KEY", 500);
     limit = AI_DAILY_LIMIT[plan];
     const { data, error: e } = await admin.rpc("consume_ai_quota", { p_user: userId, p_feature: feature, p_limit: limit });
-    if (e) return error("Could not check your AI allowance. Please try again.", 500);
+    if (e) return error(tx("Could not check your PyBuddy allowance. Please try again."), 500);
     if (!data?.allowed) {
       return error(
-        `You've used all ${limit} PyBuddy messages for today. Your allowance resets at 00:00 UTC.` +
-          (plan === "MAX" ? "" : " Upgrading gives you a bigger daily allowance."),
+        tx("You've used all {n} PyBuddy messages for today. They come back at 00:00 UTC.", { n: limit }) +
+          (plan === "MAX" ? "" : " " + tx("Pro gives you 100 a day, Max gives you 400.")),
         429,
         { limitReached: true, limit, plan },
       );
@@ -158,34 +153,19 @@ export async function POST(req: Request) {
     if (!burst.ok || !daily.ok) return error("Demo limit reached for now. Please try again later.", 429, { limitReached: true });
   }
 
-  const language = `${LANGUAGE_RULE[await getLocale()]} ${CODE_RULE}`;
+  const locale = await getLocale();
+
+  // --- PyBuddy's built-in engine: same daily allowance, answers in the reader's language
+  if (provider() === "lite") {
+    const turns = messages.map((m) => (m.role === "user" ? { ...m, content: understand(m.content) } : m));
+    const answer = withLocale(locale, () => localTutorAnswer(turns, feature));
+    return streamText(answer, { "X-AI-Mode": "lite", "X-AI-Remaining": String(remaining), "X-AI-Limit": String(limit) });
+  }
+
+  const language = `${LANGUAGE_RULE[locale]} ${CODE_RULE}`;
   const extra = [FEATURE_PROMPTS[feature], context ? `Current page: ${context}` : "", language].filter(Boolean).join("\n");
   const maxTokens = feature === "review" || feature === "generate" ? 8000 : 3000;
   const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-AI-Remaining": String(remaining), "X-AI-Limit": String(limit), "X-AI-Mode": provider() };
-
-  // --- call Gemini -----------------------------------------------------------
-  if (provider() === "gemini") {
-    const enc = new TextEncoder();
-    const stream = new ReadableStream<Uint8Array>({
-      async start(controller) {
-        try {
-          const res = await geminiStream({ system: `${SYSTEM_PROMPT}\n\n${extra}`, messages, maxTokens }, (t) => controller.enqueue(enc.encode(t)));
-          if (res.finish === "MAX_TOKENS") controller.enqueue(enc.encode("\n\n_(I stopped because the answer got long — ask me to continue!)_"));
-          else if (res.finish === "SAFETY" || res.finish === "PROHIBITED_CONTENT") controller.enqueue(enc.encode("\n\nSorry, I can't help with that one. Let's get back to Python — what would you like to learn?"));
-          if (userId) await getAdminSupabase()?.rpc("record_ai_tokens", { p_user: userId, p_feature: feature, p_tokens: res.tokens });
-        } catch (e) {
-          const status = e instanceof GeminiError ? e.status : 0;
-          const msg = status === 400 || status === 401 || status === 403 ? "PyBuddy's Gemini API key was rejected. The site owner needs to update GEMINI_API_KEY."
-            : status === 429 ? "PyBuddy is very busy right now. Please try again in a minute."
-            : "PyBuddy couldn't reach the AI service. Please try again in a moment.";
-          controller.enqueue(enc.encode(`\n\n[[error]] ${msg}`));
-        } finally {
-          controller.close();
-        }
-      },
-    });
-    return new Response(stream, { headers });
-  }
 
   // --- call Claude -----------------------------------------------------------
   const client = new Anthropic();

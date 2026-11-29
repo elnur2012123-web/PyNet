@@ -41,7 +41,7 @@ export function TutorChat({ compact = false, context, listen = false }: { compac
   const [mode, setMode] = useState<AiFeature>("chat");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: "warn" | "error" | "info"; text: string; cta?: "signin" | "upgrade" } | null>(null);
-  const [engine, setEngine] = useState<"claude" | "gemini" | "lite" | null>(null);
+  const [engine, setEngine] = useState<"claude" | "lite" | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -73,7 +73,7 @@ export function TutorChat({ compact = false, context, listen = false }: { compac
       setBusy(false);
       return;
     }
-    if (engine !== "lite" && !planAtLeast(p.plan, AI_FEATURE_MIN_PLAN[feature])) {
+    if (!planAtLeast(p.plan, AI_FEATURE_MIN_PLAN[feature])) {
       setNotice({ kind: "info", text: `${MODES.find((m) => m.id === feature)?.label} is part of the ${AI_FEATURE_MIN_PLAN[feature]} plan.`, cta: "upgrade" });
       return;
     }
@@ -92,7 +92,7 @@ export function TutorChat({ compact = false, context, listen = false }: { compac
         signal: ctrl.signal,
       });
       const mode = res.headers.get("X-AI-Mode");
-      if (mode === "lite" || mode === "gemini" || mode === "claude") setEngine(mode);
+      if (mode === "lite" || mode === "claude") setEngine(mode);
       if (!res.ok || !res.body) {
         const d = await res.json().catch(() => ({}));
         setMessages((m) => m.slice(0, -1));
@@ -144,13 +144,13 @@ export function TutorChat({ compact = false, context, listen = false }: { compac
     return () => window.removeEventListener(TUTOR_EVENT, handler);
   }, [listen, send]);
 
-  const aiLabel = engine === "lite" ? tx("Free · unlimited") : p.mode === "account" ? tx("{left} of {limit} messages left today", { left: Math.max(0, p.ai.limit - p.ai.used), limit: p.ai.limit }) : p.authConfigured ? tx("Sign in to chat") : tx("Demo mode");
+  const aiLabel = p.mode === "account" ? tx("{left} of {limit} messages left today", { left: Math.max(0, p.ai.limit - p.ai.used), limit: p.ai.limit }) : p.authConfigured ? tx("Sign in to chat") : tx("Demo mode");
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className={`flex flex-wrap items-center gap-1.5 border-b border-border ${compact ? "px-3 py-2" : "px-4 py-3"}`}>
         {MODES.map((m) => {
-          const locked = engine !== "lite" && !planAtLeast(p.plan, AI_FEATURE_MIN_PLAN[m.id]);
+          const locked = !planAtLeast(p.plan, AI_FEATURE_MIN_PLAN[m.id]);
           return (
             <button key={m.id} onClick={() => setMode(m.id)} title={tx(m.hint)}
               className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${mode === m.id ? "bg-accent text-white" : "text-muted hover:bg-elevated hover:text-fg"}`}>
