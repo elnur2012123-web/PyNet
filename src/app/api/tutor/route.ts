@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { localTutorAnswer } from "@/lib/tutor/local";
 import { withLocale } from "@/lib/tutor/i18n";
 import { understand } from "@/lib/tutor/understand";
+import { runningContestFor } from "@/lib/server/arena";
 import { getLocale, getT } from "@/i18n/server";
 import type { Locale } from "@/i18n/locales";
 
@@ -23,8 +24,11 @@ const LANGUAGE_RULE: Record<Locale, string> = {
 const CODE_RULE = "Only your explanations use that language. Every piece of code must be written fully in English: English variable names (fruits, total, name), English text inside strings (\"apple\", \"Hello\"), English comments, and English program output, error names (NameError) and keywords. Never transliterate or translate anything inside code blocks. If the learner writes in another language, still reply in the language above unless they ask you to switch.";
 
 /** Which tutor engine is active (used by the chat UI label). */
-export function GET() {
-  return Response.json({ mode: provider() }, { headers: { "Cache-Control": "no-store" } });
+export async function GET() {
+  // Contestants can't use PyBuddy while their round is running.
+  const ctx = isSupabaseConfigured ? await getUserContext() : null;
+  const contest = ctx ? await runningContestFor(ctx.user.id) : null;
+  return Response.json({ mode: provider(), contest }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** Stream a ready-made answer in small chunks so it feels like typing. */
@@ -125,6 +129,10 @@ export async function POST(req: Request) {
     if (!ctx) return error(tx("Please sign in to chat with PyBuddy."), 401, { signIn: true });
     plan = ctx.plan;
     userId = ctx.user.id;
+    const contest = await runningContestFor(userId);
+    if (contest) {
+      return error(tx("PyBuddy is turned off while you're taking part in a contest. It comes back when the round ends."), 403, { contest });
+    }
     if (!planAtLeast(plan, AI_FEATURE_MIN_PLAN[feature])) {
       return error(tx("This PyBuddy feature is part of the {plan} plan.", { plan: AI_FEATURE_MIN_PLAN[feature] === "MAX" ? "Max" : "Pro" }), 403, { upgrade: true });
     }

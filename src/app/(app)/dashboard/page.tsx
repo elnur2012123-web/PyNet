@@ -86,9 +86,6 @@ export default function Dashboard() {
         {p.mode === "account" && p.profile && !p.profile.onboarded && <Link href="/onboarding" className="btn-secondary btn-sm"><T k="Personalise my path" /></Link>}
       </div>
 
-      {p.mode === "account" && !p.emailConfirmed && (
-        <div className="rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm"><T k="Please verify your email address — check your inbox for the confirmation link." /></div>
-      )}
 
       {/* hero row */}
       <div className="grid gap-4 lg:grid-cols-3">

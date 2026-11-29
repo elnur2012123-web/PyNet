@@ -87,4 +87,7 @@ export const T9: [string, string, string][] = [
   ["Only staff see this list.", "Bu roʻyxatni faqat xodimlar koʻradi.", "Этот список видит только команда."],
   ["Nobody has registered yet.", "Hali hech kim roʻyxatdan oʻtmagan.", "Пока никто не зарегистрировался."],
   ["Staff preview. Submitting opens when the round starts.", "Xodimlar uchun oldindan koʻrish. Yechim yuborish raund boshlanganda ochiladi.", "Предпросмотр для команды. Отправка решений откроется, когда раунд начнётся."],
+  // PyBuddy during contests
+  ["PyBuddy is turned off while you're taking part in a contest. It comes back when the round ends.", "Musobaqada qatnashayotganingizda PyBuddy oʻchirib qoʻyiladi. Raund tugashi bilan u yana ishlaydi.", "Пока вы участвуете в соревновании, PyBuddy выключен. Он снова заработает, когда раунд закончится."],
+  ["ends at", "tugash vaqti", "закончится в"],
 ];

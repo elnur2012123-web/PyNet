@@ -42,12 +42,19 @@ export function TutorChat({ compact = false, context, listen = false }: { compac
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: "warn" | "error" | "info"; text: string; cta?: "signin" | "upgrade" } | null>(null);
   const [engine, setEngine] = useState<"claude" | "lite" | null>(null);
+  // Set while the user is taking part in a running contest: PyBuddy is off until it ends.
+  const [contestLock, setContestLock] = useState<{ id: number; title: string; endsAt: string } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    fetch("/api/tutor", { cache: "no-store" }).then((r) => r.json()).then((d) => setEngine(d.mode)).catch(() => {});
+    let alive = true;
+    const check = () => fetch("/api/tutor", { cache: "no-store" }).then((r) => r.json())
+      .then((d) => { if (alive) { setEngine(d.mode); setContestLock(d.contest ?? null); } }).catch(() => {});
+    check();
+    const t = setInterval(check, 60_000); // unlocks by itself when the round ends
+    return () => { alive = false; clearInterval(t); };
   }, []);
   useEffect(() => {
     try {
@@ -98,6 +105,7 @@ export function TutorChat({ compact = false, context, listen = false }: { compac
         setMessages((m) => m.slice(0, -1));
         if (d.configured === false) setNotice({ kind: "warn", text: d.error });
         else if (d.signIn) setNotice({ kind: "info", text: d.error, cta: "signin" });
+        else if (d.contest) setContestLock(d.contest);
         else if (d.limitReached || d.upgrade) setNotice({ kind: "info", text: d.error, cta: p.plan === "MAX" ? undefined : "upgrade" });
         else setNotice({ kind: "error", text: d.error ?? "Something went wrong. Please try again." });
         return;
@@ -198,7 +206,16 @@ export function TutorChat({ compact = false, context, listen = false }: { compac
         <div ref={endRef} />
       </div>
 
-      {notice && (
+      {contestLock && (
+        <div className="px-4 pb-2">
+          <Notice kind="info">
+            {tx("PyBuddy is turned off while you're taking part in a contest. It comes back when the round ends.")}{" "}
+            <Link href={`/contests/${contestLock.id}`} className="link font-medium">{contestLock.title}</Link>{" "}
+            · {tx("ends at")} {new Date(contestLock.endsAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
+          </Notice>
+        </div>
+      )}
+      {notice && !contestLock && (
         <div className="px-4 pb-2">
           <Notice kind={notice.kind}>
             {notice.text}{" "}
@@ -210,14 +227,14 @@ export function TutorChat({ compact = false, context, listen = false }: { compac
 
       <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t border-border p-3">
         <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface p-2 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
-          <textarea ref={taRef} value={input} onChange={(e) => setInput(e.target.value)} rows={compact ? 2 : 3}
+          <textarea ref={taRef} value={input} onChange={(e) => setInput(e.target.value)} rows={compact ? 2 : 3} disabled={Boolean(contestLock)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             placeholder={tx(MODES.find((m) => m.id === mode)?.hint ?? "") + " — " + tx("Shift+Enter for a new line")}
             className="max-h-48 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none" aria-label={tx("Message PyBuddy")} maxLength={12000} />
           {busy ? (
             <button type="button" onClick={() => abortRef.current?.abort()} className="btn-secondary h-9 w-9 !p-0" aria-label={tx("Stop")}><Square className="h-4 w-4" /></button>
           ) : (
-            <button type="submit" disabled={!input.trim()} className="btn-primary h-9 w-9 !p-0" aria-label={tx("Send")}><ArrowUp className="h-4 w-4" /></button>
+            <button type="submit" disabled={!input.trim() || Boolean(contestLock)} className="btn-primary h-9 w-9 !p-0" aria-label={tx("Send")}><ArrowUp className="h-4 w-4" /></button>
           )}
         </div>
         <p className="mt-1.5 px-1 text-[11px] text-muted">{engine === "lite" ? tx("PyBuddy answers from PyNest's lessons and covers Python topics only. Run the code to check it.") : tx("PyBuddy can make mistakes — run the code to check. Fair-use daily limits apply.")}</p>

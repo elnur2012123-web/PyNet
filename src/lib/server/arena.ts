@@ -93,3 +93,24 @@ export async function topRated(limit = 10) {
   const { data } = await sb.rpc("get_rating_list", { p_limit: limit });
   return (data ?? []) as { rank: number; username: string; country: string | null; rating: number; max_rating: number; contests: number }[];
 }
+
+/**
+ * The round this user is taking part in right now (registered, between start and end), if any.
+ * PyBuddy is switched off for them until it ends.
+ */
+export async function runningContestFor(userId: string): Promise<{ id: number; title: string; endsAt: string } | null> {
+  const admin = getAdminSupabase();
+  if (!admin) return null;
+  const { data } = await admin.from("contest_registrations")
+    .select("contest_id, contests!inner(id, title, starts_at, duration_minutes)")
+    .eq("user_id", userId)
+    .lte("contests.starts_at", new Date().toISOString())
+    .gte("contests.starts_at", new Date(Date.now() - 7 * 86400e3).toISOString());
+  const now = Date.now();
+  for (const r of (data ?? []) as unknown as { contests: { id: number; title: string; starts_at: string; duration_minutes: number } }[]) {
+    const c = r.contests;
+    const end = new Date(c.starts_at).getTime() + c.duration_minutes * 60_000;
+    if (new Date(c.starts_at).getTime() <= now && now < end) return { id: c.id, title: c.title, endsAt: new Date(end).toISOString() };
+  }
+  return null;
+}
