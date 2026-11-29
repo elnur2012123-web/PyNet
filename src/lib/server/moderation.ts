@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { getUserContext } from "@/lib/server/user";
 
@@ -8,7 +9,7 @@ export type StaffRole = string;
 export const ROLE_LABEL: Record<string, string> = { user: "User", admin: "Admin", co_founder: "Co-Founder", founder: "Founder" };
 
 /** The signed-in user if they are staff (role verified on the server). */
-export async function getStaff() {
+export const getStaff = cache(async () => {
   const ctx = await getUserContext();
   if (!ctx) return null;
   const admin = getAdminSupabase();
@@ -24,7 +25,7 @@ export async function getStaff() {
     ...ctx, admin, role: data.role as StaffRole, roleName: r?.name ?? data.role, rank: r?.rank ?? 0, username: data.username as string, permissions,
     can: (p: Permission) => permissions.includes(p),
   };
-}
+});
 
 /** "1h", "3d", "2w", "30m", "perm" -> end time (null = permanent). */
 export function parseDuration(token: string): Date | null | undefined {

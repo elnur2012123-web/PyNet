@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { getLocale, getT } from "@/i18n/server";
 import { translateTexts } from "@/i18n/content";
 import { T } from "@/components/i18n/T";
@@ -22,7 +23,7 @@ const len = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${Str
 export default async function ContestsPage() {
   const tx = await getT();
   if (!isSupabaseConfigured) return <EmptyState title={tx("Contests need accounts")} body={tx("Rounds and standings live in the database, so they appear once Supabase is configured.")} />;
-  await finalizeFinishedContests();
+  after(() => finalizeFinishedContests().catch(() => null));
   const rawContests = await listContests();
   const tr = await translateTexts(await getLocale(), rawContests.map((c) => c.title));
   const contests = rawContests.map((c) => ({ ...c, title: tr.get(c.title) ?? c.title }));

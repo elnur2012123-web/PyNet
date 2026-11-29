@@ -1,3 +1,5 @@
+import { revalidateTag } from "next/cache";
+import { PROBLEM_TEXT_TAG } from "@/i18n/content";
 import { getStaff } from "@/lib/server/moderation";
 import { error, json, readJson, sameOrigin } from "@/lib/server/http";
 
@@ -197,6 +199,7 @@ export async function POST(req: Request) {
       actor_id: user.id, action: editing ? "problem_edit" : "problem_create",
       details: `#${pid} ${title} [${[lang, ...keep].map((l) => LANG_NAMES[l]).join(", ")}]${editing && replaceTests ? `, ${tests.length} new tests` : ""}`,
     }).then(() => null, () => null);
+    revalidateTag(PROBLEM_TEXT_TAG); // readers see the new text right away
     return json({ id: pid, tests: replaceTests ? tests.length : null });
   }
 

@@ -1,4 +1,5 @@
 import { getT } from "@/i18n/server";
+import { getCurrentUser } from "@/lib/supabase/server";
 import { T } from "@/components/i18n/T";
 import { Tp } from "@/components/i18n/Tp";
 import type { Metadata } from "next";
@@ -48,7 +49,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   const unlocked = new Set(prof.achievements.map((a) => a.id));
   const { data: me } = await supabase.rpc("my_moderation");
   const myPerms: string[] = (Array.isArray(me) ? me[0] : me)?.permissions ?? [];
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: (await getCurrentUser())?.user ?? null };
   const canModerate = myPerms.includes("ban_users") && auth.user?.id !== prof.id;
   const [{ data: hist }, { data: act }, { data: solvedData }] = await Promise.all([
     supabase.rpc("get_rating_history", { p_username: prof.username }),

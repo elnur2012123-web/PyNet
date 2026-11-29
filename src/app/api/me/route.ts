@@ -33,7 +33,7 @@ export async function GET() {
   }
 
   return json({
-    user: { id: user.id, email: user.email, emailConfirmed: Boolean(user.email_confirmed_at) },
+    user: { id: user.id, email: user.email, emailConfirmed: Boolean(user.email_confirmed_at ?? (user.user_metadata as { email_verified?: boolean } | undefined)?.email_verified ?? true) },
     profile: profile.data,
     progress: progress.data,
     plan,

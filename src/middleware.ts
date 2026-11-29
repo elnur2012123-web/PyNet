@@ -6,5 +6,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|pyodide|pyodide-worker.mjs|api/billing/webhook|.*\\.(?:png|jpg|svg|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|pyodide|pyodide-worker.mjs|api/billing/webhook|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|js|mjs|css|map|woff2?|wasm|txt|json|zip|whl|data)$).*)"],
 };

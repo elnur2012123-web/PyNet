@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { getServerSupabase } from "@/lib/supabase/server";
+import { after } from "next/server";
+import { getCurrentUser, getServerSupabase } from "@/lib/supabase/server";
 import { finalizeFinishedContests, type ContestRow } from "@/lib/server/arena";
 import { localizeProblemTitles, translateTexts } from "@/i18n/content";
 import { getLocale } from "@/i18n/server";
@@ -12,11 +13,11 @@ export interface ContestProblem { letter: string; problem_id: number; title: str
 export const loadContest = cache(async (id: number) => {
   const sb = await getServerSupabase();
   if (!sb || !Number.isInteger(id)) return null;
-  await finalizeFinishedContests();
+  // Ratings of finished rounds are applied after the page is sent, so nobody waits for it.
+  after(() => finalizeFinishedContests().catch(() => null));
   const { data: c } = await sb.from("contests").select("id, title, description, starts_at, duration_minutes, rated, rating_applied, created_by, division").eq("id", id).maybeSingle();
   if (!c) return null;
-  const { data: auth } = await sb.auth.getUser();
-  const me = auth.user?.id ?? null;
+  const me = (await getCurrentUser())?.user.id ?? null;
   const [{ count }, reg, probs, stand, author, staff] = await Promise.all([
     sb.from("contest_registrations").select("user_id", { count: "exact", head: true }).eq("contest_id", id),
     me ? sb.from("contest_registrations").select("user_id").eq("contest_id", id).eq("user_id", me).maybeSingle() : Promise.resolve({ data: null }),

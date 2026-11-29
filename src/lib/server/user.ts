@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { getCurrentUser } from "@/lib/supabase/server";
+import { cache } from "react";
 import type { Plan } from "@/lib/plans";
 
 export interface SubscriptionRow {
@@ -34,7 +35,7 @@ export interface UserContext {
 }
 
 /** Authenticated user + their verified plan, read server-side under RLS. */
-export async function getUserContext(): Promise<UserContext | null> {
+export const getUserContext = cache(async (): Promise<UserContext | null> => {
   const auth = await getCurrentUser();
   if (!auth) return null;
   const { data } = await auth.supabase
@@ -44,4 +45,4 @@ export async function getUserContext(): Promise<UserContext | null> {
     .maybeSingle();
   const subscription = (data as SubscriptionRow | null) ?? null;
   return { ...auth, plan: effectivePlan(subscription), subscription };
-}
+});

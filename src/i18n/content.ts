@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { unstable_cache } from "next/cache";
 import type { Locale } from "./locales";
 import { latinToCyrillic } from "./translit";
 import { pieces } from "./paragraphs";
@@ -157,11 +158,18 @@ const TEXT_FIELDS = ["title", "statement", "input_spec", "output_spec", "notes"]
 interface ProblemLangs { lang: Locale; tr: Partial<Record<Locale, ProblemText>> }
 
 /** The language a problem was written in, plus the versions its author wrote in other languages. */
+/** Problem languages change only when staff edit a problem, so they're cached (cleared on edit). */
+export const PROBLEM_TEXT_TAG = "problem-text";
 async function loadProblemLangs(ids: number[], titlesOnly = false): Promise<Map<number, ProblemLangs>> {
+  const uniq = [...new Set(ids)].filter(Number.isInteger).sort((a, b) => a - b);
+  if (!uniq.length) return new Map();
+  const cached = unstable_cache(() => fetchProblemLangs(uniq, titlesOnly).then((m) => [...m.entries()]), ["problem-langs", titlesOnly ? "t" : "f", uniq.join(",")], { revalidate: 300, tags: [PROBLEM_TEXT_TAG] });
+  return new Map(await cached().catch(() => fetchProblemLangs(uniq, titlesOnly).then((m) => [...m.entries()])));
+}
+async function fetchProblemLangs(uniq: number[], titlesOnly: boolean): Promise<Map<number, ProblemLangs>> {
   const out = new Map<number, ProblemLangs>();
   const admin = getAdminSupabase();
-  const uniq = [...new Set(ids)].filter(Number.isInteger);
-  if (!admin || !uniq.length) return out;
+  if (!admin) return out;
   const [langs, trs] = await Promise.all([
     admin.from("problems").select("id, lang").in("id", uniq),
     admin.from("problem_translations").select(titlesOnly ? "problem_id, locale, title" : "problem_id, locale, title, statement, input_spec, output_spec, notes").in("problem_id", uniq),
