@@ -22,4 +22,5 @@ import { M15 } from "./m15";
 import { PROBLEMS } from "./problems";
 import { PROBLEMS2 } from "./problems2";
 import { TUTOR } from "./tutor";
-export const CONTENT: [string, string, string][] = [...CONTESTS, ...CUSTOM, ...ERRORS, ...EXERCISES, ...M01, ...M02, ...M03, ...M04, ...M05, ...M06, ...M07, ...M08, ...M09, ...M10, ...M11, ...M12, ...M13, ...M14, ...M15, ...PROBLEMS, ...PROBLEMS2, ...TUTOR];
+import { UPDATES } from "./updates";
+export const CONTENT: [string, string, string][] = [...CONTESTS, ...CUSTOM, ...ERRORS, ...EXERCISES, ...M01, ...M02, ...M03, ...M04, ...M05, ...M06, ...M07, ...M08, ...M09, ...M10, ...M11, ...M12, ...M13, ...M14, ...M15, ...PROBLEMS, ...PROBLEMS2, ...TUTOR, ...UPDATES];

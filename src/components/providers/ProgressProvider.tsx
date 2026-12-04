@@ -35,6 +35,7 @@ export interface Profile {
   daily_goal_minutes: number | null;
   is_public: boolean;
   show_stats: boolean;
+  dm_policy?: "everyone" | "friends" | "nobody";
   accent_theme: string;
   onboarded: boolean;
   created_at: string;

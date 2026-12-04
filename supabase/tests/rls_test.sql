@@ -1009,3 +1009,104 @@ delete from submissions where problem_id = 99018;
 delete from problems where id = 99018;
 delete from roles where id = 'coordinator_v';
 select 'STAFF SEE DQ TESTS PASSED' as result;
+
+-- direct messages (migration 0035)
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('a0000000-0000-0000-0000-00000000000a', 'dma@example.com', '{"username":"dm_ann"}'),
+  ('b0000000-0000-0000-0000-00000000000b', 'dmb@example.com', '{"username":"dm_ben"}'),
+  ('c0000000-0000-0000-0000-00000000000c', 'dmc@example.com', '{"username":"dm_cat"}');
+set role authenticated;
+-- ann writes to ben
+select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-00000000000a', false);
+do $$ declare v bigint; begin
+  v := public.send_message('b0000000-0000-0000-0000-00000000000b', '  hi ben  ');
+  if (select body from direct_messages where id = v) <> 'hi ben' then raise exception 'message not trimmed/stored'; end if;
+  begin perform public.send_message('a0000000-0000-0000-0000-00000000000a', 'me'); raise exception 'messaged self';
+  exception when others then if sqlerrm not like 'dm:self%' then raise; end if; end;
+  begin perform public.send_message('b0000000-0000-0000-0000-00000000000b', '   '); raise exception 'empty sent';
+  exception when others then if sqlerrm not like 'dm:empty%' then raise; end if; end;
+  begin insert into direct_messages (sender_id, recipient_id, body) values ('a0000000-0000-0000-0000-00000000000a', 'b0000000-0000-0000-0000-00000000000b', 'direct');
+        raise exception 'direct insert allowed';
+  exception when insufficient_privilege then null; end;
+end $$;
+-- cat can't read it; ben can, sees 1 unread, reads it
+select set_config('request.jwt.claim.sub', 'c0000000-0000-0000-0000-00000000000c', false);
+do $$ begin
+  if exists (select 1 from direct_messages) then raise exception 'outsider reads messages'; end if;
+  if exists (select 1 from get_thread('a0000000-0000-0000-0000-00000000000a')) then raise exception 'outsider reads thread'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', 'b0000000-0000-0000-0000-00000000000b', false);
+do $$ begin
+  if public.unread_message_count() <> 1 then raise exception 'unread count wrong'; end if;
+  if (select unread from get_conversations() where username = 'dm_ann') <> 1 then raise exception 'conversation unread wrong'; end if;
+  if (select count(*) from get_thread('a0000000-0000-0000-0000-00000000000a')) <> 1 then raise exception 'thread missing'; end if;
+  perform public.mark_thread_read('a0000000-0000-0000-0000-00000000000a');
+  if public.unread_message_count() <> 0 then raise exception 'mark read failed'; end if;
+  -- ben can't delete ann's message (only the sender unsends)
+  delete from direct_messages;
+end $$;
+select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-00000000000a', false);
+do $$ begin
+  if (select count(*) from direct_messages) <> 1 then raise exception 'receiver deleted sender message'; end if;
+end $$;
+-- ben reports it: staff see it in the log
+select set_config('request.jwt.claim.sub', 'b0000000-0000-0000-0000-00000000000b', false);
+select public.report_message((select id from direct_messages limit 1), 'rude');
+-- ben chooses "friends only": ann (not a friend) can't write; ben blocks cat
+update profiles set dm_policy = 'friends' where id = 'b0000000-0000-0000-0000-00000000000b';
+insert into user_blocks (blocker_id, blocked_id) values ('b0000000-0000-0000-0000-00000000000b', 'c0000000-0000-0000-0000-00000000000c');
+select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-00000000000a', false);
+do $$ begin
+  if public.dm_blocker('b0000000-0000-0000-0000-00000000000b') <> 'friends_only' then raise exception 'friends-only not enforced'; end if;
+  if exists (select 1 from user_blocks) then raise exception 'reads other people''s block lists'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', 'c0000000-0000-0000-0000-00000000000c', false);
+do $$ begin
+  -- blocked looks the same as "closed"
+  if public.dm_blocker('b0000000-0000-0000-0000-00000000000b') <> 'closed' then raise exception 'block not enforced / leaks'; end if;
+end $$;
+-- contestants in a running round can't send or receive; staff still can
+reset role;
+update profiles set dm_policy = 'everyone' where id = 'b0000000-0000-0000-0000-00000000000b';
+insert into contests (id, title, starts_at, duration_minutes) values (99035, 'DM round', now() - interval '10 minutes', 60);
+insert into contest_registrations (contest_id, user_id) values (99035, 'b0000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-00000000000a', false);
+do $$ begin
+  if public.dm_blocker('b0000000-0000-0000-0000-00000000000b') <> 'they_in_contest' then raise exception 'contestant can receive'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', 'b0000000-0000-0000-0000-00000000000b', false);
+do $$ begin
+  if public.dm_blocker('a0000000-0000-0000-0000-00000000000a') <> 'in_contest' then raise exception 'contestant can send'; end if;
+end $$;
+reset role;
+update profiles set role = 'admin' where id = 'c0000000-0000-0000-0000-00000000000c';
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'c0000000-0000-0000-0000-00000000000c', false);
+do $$ begin
+  -- staff: even blocked and during the round (warnings)
+  perform public.send_message('b0000000-0000-0000-0000-00000000000b', 'staff warning');
+  -- staff can't read other people's messages
+  if exists (select 1 from direct_messages where sender_id <> 'c0000000-0000-0000-0000-00000000000c' and recipient_id <> 'c0000000-0000-0000-0000-00000000000c') then raise exception 'staff read private messages'; end if;
+end $$;
+reset role;
+do $$ begin
+  if not exists (select 1 from moderation_log where action = 'message_report' and details like '%hi ben%') then raise exception 'report not logged'; end if;
+end $$;
+-- spam limit: 15 a minute
+update profiles set role = 'user' where id = 'c0000000-0000-0000-0000-00000000000c';
+delete from contest_registrations where contest_id = 99035;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'a0000000-0000-0000-0000-00000000000a', false);
+do $$ begin
+  for i in 1..14 loop perform public.send_message('b0000000-0000-0000-0000-00000000000b', 'm' || i); end loop;
+  begin perform public.send_message('b0000000-0000-0000-0000-00000000000b', 'too many'); raise exception 'no rate limit';
+  exception when others then if sqlerrm not like 'dm:slow_down%' then raise; end if; end;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+delete from contests where id = 99035;
+delete from auth.users where id in ('a0000000-0000-0000-0000-00000000000a', 'b0000000-0000-0000-0000-00000000000b', 'c0000000-0000-0000-0000-00000000000c');
+select 'DIRECT MESSAGE TESTS PASSED' as result;

@@ -13,6 +13,14 @@ export interface UpdateEntry {
 
 export const CODE_UPDATES: UpdateEntry[] = [
   {
+    id: "2026-12-04-messages",
+    date: "2026-12-04T12:00:00Z",
+    kind: "feature",
+    title: "Messages: write to anyone on PyNest",
+    body: "Press \"Message\" on someone's profile, or open Messages and type a username. In Settings you choose who can write to you: everyone, only friends or nobody. You can block people and report rude messages. Messages are paused for contestants while their round is running.",
+    link: "/messages",
+  },
+  {
     id: "2026-11-29-pybuddy-languages",
     date: "2026-11-29T12:00:00Z",
     kind: "feature",

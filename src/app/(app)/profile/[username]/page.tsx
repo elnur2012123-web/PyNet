@@ -18,7 +18,7 @@ import { formatXp } from "@/lib/xp";
 import { ModerateButtons } from "@/components/admin/ModerateButtons";
 import { BadgeChip, BadgeMedal } from "@/components/ui/AchievementBadge";
 import Link from "next/link";
-import { BarChart3, Star, Users } from "lucide-react";
+import { BarChart3, MessageCircle, Star, Users } from "lucide-react";
 import { RatingGraph, type RatingPoint } from "@/components/arena/RatingGraph";
 import { Heatmap } from "@/components/arena/Heatmap";
 import { rankFor } from "@/lib/arena/rank";
@@ -81,6 +81,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
             </div>
             {prof.banned && <p className="mt-2 inline-flex rounded-md bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger"><T k="Suspended" /></p>}
             {prof.bio && <p className="mt-2 max-w-xl text-fg/90">{prof.bio}</p>}
+            {auth.user && auth.user.id !== prof.id && <Link href={`/messages?to=${prof.username}`} className="btn-secondary btn-sm mt-3 inline-flex items-center gap-1.5"><MessageCircle className="h-4 w-4" /> <T k="Message" /></Link>}
             {canModerate && <div className="mt-3"><ModerateButtons username={prof.username} banned={prof.banned} /></div>}
             <p className="mt-2 flex items-center gap-1.5 text-xs text-muted"><CalendarDays className="h-3.5 w-3.5" /> <T k="Member since" />{" "}{new Date(prof.created_at).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</p>
           </div>

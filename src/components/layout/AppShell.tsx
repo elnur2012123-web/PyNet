@@ -7,13 +7,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Activity, AlertTriangle, Lightbulb, Award, BarChart3, CalendarDays, ListOrdered, Swords, ShieldCheck, BookOpen, Bot, Code2, Crown, Flame, LayoutDashboard, ListChecks, Menu, Play, Settings, Trophy, Users, X, Zap,
+  Activity, AlertTriangle, Lightbulb, Award, BarChart3, CalendarDays, ListOrdered, Swords, ShieldCheck, BookOpen, Bot, Code2, Crown, Flame, LayoutDashboard, ListChecks, Menu, MessageCircle, Play, Settings, Trophy, Users, X, Zap,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { GlobalSearch } from "./GlobalSearch";
 import { UserMenu } from "./UserMenu";
 import { UpdatesBell } from "@/components/updates/UpdatesBell";
+import { MessagesButton } from "@/components/messages/MessagesButton";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { FloatingTutor } from "@/components/tutor/FloatingTutor";
 import { SiteBanner } from "@/components/announcements/SiteBanner";
@@ -53,6 +54,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
       { href: "/achievements", label: "Achievements", icon: Award },
+      { href: "/messages", label: "Messages", icon: MessageCircle },
       { href: "/friends", label: "Friends", icon: Users },
     ],
   },
@@ -174,6 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
         <LanguageSwitcher />
+        <MessagesButton />
         <UpdatesBell />
         <ThemeToggle />
         <UserMenu />

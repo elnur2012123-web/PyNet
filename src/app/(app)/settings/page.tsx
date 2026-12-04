@@ -21,7 +21,7 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const sb = getBrowserSupabase();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [form, setForm] = useState({ username: "", display_name: "", bio: "", country: "", experience_level: "", learning_goal: "", daily_goal_minutes: 20, is_public: true, show_stats: true, accent_theme: "default" });
+  const [form, setForm] = useState({ username: "", display_name: "", bio: "", country: "", experience_level: "", learning_goal: "", daily_goal_minutes: 20, is_public: true, show_stats: true, dm_policy: "everyone", accent_theme: "default" });
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -32,7 +32,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const pr = p.profile;
     if (!pr) return;
-    setForm({ username: pr.username, display_name: pr.display_name ?? "", bio: pr.bio ?? "", country: pr.country ?? "", experience_level: pr.experience_level ?? "", learning_goal: pr.learning_goal ?? "", daily_goal_minutes: pr.daily_goal_minutes ?? 20, is_public: pr.is_public, show_stats: pr.show_stats, accent_theme: pr.accent_theme });
+    setForm({ username: pr.username, display_name: pr.display_name ?? "", bio: pr.bio ?? "", country: pr.country ?? "", experience_level: pr.experience_level ?? "", learning_goal: pr.learning_goal ?? "", daily_goal_minutes: pr.daily_goal_minutes ?? 20, is_public: pr.is_public, show_stats: pr.show_stats, dm_policy: pr.dm_policy ?? "everyone", accent_theme: pr.accent_theme });
   }, [p.profile]);
 
   const appearance = (
@@ -65,6 +65,7 @@ export default function SettingsPage() {
       experience_level: form.experience_level || null, learning_goal: form.learning_goal || null, daily_goal_minutes: form.daily_goal_minutes,
       is_public: form.is_public, show_stats: form.show_stats,
     };
+    if (form.dm_policy !== (p.profile.dm_policy ?? "everyone")) update.dm_policy = form.dm_policy;
     if (form.accent_theme !== p.profile.accent_theme) update.accent_theme = form.accent_theme;
     const { error } = await sb.from("profiles").update(update).eq("id", p.profile.id);
     setSaving(false);
@@ -127,6 +128,13 @@ export default function SettingsPage() {
         <h3 className="mt-6 text-sm font-semibold"><T k="Privacy" /></h3>
         <label className="mt-3 flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5" checked={form.is_public} onChange={(e) => setForm((s) => ({ ...s, is_public: e.target.checked }))} /><span><span className="font-medium"><T k="Public profile" /></span><br /><span className="text-muted"><T k="Others can find you, view your profile and see you on leaderboards." /></span></span></label>
         <label className="mt-3 flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5" checked={form.show_stats} onChange={(e) => setForm((s) => ({ ...s, show_stats: e.target.checked }))} /><span><span className="font-medium"><T k="Show learning statistics" /></span><br /><span className="text-muted"><T k="XP, lessons, streak and leaderboard rank. Your email is never shown." /></span></span></label>
+
+        <div className="mt-4 max-w-sm"><label className="label" htmlFor="s-dm"><T k="Who can message me" /></label>
+          <select id="s-dm" className="input" value={form.dm_policy} onChange={f("dm_policy")}>
+            <option value="everyone">{tx("Everyone")}</option><option value="friends">{tx("Only friends")}</option><option value="nobody">{tx("Nobody")}</option>
+          </select>
+          <p className="mt-1 text-xs text-muted"><T k="Staff can always message you about your account or a contest." /></p>
+        </div>
 
         <h3 className="mt-6 flex items-center gap-2 text-sm font-semibold"><T k="Profile accent" />{" "}<Crown className="h-3.5 w-3.5 text-accent2" /></h3>
         <div className="mt-3 flex flex-wrap gap-2">
