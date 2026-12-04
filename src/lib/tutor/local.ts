@@ -7,6 +7,7 @@ import type { Lesson } from "@/content/types";
 import type { AiFeature } from "@/lib/plans";
 import { GLOSSARY, type GlossaryEntry } from "./glossary";
 import { HOWTOS } from "./howtos";
+import { HOWTOS3_CONCEPTS } from "./howtos3";
 import { REFERENCE } from "./reference";
 import { EXTRA_ERRORS } from "./reference/errors-extra";
 import { analogyFor } from "./analogies";
@@ -99,7 +100,7 @@ const PY_VOCAB = new Set<string>([
   ...REFERENCE.flatMap((g) => g.keywords.flatMap((k) => k.toLowerCase().split(/\s+/))),
   // single, distinctive words from the how-to answers ("factorial", "palindrome", "fizzbuzz")
   ...HOWTOS.flatMap((g) => g.keywords.filter((k) => !/\s/.test(k)).map((k) => k.toLowerCase())),
-  ..."timer calculator game games password average vowels prime".split(" "),
+  ..."timer calculator game games password average vowels prime rock scissors dice pyramid caesar anagram palindrome matrix stack queue leap fizzbuzz fibonacci factorial".split(" "),
 ]);
 
 const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
@@ -732,7 +733,7 @@ export function localTutorAnswer(messages: Turn[], feature: AiFeature): string {
     const l = lt.lesson;
     const analogy = analogyFor(l.id);
     const out = [c(best.glossary.answer)];
-    if (analogy && !best.id.startsWith("howto-")) out.push("", `💡 ${t`**Think of it like this:**`} ${c(analogy)}`);
+    if (analogy && !best.id.startsWith("howto-") && !HOWTOS3_CONCEPTS.has(best.id)) out.push("", `💡 ${t`**Think of it like this:**`} ${c(analogy)}`);
     const ex = l.examples.find((e) => !best.glossary!.answer.includes(e.code.split("\n")[0]));
     if (ex) out.push("", t`**Another example — ${c(ex.title)}:**`, fence(ex.code), ...(ex.note ? [c(ex.note)] : []));
     if (l.mistakes.length) out.push("", t`**Watch out for this common mistake:**`, mistakeBlock(l, 1));

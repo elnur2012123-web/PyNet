@@ -1,5 +1,6 @@
 import type { GlossaryEntry } from "./glossary";
 import { HOWTOS2 } from "./howtos2";
+import { HOWTOS3 } from "./howtos3";
 
 const py = (s: string) => "```python\n" + s.trim() + "\n```";
 const h = (id: string, title: string, keywords: string[], code: string, explain: string, lesson?: string): GlossaryEntry =>
@@ -39,4 +40,4 @@ const HOWTOS1: GlossaryEntry[] = [
   h("install-python", "How to install Python", ["install python", "download python", "setup python"], "# 1. Go to python.org/downloads\n# 2. Download Python 3 and run the installer\n# 3. On Windows, tick \"Add python.exe to PATH\"\n# 4. Check it works in a terminal:\n#    python --version", "No install is needed to learn on PyNest — the editor runs Python in your browser. Install it when you want to build projects on your own computer.", "m1-setup"),
 ];
 
-export const HOWTOS: GlossaryEntry[] = [...HOWTOS1, ...HOWTOS2];
+export const HOWTOS: GlossaryEntry[] = [...HOWTOS1, ...HOWTOS2, ...HOWTOS3];

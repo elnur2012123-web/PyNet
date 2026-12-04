@@ -12,7 +12,7 @@ const py = (s: string) => "```python\n" + s.trim() + "\n```";
 export const GLOSSARY: GlossaryEntry[] = [
   { id: "variable", title: "Variable", keywords: ["variable", "variables", "store", "box"], lesson: "m2-variables",
     answer: `Imagine a **variable** as a labelled box where you store information.\n\n${py('name = "Alex"\nage = 15\nprint(name, age)')}\n\n\`name = "Alex"\` creates a box called \`name\` and puts the text \`Alex\` inside. The \`=\` sign means **"store this value"**, not "equals". You can replace what's inside any time: \`age = 16\`.` },
-  { id: "percent", title: "% (modulus)", keywords: ["%", "modulus", "modulo", "remainder", "mod"], lesson: "m3-modulus-power",
+  { id: "percent", title: "% (modulus)", keywords: ["%", "modulus", "modulo", "modulo operator", "modulus operator", "remainder", "mod"], lesson: "m3-modulus-power",
     answer: `The **\`%\`** symbol gives the **remainder** after dividing.\n\n${py("print(17 % 5)   # 2, because 17 = 5*3 + 2\nprint(10 % 2)   # 0 -> 10 is even\nprint(7 % 2)    # 1 -> 7 is odd")}\n\nThe most common use: \`n % 2 == 0\` checks if a number is **even**. (Inside strings, like \`"%d"\`, it's an old formatting style — use f-strings instead.)` },
   { id: "floordiv", title: "// (floor division)", keywords: ["//", "floor", "integer division"], lesson: "m3-division",
     answer: `**\`//\`** divides and throws away the decimal part (rounds down).\n\n${py("print(7 / 2)    # 3.5  normal division (always a float)\nprint(7 // 2)   # 3    floor division")}\n\nUse it for "how many **full** groups": \`125 // 60\` → 2 full hours.` },

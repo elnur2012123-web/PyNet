@@ -3659,5 +3659,1480 @@ export const TUTOR: [string, string, string][] = [
   "Go in order: Module 1 (your first programs) → Module 2 (variables) → Module 3 (math) and so on. Do one lesson a day, type the examples yourself, and ask me whenever something is unclear. Open it at `/learn/m1-what-is-programming`.",
   "Tartib bilan boring: 1-modul (birinchi dasturlaringiz) → 2-modul (oʻzgaruvchilar) → 3-modul (matematika) va hokazo. Kuniga bitta dars qiling, misollarni oʻzingiz yozing va biror narsa tushunarsiz boʻlsa, mendan soʻrang. Uni `/learn/m1-what-is-programming` da oching.",
   "Идите по порядку: модуль 1 (первые программы) → модуль 2 (переменные) → модуль 3 (математика) и так далее. Проходите по уроку в день, набирайте примеры сами и спрашивайте меня, если что-то непонятно. Откройте его по адресу `/learn/m1-what-is-programming`."
+ ],
+ [
+  "How to find the GCD and LCM",
+  "EKUB va EKUKni qanday topish mumkin",
+  "Как найти НОД и НОК"
+ ],
+ [
+  "**How to find the GCD and LCM**",
+  "**EKUB va EKUKni qanday topish mumkin**",
+  "**Как найти НОД и НОК**"
+ ],
+ [
+  "`math.gcd()` gives the greatest common divisor. The least common multiple is `a * b // gcd`.",
+  "`math.gcd()` eng katta umumiy boʻluvchini (EKUB) beradi. Eng kichik umumiy karrali (EKUK) esa `a * b // gcd` ga teng.",
+  "`math.gcd()` даёт наибольший общий делитель (НОД). Наименьшее общее кратное (НОК) равно `a * b // gcd`."
+ ],
+ [
+  "How to do a binary search",
+  "Ikkilik qidiruvni qanday qilish mumkin",
+  "Как сделать бинарный поиск"
+ ],
+ [
+  "**How to do a binary search**",
+  "**Ikkilik qidiruvni qanday qilish mumkin**",
+  "**Как сделать бинарный поиск**"
+ ],
+ [
+  "Binary search only works on a **sorted** list. Each step looks at the middle and throws away the half that can't contain the target, so even a million items need only about 20 steps.",
+  "Ikkilik qidiruv faqat **saralangan** roʻyxatda ishlaydi. Har bir qadamda oʻrtadagi elementga qaraladi va qidirilayotgan son boʻlishi mumkin boʻlmagan yarmi tashlab yuboriladi, shuning uchun hatto million element uchun ham taxminan 20 qadam yetadi.",
+  "Бинарный поиск работает только на **отсортированном** списке. На каждом шаге он смотрит на середину и отбрасывает половину, где искомого быть не может, поэтому даже для миллиона элементов хватает примерно 20 шагов."
+ ],
+ [
+  "How to sort with bubble sort",
+  "Pufakchali saralash qanday yoziladi",
+  "Как написать сортировку пузырьком"
+ ],
+ [
+  "**How to sort with bubble sort**",
+  "**Pufakchali saralash qanday yoziladi**",
+  "**Как написать сортировку пузырьком**"
+ ],
+ [
+  "Bubble sort swaps neighbours that are in the wrong order; after each pass the biggest one has \"bubbled\" to the end. It's great for learning; in real code use `sorted()`.",
+  "Pufakchali saralash notoʻgʻri tartibda turgan qoʻshni elementlarning oʻrnini almashtiradi; har bir oʻtishdan keyin eng kattasi oxiriga «suzib chiqadi». Oʻrganish uchun juda yaxshi; haqiqiy kodda `sorted()` dan foydalaning.",
+  "Сортировка пузырьком меняет местами соседей, стоящих в неправильном порядке; после каждого прохода самый большой элемент «всплывает» в конец. Отлично подходит для обучения; в настоящем коде используйте `sorted()`."
+ ],
+ [
+  "How to check if two words are anagrams",
+  "Ikki soʻz anagramma ekanini qanday tekshirish mumkin",
+  "Как проверить, являются ли два слова анаграммами"
+ ],
+ [
+  "**How to check if two words are anagrams**",
+  "**Ikki soʻz anagramma ekanini qanday tekshirish mumkin**",
+  "**Как проверить, являются ли два слова анаграммами**"
+ ],
+ [
+  "Anagrams use exactly the same letters. Sorting both words puts the letters in order, so equal results mean anagrams. Use `.lower()` first if capitals may differ.",
+  "Anagrammalar aynan bir xil harflardan tuzilgan. Ikkala soʻzni saralash harflarni tartibga soladi, natijalar teng boʻlsa — anagramma. Bosh harflar farq qilishi mumkin boʻlsa, avval `.lower()` dan foydalaning.",
+  "Анаграммы состоят из точно таких же букв. Сортировка обоих слов упорядочивает буквы, поэтому равные результаты означают анаграммы. Если заглавные буквы могут отличаться, сначала примените `.lower()`."
+ ],
+ [
+  "How to check for a leap year",
+  "Kabisa yilini qanday tekshirish mumkin",
+  "Как проверить високосный год"
+ ],
+ [
+  "**How to check for a leap year**",
+  "**Kabisa yilini qanday tekshirish mumkin**",
+  "**Как проверить високосный год**"
+ ],
+ [
+  "A year is a leap year if it divides by 4, except years that divide by 100 — unless they also divide by 400 (so 2000 was, 1900 wasn't).",
+  "Yil 4 ga boʻlinsa, kabisa yili hisoblanadi, lekin 100 ga boʻlinadigan yillar bundan mustasno — agar ular 400 ga ham boʻlinmasa (shuning uchun 2000-yil kabisa boʻlgan, 1900-yil esa boʻlmagan).",
+  "Год високосный, если делится на 4, кроме годов, которые делятся на 100, — если только они не делятся ещё и на 400 (поэтому 2000 год был високосным, а 1900 — нет)."
+ ],
+ [
+  "How to convert Celsius and Fahrenheit",
+  "Selsiy va Farengeytni qanday oʻzaro aylantirish mumkin",
+  "Как переводить градусы Цельсия в Фаренгейты и обратно"
+ ],
+ [
+  "**How to convert Celsius and Fahrenheit**",
+  "**Selsiy va Farengeytni qanday oʻzaro aylantirish mumkin**",
+  "**Как переводить градусы Цельсия в Фаренгейты и обратно**"
+ ],
+ [
+  "F = C × 9/5 + 32, and back: C = (F − 32) × 5/9.",
+  "F = C × 9/5 + 32, teskarisi esa: C = (F − 32) × 5/9.",
+  "F = C × 9/5 + 32, и обратно: C = (F − 32) × 5/9."
+ ],
+ [
+  "How to make a BMI calculator",
+  "TMI kalkulyatorini qanday yasash mumkin",
+  "Как сделать калькулятор ИМТ"
+ ],
+ [
+  "**How to make a BMI calculator**",
+  "**TMI kalkulyatorini qanday yasash mumkin**",
+  "**Как сделать калькулятор ИМТ**"
+ ],
+ [
+  "BMI is weight divided by height squared. `:.1f` shows one decimal.",
+  "TMI (tana massasi indeksi) — vaznning boʻy kvadratiga boʻlinmasi. `:.1f` verguldan keyin bitta raqam koʻrsatadi.",
+  "ИМТ (индекс массы тела) — это вес, делённый на квадрат роста. `:.1f` показывает один знак после запятой."
+ ],
+ [
+  "How to turn a score into a grade",
+  "Ballni bahoga qanday aylantirish mumkin",
+  "Как превратить баллы в оценку"
+ ],
+ [
+  "**How to turn a score into a grade**",
+  "**Ballni bahoga qanday aylantirish mumkin**",
+  "**Как превратить баллы в оценку**"
+ ],
+ [
+  "Check from the highest grade down: Python stops at the first condition that is True, so the order matters.",
+  "Eng yuqori bahodan pastga qarab tekshiring: Python True boʻlgan birinchi shartda toʻxtaydi, shuning uchun tartib muhim.",
+  "Проверяйте от самой высокой оценки вниз: Python останавливается на первом истинном условии, поэтому порядок важен."
+ ],
+ [
+  "How to check an Armstrong number",
+  "Armstrong sonini qanday tekshirish mumkin",
+  "Как проверить число Армстронга"
+ ],
+ [
+  "**How to check an Armstrong number**",
+  "**Armstrong sonini qanday tekshirish mumkin**",
+  "**Как проверить число Армстронга**"
+ ],
+ [
+  "An Armstrong number equals the sum of its digits, each raised to the number of digits: 1³ + 5³ + 3³ = 153.",
+  "Armstrong soni raqamlari yigʻindisiga teng, bunda har bir raqam raqamlar soni darajasiga koʻtariladi: 1³ + 5³ + 3³ = 153.",
+  "Число Армстронга равно сумме своих цифр, каждая из которых возведена в степень, равную количеству цифр: 1³ + 5³ + 3³ = 153."
+ ],
+ [
+  "How to check a perfect number",
+  "Mukammal sonni qanday tekshirish mumkin",
+  "Как проверить совершенное число"
+ ],
+ [
+  "**How to check a perfect number**",
+  "**Mukammal sonni qanday tekshirish mumkin**",
+  "**Как проверить совершенное число**"
+ ],
+ [
+  "A perfect number equals the sum of its divisors (not counting itself). `n % d == 0` finds the divisors.",
+  "Mukammal son oʻz boʻluvchilari yigʻindisiga teng (oʻzini hisobga olmaganda). Boʻluvchilarni `n % d == 0` topadi.",
+  "Совершенное число равно сумме своих делителей (не считая самого числа). `n % d == 0` находит делители."
+ ],
+ [
+  "How to print a triangle of stars",
+  "Yulduzchalardan uchburchakni qanday chiqarish mumkin",
+  "Как вывести треугольник из звёздочек"
+ ],
+ [
+  "**How to print a triangle of stars**",
+  "**Yulduzchalardan uchburchakni qanday chiqarish mumkin**",
+  "**Как вывести треугольник из звёздочек**"
+ ],
+ [
+  "Multiplying a string repeats it: `\"*\" * 3` is `***`. Row i has i stars.",
+  "Satrni songa koʻpaytirish uni takrorlaydi: `\"*\" * 3` — bu `***`. i-qatorda i ta yulduzcha boʻladi.",
+  "Умножение строки на число повторяет её: `\"*\" * 3` — это `***`. В строке i — i звёздочек."
+ ],
+ [
+  "How to print a pyramid",
+  "Piramidani qanday chiqarish mumkin",
+  "Как вывести пирамиду"
+ ],
+ [
+  "**How to print a pyramid**",
+  "**Piramidani qanday chiqarish mumkin**",
+  "**Как вывести пирамиду**"
+ ],
+ [
+  "Each row has `n - i` spaces in front and `2i - 1` stars, which centres the pyramid.",
+  "Har bir qatorning boshida `n - i` ta boʻsh joy va `2i - 1` ta yulduzcha boʻladi, bu piramidani oʻrtaga joylashtiradi.",
+  "В каждой строке впереди `n - i` пробелов и `2i - 1` звёздочек — так пирамида оказывается по центру."
+ ],
+ [
+  "How to add up the numbers from 1 to n",
+  "1 dan n gacha boʻlgan sonlarni qanday qoʻshish mumkin",
+  "Как сложить числа от 1 до n"
+ ],
+ [
+  "**How to add up the numbers from 1 to n**",
+  "**1 dan n gacha boʻlgan sonlarni qanday qoʻshish mumkin**",
+  "**Как сложить числа от 1 до n**"
+ ],
+ [
+  "`sum(range(1, n + 1))` adds them one by one; the formula `n(n+1)/2` gives the same answer instantly even for huge n.",
+  "`sum(range(1, n + 1))` ularni birma-bir qoʻshadi; `n(n+1)/2` formulasi esa hatto juda katta n uchun ham xuddi shu javobni darhol beradi.",
+  "`sum(range(1, n + 1))` складывает их по одному; формула `n(n+1)/2` даёт тот же ответ мгновенно даже для огромного n."
+ ],
+ [
+  "How to count the digits of a number",
+  "Sonning raqamlarini qanday sanash mumkin",
+  "Как посчитать цифры числа"
+ ],
+ [
+  "**How to count the digits of a number**",
+  "**Sonning raqamlarini qanday sanash mumkin**",
+  "**Как посчитать цифры числа**"
+ ],
+ [
+  "Turn the number into text and count the characters; `abs()` ignores a minus sign.",
+  "Sonni matnga aylantiring va belgilarni sanang; `abs()` minus belgisini hisobga olmaydi.",
+  "Превратите число в текст и посчитайте символы; `abs()` убирает знак минуса."
+ ],
+ [
+  "How to find the biggest of three numbers",
+  "Uchta sonning eng kattasini qanday topish mumkin",
+  "Как найти наибольшее из трёх чисел"
+ ],
+ [
+  "**How to find the biggest of three numbers**",
+  "**Uchta sonning eng kattasini qanday topish mumkin**",
+  "**Как найти наибольшее из трёх чисел**"
+ ],
+ [
+  "`max()` takes any number of values. Writing it with `if/elif` is a good exercise, but `max` is the Python way.",
+  "`max()` istalgan miqdordagi qiymatni qabul qiladi. Buni `if/elif` bilan yozish yaxshi mashq, lekin Python’da odatda `max` ishlatiladi.",
+  "`max()` принимает любое количество значений. Написать это через `if/elif` — хорошее упражнение, но в Python принято использовать `max`."
+ ],
+ [
+  "How to make rock-paper-scissors",
+  "Tosh-qaychi-qogʻoz oʻyinini qanday yasash mumkin",
+  "Как сделать игру «камень, ножницы, бумага»"
+ ],
+ [
+  "**How to make rock-paper-scissors**",
+  "**Tosh-qaychi-qogʻoz oʻyinini qanday yasash mumkin**",
+  "**Как сделать игру «камень, ножницы, бумага»**"
+ ],
+ [
+  "A dictionary saying what each option beats keeps the rules in one place instead of nine `if`s. Module 15 has the full project.",
+  "Har bir variant nimani yengishini koʻrsatuvchi lugʻat toʻqqizta `if` oʻrniga qoidalarni bir joyda saqlaydi. 15-modulda toʻliq loyiha bor.",
+  "Словарь, в котором указано, что побеждает каждый вариант, хранит правила в одном месте вместо девяти `if`. В модуле 15 есть полный проект."
+ ],
+ [
+  "How to make a guessing game with tries",
+  "Urinishlar soni bilan son topish oʻyinini qanday yasash mumkin",
+  "Как сделать игру «угадай число» с подсчётом попыток"
+ ],
+ [
+  "**How to make a guessing game with tries**",
+  "**Urinishlar soni bilan son topish oʻyinini qanday yasash mumkin**",
+  "**Как сделать игру «угадай число» с подсчётом попыток**"
+ ],
+ [
+  "`while True` keeps asking; a counter remembers the number of tries and `break` ends the game when the guess is right.",
+  "`while True` soʻrashda davom etadi; hisoblagich urinishlar sonini eslab qoladi, taxmin toʻgʻri boʻlganda esa `break` oʻyinni tugatadi.",
+  "`while True` продолжает спрашивать; счётчик запоминает количество попыток, а `break` завершает игру, когда число угадано."
+ ],
+ [
+  "How to make a Caesar cipher",
+  "Sezar shifrini qanday yasash mumkin",
+  "Как сделать шифр Цезаря"
+ ],
+ [
+  "**How to make a Caesar cipher**",
+  "**Sezar shifrini qanday yasash mumkin**",
+  "**Как сделать шифр Цезаря**"
+ ],
+ [
+  "`ord()` turns a letter into a number, we shift it, `% 26` wraps from z back to a, and `chr()` turns it back into a letter. Use a negative shift to decode.",
+  "`ord()` harfni songa aylantiradi, biz uni suramiz, `% 26` z dan yana a ga qaytaradi, `chr()` esa uni qaytadan harfga aylantiradi. Shifrni ochish uchun manfiy siljishdan foydalaning.",
+  "`ord()` превращает букву в число, мы его сдвигаем, `% 26` возвращает от z обратно к a, а `chr()` снова превращает число в букву. Для расшифровки используйте отрицательный сдвиг."
+ ],
+ [
+  "How to find two numbers that add up to a target",
+  "Yigʻindisi berilgan songa teng ikki sonni qanday topish mumkin",
+  "Как найти два числа, сумма которых равна заданной"
+ ],
+ [
+  "**How to find two numbers that add up to a target**",
+  "**Yigʻindisi berilgan songa teng ikki sonni qanday topish mumkin**",
+  "**Как найти два числа, сумма которых равна заданной**"
+ ],
+ [
+  "For each number we ask: have I already seen the partner `target - x`? A dictionary answers instantly, so one pass is enough.",
+  "Har bir son uchun soʻraymiz: uning jufti `target - x` ni oldin koʻrganmizmi? Lugʻat bunga darhol javob beradi, shuning uchun bir marta aylanib chiqish yetarli.",
+  "Для каждого числа спрашиваем: встречали ли мы уже его пару `target - x`? Словарь отвечает мгновенно, поэтому хватает одного прохода."
+ ],
+ [
+  "How to check if brackets are balanced",
+  "Qavslar toʻgʻri joylashganini qanday tekshirish mumkin",
+  "Как проверить, правильно ли расставлены скобки"
+ ],
+ [
+  "**How to check if brackets are balanced**",
+  "**Qavslar toʻgʻri joylashganini qanday tekshirish mumkin**",
+  "**Как проверить, правильно ли расставлены скобки**"
+ ],
+ [
+  "Opening brackets go on a stack; each closing one must match the last opening one. At the end the stack must be empty.",
+  "Ochuvchi qavslar stekka qoʻyiladi; har bir yopuvchi qavs oxirgi ochuvchi qavsga mos kelishi kerak. Oxirida stek boʻsh boʻlishi kerak.",
+  "Открывающие скобки кладутся в стек; каждая закрывающая должна соответствовать последней открывающей. В конце стек должен быть пустым."
+ ],
+ [
+  "How to answer many range-sum questions fast",
+  "Oraliq yigʻindisi haqidagi koʻp savollarga qanday tez javob berish mumkin",
+  "Как быстро отвечать на много вопросов о сумме на отрезке"
+ ],
+ [
+  "**How to answer many range-sum questions fast**",
+  "**Oraliq yigʻindisi haqidagi koʻp savollarga qanday tez javob berish mumkin**",
+  "**Как быстро отвечать на много вопросов о сумме на отрезке**"
+ ],
+ [
+  "`pre[i]` is the sum of the first i numbers. The sum of positions l..r is then `pre[r] - pre[l-1]` — one subtraction instead of a loop.",
+  "`pre[i]` — birinchi i ta sonning yigʻindisi. Unda l..r oʻrinlarning yigʻindisi `pre[r] - pre[l-1]` boʻladi — sikl oʻrniga bitta ayirish.",
+  "`pre[i]` — сумма первых i чисел. Тогда сумма на позициях l..r равна `pre[r] - pre[l-1]` — одно вычитание вместо цикла."
+ ],
+ [
+  "How to roll dice",
+  "Zar qanday tashlanadi",
+  "Как бросить кубик"
+ ],
+ [
+  "**How to roll dice**",
+  "**Zar qanday tashlanadi**",
+  "**Как бросить кубик**"
+ ],
+ [
+  "`random.randint(1, 6)` includes both 1 and 6, just like a real die.",
+  "`random.randint(1, 6)` ham 1 ni, ham 6 ni oʻz ichiga oladi, xuddi haqiqiy zar kabi.",
+  "`random.randint(1, 6)` включает и 1, и 6, как настоящий кубик."
+ ],
+ [
+  "How to shuffle a list or pick random items",
+  "Roʻyxatni qanday aralashtirish yoki tasodifiy elementlarni tanlash mumkin",
+  "Как перемешать список или выбрать случайные элементы"
+ ],
+ [
+  "**How to shuffle a list or pick random items**",
+  "**Roʻyxatni qanday aralashtirish yoki tasodifiy elementlarni tanlash mumkin**",
+  "**Как перемешать список или выбрать случайные элементы**"
+ ],
+ [
+  "`shuffle()` changes the list in place. `sample(list, k)` picks k different items; `choice()` picks one.",
+  "`shuffle()` roʻyxatning oʻzini oʻzgartiradi. `sample(list, k)` k ta har xil element tanlaydi; `choice()` esa bittasini tanlaydi.",
+  "`shuffle()` изменяет сам список. `sample(list, k)` выбирает k разных элементов; `choice()` выбирает один."
+ ],
+ [
+  "How to make a menu program",
+  "Menyu dasturini qanday yasash mumkin",
+  "Как сделать программу с меню"
+ ],
+ [
+  "**How to make a menu program**",
+  "**Menyu dasturini qanday yasash mumkin**",
+  "**Как сделать программу с меню**"
+ ],
+ [
+  "Show the options, read a choice and react, inside `while True`; one option breaks the loop. Most console apps work like this.",
+  "`while True` ichida variantlarni koʻrsating, tanlovni oʻqing va unga javob bering; variantlardan biri sikldan chiqaradi. Koʻpchilik konsol dasturlari shunday ishlaydi.",
+  "Внутри `while True` показывайте варианты, читайте выбор и реагируйте на него; один из вариантов выходит из цикла. Так устроено большинство консольных программ."
+ ],
+ [
+  "How to use a list as a stack",
+  "Roʻyxatdan stek sifatida qanday foydalanish mumkin",
+  "Как использовать список как стек"
+ ],
+ [
+  "**How to use a list as a stack**",
+  "**Roʻyxatdan stek sifatida qanday foydalanish mumkin**",
+  "**Как использовать список как стек**"
+ ],
+ [
+  "A stack is \"last in, first out\", like a pile of plates. `append()` pushes on top and `pop()` takes the top one.",
+  "Stek — «oxirgi kelgan birinchi ketadi» tamoyili, xuddi likopchalar taxlami kabi. `append()` ustiga qoʻyadi, `pop()` esa eng yuqoridagisini oladi.",
+  "Стек работает по принципу «последним пришёл — первым ушёл», как стопка тарелок. `append()` кладёт наверх, а `pop()` снимает верхний элемент."
+ ],
+ [
+  "How to make a queue",
+  "Navbatni qanday yasash mumkin",
+  "Как сделать очередь"
+ ],
+ [
+  "**How to make a queue**",
+  "**Navbatni qanday yasash mumkin**",
+  "**Как сделать очередь**"
+ ],
+ [
+  "A queue is \"first in, first out\", like a line at a shop. `deque.popleft()` is fast; `list.pop(0)` gets slow on big lists.",
+  "Navbat — «birinchi kelgan birinchi ketadi» tamoyili, xuddi doʻkondagi navbat kabi. `deque.popleft()` tez ishlaydi; `list.pop(0)` esa katta roʻyxatlarda sekinlashadi.",
+  "Очередь работает по принципу «первым пришёл — первым ушёл», как очередь в магазине. `deque.popleft()` работает быстро; `list.pop(0)` на больших списках становится медленным."
+ ],
+ [
+  "How to add up a list with recursion",
+  "Roʻyxatni rekursiya bilan qanday qoʻshish mumkin",
+  "Как сложить список с помощью рекурсии"
+ ],
+ [
+  "**How to add up a list with recursion**",
+  "**Roʻyxatni rekursiya bilan qanday qoʻshish mumkin**",
+  "**Как сложить список с помощью рекурсии**"
+ ],
+ [
+  "Every recursive function needs a **base case** that stops it, and a step that makes the problem smaller (here: the list without its first item).",
+  "Har bir rekursiv funksiyaga uni toʻxtatadigan **asosiy holat** va masalani kichraytiradigan qadam kerak (bu yerda: birinchi elementisiz roʻyxat).",
+  "Каждой рекурсивной функции нужен **базовый случай**, который её останавливает, и шаг, уменьшающий задачу (здесь: список без первого элемента)."
+ ],
+ [
+  "How to count how often each item appears",
+  "Har bir element necha marta uchrashini qanday sanash mumkin",
+  "Как посчитать, сколько раз встречается каждый элемент"
+ ],
+ [
+  "**How to count how often each item appears**",
+  "**Har bir element necha marta uchrashini qanday sanash mumkin**",
+  "**Как посчитать, сколько раз встречается каждый элемент**"
+ ],
+ [
+  "`Counter` counts everything at once and `most_common(k)` gives the k most frequent. Without it: `d[x] = d.get(x, 0) + 1` in a loop.",
+  "`Counter` hammasini birdaniga sanaydi, `most_common(k)` esa eng koʻp uchragan k tasini beradi. Usiz: siklda `d[x] = d.get(x, 0) + 1`.",
+  "`Counter` считает всё сразу, а `most_common(k)` даёт k самых частых. Без него: `d[x] = d.get(x, 0) + 1` в цикле."
+ ],
+ [
+  "How to find the duplicates in a list",
+  "Roʻyxatdagi takrorlanuvchilarni qanday topish mumkin",
+  "Как найти повторы в списке"
+ ],
+ [
+  "**How to find the duplicates in a list**",
+  "**Roʻyxatdagi takrorlanuvchilarni qanday topish mumkin**",
+  "**Как найти повторы в списке**"
+ ],
+ [
+  "Remember what you've seen in a set; anything seen a second time is a duplicate. Sets make `in` checks very fast.",
+  "Koʻrganlaringizni toʻplamda eslab qoling; ikkinchi marta uchragan har qanday element — takrorlanuvchi. Toʻplamlar `in` tekshiruvini juda tez qiladi.",
+  "Запоминайте увиденное во множестве; всё, что встретилось второй раз, — повтор. Множества делают проверку `in` очень быстрой."
+ ],
+ [
+  "How to flatten a list of lists",
+  "Roʻyxatlar roʻyxatini bitta roʻyxatga qanday aylantirish mumkin",
+  "Как превратить список списков в один список"
+ ],
+ [
+  "**How to flatten a list of lists**",
+  "**Roʻyxatlar roʻyxatini bitta roʻyxatga qanday aylantirish mumkin**",
+  "**Как превратить список списков в один список**"
+ ],
+ [
+  "Read the comprehension like two loops: for each row, for each x in that row, take x.",
+  "Comprehension’ni ikkita sikl kabi oʻqing: har bir qator uchun, shu qatordagi har bir x uchun x ni oling.",
+  "Читайте comprehension как два цикла: для каждой строки, для каждого x в этой строке взять x."
+ ],
+ [
+  "How to make a 2D grid (list of lists)",
+  "2D jadvalni (roʻyxatlar roʻyxatini) qanday yaratish mumkin",
+  "Как создать 2D-таблицу (список списков)"
+ ],
+ [
+  "**How to make a 2D grid (list of lists)**",
+  "**2D jadvalni (roʻyxatlar roʻyxatini) qanday yaratish mumkin**",
+  "**Как создать 2D-таблицу (список списков)**"
+ ],
+ [
+  "Make each row separately with a comprehension. Don't write `[[0] * cols] * rows`: that copies the SAME row, so changing one changes all.",
+  "Har bir qatorni comprehension bilan alohida yarating. `[[0] * cols] * rows` deb yozmang: bu AYNAN BITTA qatorni nusxalaydi, shuning uchun birini oʻzgartirsangiz, hammasi oʻzgaradi.",
+  "Создавайте каждую строку отдельно с помощью comprehension. Не пишите `[[0] * cols] * rows`: это копирует ОДНУ И ТУ ЖЕ строку, поэтому изменение одной меняет все."
+ ],
+ [
+  "How to swap rows and columns (transpose)",
+  "Qator va ustunlarni qanday almashtirish mumkin (transponirlash)",
+  "Как поменять местами строки и столбцы (транспонирование)"
+ ],
+ [
+  "**How to swap rows and columns (transpose)**",
+  "**Qator va ustunlarni qanday almashtirish mumkin (transponirlash)**",
+  "**Как поменять местами строки и столбцы (транспонирование)**"
+ ],
+ [
+  "`zip(*m)` walks the rows side by side, giving one column at a time.",
+  "`zip(*m)` qatorlarni yonma-yon aylanib chiqib, har safar bitta ustunni beradi.",
+  "`zip(*m)` проходит по строкам параллельно и выдаёт по одному столбцу за раз."
+ ],
+ [
+  "How to add up each row and column of a table",
+  "Jadvalning har bir qatori va ustunini qanday qoʻshish mumkin",
+  "Как сложить каждую строку и каждый столбец таблицы"
+ ],
+ [
+  "**How to add up each row and column of a table**",
+  "**Jadvalning har bir qatori va ustunini qanday qoʻshish mumkin**",
+  "**Как сложить каждую строку и каждый столбец таблицы**"
+ ],
+ [
+  "Rows are the inner lists; columns come from `zip(*m)`.",
+  "Qatorlar — ichki roʻyxatlar; ustunlar esa `zip(*m)` dan olinadi.",
+  "Строки — это вложенные списки; столбцы получаются из `zip(*m)`."
+ ],
+ [
+  "How to merge two lists",
+  "Ikki roʻyxatni qanday birlashtirish mumkin",
+  "Как объединить два списка"
+ ],
+ [
+  "**How to merge two lists**",
+  "**Ikki roʻyxatni qanday birlashtirish mumkin**",
+  "**Как объединить два списка**"
+ ],
+ [
+  "`+` puts two lists together; `sorted()` orders the result. `a.extend(b)` adds b to a itself.",
+  "`+` ikki roʻyxatni birlashtiradi; `sorted()` natijani tartiblaydi. `a.extend(b)` esa b ni a ning oʻziga qoʻshadi.",
+  "`+` соединяет два списка; `sorted()` упорядочивает результат. `a.extend(b)` добавляет b в сам список a."
+ ],
+ [
+  "How to rotate a list",
+  "Roʻyxatni qanday aylantirish (surish) mumkin",
+  "Как сдвинуть (повернуть) список"
+ ],
+ [
+  "**How to rotate a list**",
+  "**Roʻyxatni qanday aylantirish (surish) mumkin**",
+  "**Как сдвинуть (повернуть) список**"
+ ],
+ [
+  "Slicing cuts the list in two and swaps the pieces. Use `k % len(nums)` if k can be bigger than the list.",
+  "Kesish roʻyxatni ikkiga boʻlib, boʻlaklarning oʻrnini almashtiradi. Agar k roʻyxatdan katta boʻlishi mumkin boʻlsa, `k % len(nums)` dan foydalaning.",
+  "Срез разрезает список на две части и меняет их местами. Если k может быть больше длины списка, используйте `k % len(nums)`."
+ ],
+ [
+  "How to find the second largest number",
+  "Ikkinchi eng katta sonni qanday topish mumkin",
+  "Как найти второе по величине число"
+ ],
+ [
+  "**How to find the second largest number**",
+  "**Ikkinchi eng katta sonni qanday topish mumkin**",
+  "**Как найти второе по величине число**"
+ ],
+ [
+  "`set()` removes repeats (so two 9s don't count twice), `sorted()` orders them, and `[-2]` is the one before the last.",
+  "`set()` takrorlarni olib tashlaydi (shunda ikkita 9 ikki marta hisoblanmaydi), `sorted()` ularni tartiblaydi, `[-2]` esa oxiridan oldingisi.",
+  "`set()` убирает повторы (чтобы две девятки не считались дважды), `sorted()` их упорядочивает, а `[-2]` — предпоследний элемент."
+ ],
+ [
+  "How to keep only some items of a list",
+  "Roʻyxatning faqat baʼzi elementlarini qanday qoldirish mumkin",
+  "Как оставить в списке только некоторые элементы"
+ ],
+ [
+  "**How to keep only some items of a list**",
+  "**Roʻyxatning faqat baʼzi elementlarini qanday qoldirish mumkin**",
+  "**Как оставить в списке только некоторые элементы**"
+ ],
+ [
+  "A comprehension with `if` keeps only the items that pass. Don't remove items from a list while looping over it — build a new list instead.",
+  "`if` li comprehension faqat shartdan oʻtgan elementlarni qoldiradi. Roʻyxatni aylanib chiqayotganda undan element oʻchirmang — buning oʻrniga yangi roʻyxat tuzing.",
+  "Comprehension с `if` оставляет только элементы, прошедшие проверку. Не удаляйте элементы из списка, пока проходите по нему циклом, — лучше соберите новый список."
+ ],
+ [
+  "How to turn a list of texts into numbers",
+  "Matnlar roʻyxatini sonlarga qanday aylantirish mumkin",
+  "Как превратить список строк в числа"
+ ],
+ [
+  "**How to turn a list of texts into numbers**",
+  "**Matnlar roʻyxatini sonlarga qanday aylantirish mumkin**",
+  "**Как превратить список строк в числа**"
+ ],
+ [
+  "`map(int, texts)` applies `int` to every item; `list()` collects the results.",
+  "`map(int, texts)` `int` ni har bir elementga qoʻllaydi; `list()` natijalarni yigʻadi.",
+  "`map(int, texts)` применяет `int` к каждому элементу; `list()` собирает результаты."
+ ],
+ [
+  "How to sort by length or by a custom rule",
+  "Uzunlik yoki boshqa qoida boʻyicha qanday saralash mumkin",
+  "Как сортировать по длине или по своему правилу"
+ ],
+ [
+  "**How to sort by length or by a custom rule**",
+  "**Uzunlik yoki boshqa qoida boʻyicha qanday saralash mumkin**",
+  "**Как сортировать по длине или по своему правилу**"
+ ],
+ [
+  "`key=` tells `sorted()` what to compare: here the length or the last letter.",
+  "`key=` `sorted()` ga nimani solishtirishni aytadi: bu yerda uzunlik yoki oxirgi harf.",
+  "`key=` говорит `sorted()`, что сравнивать: здесь длину или последнюю букву."
+ ],
+ [
+  "How to sort a list of dictionaries",
+  "Lugʻatlar roʻyxatini qanday saralash mumkin",
+  "Как отсортировать список словарей"
+ ],
+ [
+  "**How to sort a list of dictionaries**",
+  "**Lugʻatlar roʻyxatini qanday saralash mumkin**",
+  "**Как отсортировать список словарей**"
+ ],
+ [
+  "`key=lambda p: p[\"age\"]` sorts by one field. For two fields use a tuple: `key=lambda p: (p[\"age\"], p[\"name\"])`.",
+  "`key=lambda p: p[\"age\"]` bitta maydon boʻyicha saralaydi. Ikki maydon uchun kortejdan foydalaning: `key=lambda p: (p[\"age\"], p[\"name\"])`.",
+  "`key=lambda p: p[\"age\"]` сортирует по одному полю. Для двух полей используйте кортеж: `key=lambda p: (p[\"age\"], p[\"name\"])`."
+ ],
+ [
+  "How to merge two dictionaries",
+  "Ikki lugʻatni qanday birlashtirish mumkin",
+  "Как объединить два словаря"
+ ],
+ [
+  "**How to merge two dictionaries**",
+  "**Ikki lugʻatni qanday birlashtirish mumkin**",
+  "**Как объединить два словаря**"
+ ],
+ [
+  "`a | b` makes a new dictionary; when both have a key, b's value wins. `a.update(b)` changes a itself.",
+  "`a | b` yangi lugʻat yaratadi; ikkalasida ham bir xil kalit boʻlsa, b ning qiymati olinadi. `a.update(b)` esa a ning oʻzini oʻzgartiradi.",
+  "`a | b` создаёт новый словарь; если ключ есть в обоих, побеждает значение из b. `a.update(b)` изменяет сам a."
+ ],
+ [
+  "How to swap keys and values in a dictionary",
+  "Lugʻatda kalit va qiymatlarning oʻrnini qanday almashtirish mumkin",
+  "Как поменять местами ключи и значения в словаре"
+ ],
+ [
+  "**How to swap keys and values in a dictionary**",
+  "**Lugʻatda kalit va qiymatlarning oʻrnini qanday almashtirish mumkin**",
+  "**Как поменять местами ключи и значения в словаре**"
+ ],
+ [
+  "A dictionary comprehension builds the reversed dictionary. Values must be unique, otherwise later ones overwrite earlier ones.",
+  "Lugʻat comprehension’i teskari lugʻatni tuzadi. Qiymatlar takrorlanmas boʻlishi kerak, aks holda keyingilari oldingilarining ustidan yoziladi.",
+  "Словарный comprehension строит перевёрнутый словарь. Значения должны быть уникальными, иначе более поздние перезапишут более ранние."
+ ],
+ [
+  "How to count words in a text",
+  "Matndagi soʻzlarni qanday sanash mumkin",
+  "Как посчитать слова в тексте"
+ ],
+ [
+  "**How to count words in a text**",
+  "**Matndagi soʻzlarni qanday sanash mumkin**",
+  "**Как посчитать слова в тексте**"
+ ],
+ [
+  "`counts.get(w, 0)` starts each new word at 0. `max(counts, key=counts.get)` finds the most common word.",
+  "`counts.get(w, 0)` har bir yangi soʻzni 0 dan boshlaydi. `max(counts, key=counts.get)` eng koʻp uchragan soʻzni topadi.",
+  "`counts.get(w, 0)` начинает каждое новое слово с 0. `max(counts, key=counts.get)` находит самое частое слово."
+ ],
+ [
+  "How to reverse the words in a sentence",
+  "Gapdagi soʻzlarni qanday teskari tartibga keltirish mumkin",
+  "Как перевернуть порядок слов в предложении"
+ ],
+ [
+  "**How to reverse the words in a sentence**",
+  "**Gapdagi soʻzlarni qanday teskari tartibga keltirish mumkin**",
+  "**Как перевернуть порядок слов в предложении**"
+ ],
+ [
+  "Split into words, reverse the list with `[::-1]`, and join them back with spaces.",
+  "Soʻzlarga ajrating, roʻyxatni `[::-1]` bilan teskari aylantiring va ularni yana boʻsh joy bilan birlashtiring.",
+  "Разбейте на слова, переверните список с помощью `[::-1]` и снова соедините через пробелы."
+ ],
+ [
+  "How to capitalize every word",
+  "Har bir soʻzni bosh harf bilan qanday boshlash mumkin",
+  "Как сделать каждое слово с заглавной буквы"
+ ],
+ [
+  "**How to capitalize every word**",
+  "**Har bir soʻzni bosh harf bilan qanday boshlash mumkin**",
+  "**Как сделать каждое слово с заглавной буквы**"
+ ],
+ [
+  "`.title()` makes the first letter of each word capital. `.capitalize()` does only the first letter of the whole text.",
+  "`.title()` har bir soʻzning birinchi harfini bosh harf qiladi. `.capitalize()` esa faqat butun matnning birinchi harfini.",
+  "`.title()` делает заглавной первую букву каждого слова. `.capitalize()` — только первую букву всего текста."
+ ],
+ [
+  "How to count capital and small letters",
+  "Bosh va kichik harflarni qanday sanash mumkin",
+  "Как посчитать заглавные и строчные буквы"
+ ],
+ [
+  "**How to count capital and small letters**",
+  "**Bosh va kichik harflarni qanday sanash mumkin**",
+  "**Как посчитать заглавные и строчные буквы**"
+ ],
+ [
+  "`True` counts as 1 when added up, so `sum(...)` counts how many characters pass the test.",
+  "Qoʻshilganda `True` 1 deb hisoblanadi, shuning uchun `sum(...)` tekshiruvdan oʻtgan belgilar sonini sanaydi.",
+  "При сложении `True` считается как 1, поэтому `sum(...)` считает, сколько символов прошли проверку."
+ ],
+ [
+  "How to check if a text contains a word",
+  "Matnda soʻz borligini qanday tekshirish mumkin",
+  "Как проверить, есть ли слово в тексте"
+ ],
+ [
+  "**How to check if a text contains a word**",
+  "**Matnda soʻz borligini qanday tekshirish mumkin**",
+  "**Как проверить, есть ли слово в тексте**"
+ ],
+ [
+  "`in` checks whether one text appears inside another. Lower-case both sides to ignore capital letters.",
+  "`in` bir matn boshqasining ichida uchrashini tekshiradi. Bosh harflarni hisobga olmaslik uchun ikkala tomonni kichik harfga oʻtkazing.",
+  "`in` проверяет, встречается ли один текст внутри другого. Чтобы не учитывать регистр, приведите обе стороны к нижнему регистру."
+ ],
+ [
+  "How to find the longest word",
+  "Eng uzun soʻzni qanday topish mumkin",
+  "Как найти самое длинное слово"
+ ],
+ [
+  "**How to find the longest word**",
+  "**Eng uzun soʻzni qanday topish mumkin**",
+  "**Как найти самое длинное слово**"
+ ],
+ [
+  "`key=len` makes `max()` compare the words by length. Use `min` for the shortest.",
+  "`key=len` `max()` ga soʻzlarni uzunligi boʻyicha solishtirishni aytadi. Eng qisqasi uchun `min` dan foydalaning.",
+  "`key=len` заставляет `max()` сравнивать слова по длине. Для самого короткого используйте `min`."
+ ],
+ [
+  "How to get the digits out of a text",
+  "Matndan raqamlarni qanday ajratib olish mumkin",
+  "Как достать цифры из текста"
+ ],
+ [
+  "**How to get the digits out of a text**",
+  "**Matndan raqamlarni qanday ajratib olish mumkin**",
+  "**Как достать цифры из текста**"
+ ],
+ [
+  "Keep only the characters where `.isdigit()` is True and join them back together.",
+  "Faqat `.isdigit()` True boʻlgan belgilarni qoldiring va ularni qayta birlashtiring.",
+  "Оставьте только символы, для которых `.isdigit()` равно True, и соедините их обратно."
+ ],
+ [
+  "How to find the different letters in a word",
+  "Soʻzdagi har xil harflarni qanday topish mumkin",
+  "Как найти разные буквы в слове"
+ ],
+ [
+  "**How to find the different letters in a word**",
+  "**Soʻzdagi har xil harflarni qanday topish mumkin**",
+  "**Как найти разные буквы в слове**"
+ ],
+ [
+  "A set keeps each letter once; `sorted()` turns it into an ordered list.",
+  "Toʻplam har bir harfni bir marta saqlaydi; `sorted()` uni tartiblangan roʻyxatga aylantiradi.",
+  "Множество хранит каждую букву один раз; `sorted()` превращает его в упорядоченный список."
+ ],
+ [
+  "How to read many numbers from one line",
+  "Bitta qatordan koʻp sonlarni qanday oʻqish mumkin",
+  "Как прочитать несколько чисел из одной строки"
+ ],
+ [
+  "**How to read many numbers from one line**",
+  "**Bitta qatordan koʻp sonlarni qanday oʻqish mumkin**",
+  "**Как прочитать несколько чисел из одной строки**"
+ ],
+ [
+  "`input().split()` cuts the line at spaces and `map(int, ...)` turns each piece into a number. With a fixed count you can unpack straight into variables.",
+  "`input().split()` qatorni boʻsh joylardan boʻladi, `map(int, ...)` esa har bir boʻlakni songa aylantiradi. Sonlar miqdori aniq boʻlsa, ularni toʻgʻridan-toʻgʻri oʻzgaruvchilarga ajratish mumkin.",
+  "`input().split()` режет строку по пробелам, а `map(int, ...)` превращает каждый кусок в число. Если количество известно, можно сразу распаковать в переменные."
+ ],
+ [
+  "How to read n lines of input",
+  "n ta qator kiritishni qanday oʻqish mumkin",
+  "Как прочитать n строк ввода"
+ ],
+ [
+  "**How to read n lines of input**",
+  "**n ta qator kiritishni qanday oʻqish mumkin**",
+  "**Как прочитать n строк ввода**"
+ ],
+ [
+  "The first line says how many lines follow; a comprehension reads exactly that many.",
+  "Birinchi qator keyin nechta qator kelishini aytadi; comprehension aynan shuncha qatorni oʻqiydi.",
+  "Первая строка говорит, сколько строк будет дальше; comprehension читает ровно столько."
+ ],
+ [
+  "How to read input until it ends",
+  "Kiritish tugaguncha qanday oʻqish mumkin",
+  "Как читать ввод до самого конца"
+ ],
+ [
+  "**How to read input until it ends**",
+  "**Kiritish tugaguncha qanday oʻqish mumkin**",
+  "**Как читать ввод до самого конца**"
+ ],
+ [
+  "`sys.stdin.read()` reads everything at once. `.split()` (without arguments) then gives all words or numbers, whatever the line breaks are.",
+  "`sys.stdin.read()` hammasini birdaniga oʻqiydi. Keyin `.split()` (argumentsiz) qatorlar qanday boʻlinganidan qatʼi nazar barcha soʻz yoki sonlarni beradi.",
+  "`sys.stdin.read()` читает всё сразу. Затем `.split()` (без аргументов) даёт все слова или числа, как бы ни были расставлены переносы строк."
+ ],
+ [
+  "How to read input faster",
+  "Kiritishni qanday tezroq oʻqish mumkin",
+  "Как читать ввод быстрее"
+ ],
+ [
+  "**How to read input faster**",
+  "**Kiritishni qanday tezroq oʻqish mumkin**",
+  "**Как читать ввод быстрее**"
+ ],
+ [
+  "For big inputs, `sys.stdin.readline` is much faster than the normal `input()`. Text lines then end with `\\n`, so use `.strip()` when reading words.",
+  "Katta kiritishlar uchun `sys.stdin.readline` oddiy `input()` dan ancha tez. Bunda matn qatorlari `\\n` bilan tugaydi, shuning uchun soʻzlarni oʻqiganda `.strip()` dan foydalaning.",
+  "Для большого ввода `sys.stdin.readline` гораздо быстрее обычного `input()`. Строки при этом заканчиваются на `\\n`, поэтому при чтении слов используйте `.strip()`."
+ ],
+ [
+  "How to print a list without brackets",
+  "Roʻyxatni qavslarsiz qanday chiqarish mumkin",
+  "Как вывести список без скобок"
+ ],
+ [
+  "**How to print a list without brackets**",
+  "**Roʻyxatni qavslarsiz qanday chiqarish mumkin**",
+  "**Как вывести список без скобок**"
+ ],
+ [
+  "`*nums` passes the items to `print` separately, so they come out with spaces between them instead of as a list.",
+  "`*nums` elementlarni `print` ga alohida-alohida uzatadi, shuning uchun ular roʻyxat koʻrinishida emas, oralarida boʻsh joy bilan chiqadi.",
+  "`*nums` передаёт элементы в `print` по отдельности, поэтому они выводятся через пробел, а не в виде списка."
+ ],
+ [
+  "How to add leading zeros or line up columns",
+  "Boshiga nollar qoʻshish yoki ustunlarni tekislash qanday qilinadi",
+  "Как добавить ведущие нули или выровнять столбцы"
+ ],
+ [
+  "**How to add leading zeros or line up columns**",
+  "**Boshiga nollar qoʻshish yoki ustunlarni tekislash qanday qilinadi**",
+  "**Как добавить ведущие нули или выровнять столбцы**"
+ ],
+ [
+  "Inside `{ }` of an f-string: `03d` pads with zeros to 3 digits, `<6` and `>5` align text in a fixed width.",
+  "f-string’ning `{ }` ichida: `03d` sonni 3 ta raqamgacha nollar bilan toʻldiradi, `<6` va `>5` esa matnni belgilangan kenglikda tekislaydi.",
+  "Внутри `{ }` f-строки: `03d` дополняет нулями до 3 цифр, `<6` и `>5` выравнивают текст в поле фиксированной ширины."
+ ],
+ [
+  "How to show big numbers with commas",
+  "Katta sonlarni vergullar bilan qanday koʻrsatish mumkin",
+  "Как показывать большие числа с разделителями"
+ ],
+ [
+  "**How to show big numbers with commas**",
+  "**Katta sonlarni vergullar bilan qanday koʻrsatish mumkin**",
+  "**Как показывать большие числа с разделителями**"
+ ],
+ [
+  "`,` in the format adds thousands separators and `.2f` keeps two decimals.",
+  "Formatdagi `,` minglar ajratgichini qoʻshadi, `.2f` esa verguldan keyin ikki xonani qoldiradi.",
+  "`,` в формате добавляет разделители тысяч, а `.2f` оставляет два знака после запятой."
+ ],
+ [
+  "How to calculate and show a percentage",
+  "Foizni qanday hisoblash va koʻrsatish mumkin",
+  "Как посчитать и показать процент"
+ ],
+ [
+  "**How to calculate and show a percentage**",
+  "**Foizni qanday hisoblash va koʻrsatish mumkin**",
+  "**Как посчитать и показать процент**"
+ ],
+ [
+  "The `%` format multiplies by 100 and adds the sign for you.",
+  "`%` formati sonni 100 ga koʻpaytiradi va belgini oʻzi qoʻshadi.",
+  "Формат `%` сам умножает на 100 и добавляет знак."
+ ],
+ [
+  "How to put quotes, new lines or tabs in text",
+  "Matnga qoʻshtirnoq, yangi qator yoki tabulyatsiyani qanday qoʻshish mumkin",
+  "Как вставить в текст кавычки, переносы строк или табуляцию"
+ ],
+ [
+  "**How to put quotes, new lines or tabs in text**",
+  "**Matnga qoʻshtirnoq, yangi qator yoki tabulyatsiyani qanday qoʻshish mumkin**",
+  "**Как вставить в текст кавычки, переносы строк или табуляцию**"
+ ],
+ [
+  "A backslash starts a special character: `\\n` new line, `\\t` tab, `\\\"` a quote. Using the other kind of quotes around the text is often simpler.",
+  "Teskari qiya chiziq maxsus belgini boshlaydi: `\\n` — yangi qator, `\\t` — tabulyatsiya, `\\\"` — qoʻshtirnoq. Matn atrofida boshqa turdagi qoʻshtirnoqdan foydalanish koʻpincha osonroq.",
+  "Обратная косая черта начинает специальный символ: `\\n` — новая строка, `\\t` — табуляция, `\\\"` — кавычка. Часто проще взять текст в кавычки другого вида."
+ ],
+ [
+  "How to write text over several lines",
+  "Matnni bir necha qatorda qanday yozish mumkin",
+  "Как написать текст на нескольких строках"
+ ],
+ [
+  "**How to write text over several lines**",
+  "**Matnni bir necha qatorda qanday yozish mumkin**",
+  "**Как написать текст на нескольких строках**"
+ ],
+ [
+  "Text in triple quotes keeps its line breaks exactly as written.",
+  "Uchtalik qoʻshtirnoq ichidagi matn qator uzilishlarini aynan yozilganidek saqlaydi.",
+  "Текст в тройных кавычках сохраняет переносы строк точно так, как написано."
+ ],
+ [
+  "How to add lines to the end of a file",
+  "Fayl oxiriga qatorlarni qanday qoʻshish mumkin",
+  "Как добавить строки в конец файла"
+ ],
+ [
+  "**How to add lines to the end of a file**",
+  "**Fayl oxiriga qatorlarni qanday qoʻshish mumkin**",
+  "**Как добавить строки в конец файла**"
+ ],
+ [
+  "Mode `\"a\"` adds to the end and keeps what's there; `\"w\"` would erase the file first.",
+  "`\"a\"` rejimi oxiriga qoʻshadi va bor narsani saqlab qoladi; `\"w\"` esa avval faylni oʻchirib yuboradi.",
+  "Режим `\"a\"` дописывает в конец и сохраняет то, что уже есть; `\"w\"` сначала стёр бы файл."
+ ],
+ [
+  "How to save a list to a file, one item per line",
+  "Roʻyxatni faylga har bir qatorga bittadan qilib qanday saqlash mumkin",
+  "Как сохранить список в файл, по одному элементу на строку"
+ ],
+ [
+  "**How to save a list to a file, one item per line**",
+  "**Roʻyxatni faylga har bir qatorga bittadan qilib qanday saqlash mumkin**",
+  "**Как сохранить список в файл, по одному элементу на строку**"
+ ],
+ [
+  "Join the items with new lines to write them; `.splitlines()` turns the file back into a list.",
+  "Yozish uchun elementlarni yangi qatorlar bilan birlashtiring; `.splitlines()` esa faylni yana roʻyxatga aylantiradi.",
+  "Чтобы записать, соедините элементы переносами строк; `.splitlines()` превращает файл обратно в список."
+ ],
+ [
+  "How to check if a file exists",
+  "Fayl mavjudligini qanday tekshirish mumkin",
+  "Как проверить, существует ли файл"
+ ],
+ [
+  "**How to check if a file exists**",
+  "**Fayl mavjudligini qanday tekshirish mumkin**",
+  "**Как проверить, существует ли файл**"
+ ],
+ [
+  "Check before opening a file you only want to read, or catch `FileNotFoundError` with `try/except`.",
+  "Faqat oʻqimoqchi boʻlgan faylni ochishdan oldin tekshiring yoki `FileNotFoundError` ni `try/except` bilan ushlang.",
+  "Проверяйте перед тем, как открыть файл, который хотите только прочитать, или ловите `FileNotFoundError` с помощью `try/except`."
+ ],
+ [
+  "How to list the files in a folder",
+  "Jilddagi fayllar roʻyxatini qanday olish mumkin",
+  "Как получить список файлов в папке"
+ ],
+ [
+  "**How to list the files in a folder**",
+  "**Jilddagi fayllar roʻyxatini qanday olish mumkin**",
+  "**Как получить список файлов в папке**"
+ ],
+ [
+  "`os.listdir(path)` gives the names in a folder; `\".\"` means the current folder.",
+  "`os.listdir(path)` jilddagi nomlarni beradi; `\".\"` joriy jildni bildiradi.",
+  "`os.listdir(path)` даёт имена в папке; `\".\"` означает текущую папку."
+ ],
+ [
+  "How to count the days between two dates",
+  "Ikki sana orasidagi kunlarni qanday sanash mumkin",
+  "Как посчитать дни между двумя датами"
+ ],
+ [
+  "**How to count the days between two dates**",
+  "**Ikki sana orasidagi kunlarni qanday sanash mumkin**",
+  "**Как посчитать дни между двумя датами**"
+ ],
+ [
+  "Subtracting two dates gives a timedelta; `.days` is the number of days.",
+  "Ikki sanani ayirish timedelta beradi; `.days` — kunlar soni.",
+  "Разность двух дат даёт timedelta; `.days` — количество дней."
+ ],
+ [
+  "How to find the day of the week",
+  "Hafta kunini qanday aniqlash mumkin",
+  "Как узнать день недели"
+ ],
+ [
+  "**How to find the day of the week**",
+  "**Hafta kunini qanday aniqlash mumkin**",
+  "**Как узнать день недели**"
+ ],
+ [
+  "`strftime(\"%A\")` gives the day's name; `.weekday()` gives a number from Monday = 0.",
+  "`strftime(\"%A\")` kun nomini beradi; `.weekday()` esa dushanba = 0 dan boshlanadigan sonni beradi.",
+  "`strftime(\"%A\")` даёт название дня; `.weekday()` даёт число, где понедельник = 0."
+ ],
+ [
+  "How to show the date and time nicely",
+  "Sana va vaqtni chiroyli qilib qanday koʻrsatish mumkin",
+  "Как красиво показать дату и время"
+ ],
+ [
+  "**How to show the date and time nicely**",
+  "**Sana va vaqtni chiroyli qilib qanday koʻrsatish mumkin**",
+  "**Как красиво показать дату и время**"
+ ],
+ [
+  "`strftime` codes: `%d` day, `%m` month, `%Y` year, `%H:%M` hours and minutes.",
+  "`strftime` kodlari: `%d` — kun, `%m` — oy, `%Y` — yil, `%H:%M` — soat va daqiqa.",
+  "Коды `strftime`: `%d` — день, `%m` — месяц, `%Y` — год, `%H:%M` — часы и минуты."
+ ],
+ [
+  "How to measure how long code takes",
+  "Kod qancha vaqt ishlashini qanday oʻlchash mumkin",
+  "Как измерить, сколько времени работает код"
+ ],
+ [
+  "**How to measure how long code takes**",
+  "**Kod qancha vaqt ishlashini qanday oʻlchash mumkin**",
+  "**Как измерить, сколько времени работает код**"
+ ],
+ [
+  "`time.perf_counter()` is a precise clock: take it before and after, and subtract.",
+  "`time.perf_counter()` — aniq soat: undan oldin va keyin oling, soʻng ayiring.",
+  "`time.perf_counter()` — точные часы: засеките до и после и вычтите."
+ ],
+ [
+  "How to convert between binary and decimal",
+  "Ikkilik va oʻnlik sanoq tizimlari orasida qanday oʻtkazish mumkin",
+  "Как переводить числа между двоичной и десятичной системами"
+ ],
+ [
+  "**How to convert between binary and decimal**",
+  "**Ikkilik va oʻnlik sanoq tizimlari orasida qanday oʻtkazish mumkin**",
+  "**Как переводить числа между двоичной и десятичной системами**"
+ ],
+ [
+  "`int(text, base)` reads a number written in any base; `bin()`, `hex()` or the `b` format go the other way.",
+  "`int(text, base)` istalgan sanoq tizimida yozilgan sonni oʻqiydi; `bin()`, `hex()` yoki `b` formati esa teskari yoʻnalishda ishlaydi.",
+  "`int(text, base)` читает число, записанное в любой системе счисления; `bin()`, `hex()` или формат `b` работают в обратную сторону."
+ ],
+ [
+  "How to check if a number is a power of two",
+  "Son ikkining darajasi ekanini qanday tekshirish mumkin",
+  "Как проверить, является ли число степенью двойки"
+ ],
+ [
+  "**How to check if a number is a power of two**",
+  "**Son ikkining darajasi ekanini qanday tekshirish mumkin**",
+  "**Как проверить, является ли число степенью двойки**"
+ ],
+ [
+  "A power of two has exactly one `1` bit, and `n & (n - 1)` removes the lowest one, leaving 0. A loop dividing by 2 works too.",
+  "Ikkining darajasida aynan bitta `1` bit boʻladi, `n & (n - 1)` esa eng pastki birni olib tashlaydi va 0 qoladi. 2 ga boʻluvchi sikl ham ishlaydi.",
+  "У степени двойки ровно один бит `1`, а `n & (n - 1)` убирает младший из них, оставляя 0. Цикл с делением на 2 тоже подойдёт."
+ ],
+ [
+  "One-line if (conditional expression)",
+  "Bir qatorli if (shartli ifoda)",
+  "If в одну строку (условное выражение)"
+ ],
+ [
+  "A **conditional expression** picks one of two values in one line: *value_if_true* `if` *condition* `else` *value_if_false*.",
+  "**Shartli ifoda** bir qatorda ikki qiymatdan birini tanlaydi: *rost_boʻlsa_qiymat* `if` *shart* `else` *yolgʻon_boʻlsa_qiymat*.",
+  "**Условное выражение** выбирает одно из двух значений в одной строке: *значение_если_истина* `if` *условие* `else` *значение_если_ложь*."
+ ],
+ [
+  "Use it for short choices between two values; for anything longer, a normal `if/else` is easier to read.",
+  "Undan ikki qiymat orasidagi qisqa tanlovlar uchun foydalaning; uzunroq narsalar uchun oddiy `if/else` oʻqishga osonroq.",
+  "Используйте его для коротких выборов между двумя значениями; для всего, что длиннее, обычный `if/else` читается легче."
+ ],
+ [
+  "The walrus operator :=",
+  "Walrus operatori :=",
+  "Оператор «морж» :="
+ ],
+ [
+  "**`:=`** stores a value AND uses it in the same expression.",
+  "**`:=`** qiymatni saqlaydi VA uni oʻsha ifodaning oʻzida ishlatadi.",
+  "**`:=`** сохраняет значение И использует его в том же выражении."
+ ],
+ [
+  "Here each line is read, stored in `line` and compared in one go. It's handy in loops, but plain `=` on its own line is often clearer.",
+  "Bu yerda har bir qator bir zumda oʻqiladi, `line` ga saqlanadi va solishtiriladi. Bu sikllarda qulay, lekin alohida qatordagi oddiy `=` koʻpincha tushunarliroq.",
+  "Здесь каждая строка читается, сохраняется в `line` и сравнивается за один раз. Это удобно в циклах, но простое `=` на отдельной строке часто понятнее."
+ ],
+ [
+  "Chained comparisons",
+  "Zanjirli solishtirishlar",
+  "Цепочки сравнений"
+ ],
+ [
+  "Python lets you chain comparisons the way you write them in maths.",
+  "Python solishtirishlarni matematikada yozgandek zanjir qilib yozishga imkon beradi.",
+  "Python позволяет записывать сравнения цепочкой, как в математике."
+ ],
+ [
+  "Great for \"is x between a and b?\" checks.",
+  "«x a va b orasidami?» kabi tekshiruvlar uchun juda qulay.",
+  "Отлично подходит для проверок вида «x между a и b?»."
+ ],
+ [
+  "Truthy and falsy values",
+  "Rost va yolgʻon hisoblanadigan qiymatlar",
+  "Истинные и ложные значения"
+ ],
+ [
+  "In an `if`, every value counts as True or False: `0`, `\"\"`, `[]`, `{}` and `None` are **falsy**; almost everything else is **truthy**.",
+  "`if` ichida har bir qiymat True yoki False hisoblanadi: `0`, `\"\"`, `[]`, `{}` va `None` — **yolgʻon** (falsy); deyarli qolgan hammasi — **rost** (truthy).",
+  "В `if` любое значение считается True или False: `0`, `\"\"`, `[]`, `{}` и `None` — **ложные** (falsy); почти всё остальное — **истинные** (truthy)."
+ ],
+ [
+  "So `if items:` means \"if the list isn't empty\". Use `is None` when you specifically mean None.",
+  "Shunday qilib, `if items:` «agar roʻyxat boʻsh boʻlmasa» degani. Aynan None ni nazarda tutsangiz, `is None` dan foydalaning.",
+  "Поэтому `if items:` означает «если список не пустой». Используйте `is None`, когда имеете в виду именно None."
+ ],
+ [
+  "Short-circuit evaluation (and / or)",
+  "Qisqa tutashuvli hisoblash (and / or)",
+  "Ленивое вычисление (and / or)"
+ ],
+ [
+  "`and` and `or` stop as soon as the answer is known.",
+  "`and` va `or` javob maʼlum boʻlishi bilanoq toʻxtaydi.",
+  "`and` и `or` останавливаются, как только ответ известен."
+ ],
+ [
+  "If the left side of `and` is False, the right side is skipped. `or` returns the first truthy value — handy for defaults.",
+  "Agar `and` ning chap tomoni False boʻlsa, oʻng tomoni oʻtkazib yuboriladi. `or` birinchi rost qiymatni qaytaradi — standart qiymatlar uchun qulay.",
+  "Если левая часть `and` равна False, правая пропускается. `or` возвращает первое истинное значение — удобно для значений по умолчанию."
+ ],
+ [
+  "Computers store decimals in binary, and numbers like 0.1 can't be stored exactly, so tiny errors appear.",
+  "Kompyuterlar oʻnli kasrlarni ikkilik tizimda saqlaydi va 0.1 kabi sonlarni aniq saqlab boʻlmaydi, shuning uchun kichik xatolar paydo boʻladi.",
+  "Компьютеры хранят дробные числа в двоичном виде, и такие числа, как 0.1, нельзя сохранить точно, поэтому появляются крошечные ошибки."
+ ],
+ [
+  "Never compare floats with `==`; round them or use `math.isclose()`. For money, count in whole cents (ints).",
+  "Kasr sonlarni hech qachon `==` bilan solishtirmang; ularni yaxlitlang yoki `math.isclose()` dan foydalaning. Pul uchun butun tiyinlarda (int) hisoblang.",
+  "Никогда не сравнивайте дробные числа через `==`; округляйте их или используйте `math.isclose()`. Деньги считайте в целых копейках (int)."
+ ],
+ [
+  "Big numbers in Python",
+  "Python’da katta sonlar",
+  "Большие числа в Python"
+ ],
+ [
+  "Python's integers have no size limit — they grow as big as you need.",
+  "Python’ning butun sonlarida oʻlcham chegarasi yoʻq — ular kerakli darajada kattalashaveradi.",
+  "У целых чисел в Python нет ограничения размера — они растут настолько, насколько нужно."
+ ],
+ [
+  "There's no overflow with ints (unlike many languages). Floats do have limits, so keep exact maths in ints.",
+  "Int’larda toʻlib ketish (overflow) boʻlmaydi (koʻp tillardan farqli oʻlaroq). Kasr sonlarning chegarasi bor, shuning uchun aniq hisob-kitobni int’larda qiling.",
+  "Переполнения у int не бывает (в отличие от многих языков). У дробных чисел пределы есть, поэтому точные вычисления делайте в int."
+ ],
+ [
+  "Why changing one list changed another",
+  "Nega bitta roʻyxatni oʻzgartirish boshqasini ham oʻzgartirdi",
+  "Почему изменение одного списка изменило другой"
+ ],
+ [
+  "`b = a` doesn't copy a list: both names point to the **same** list.",
+  "`b = a` roʻyxatni nusxalamaydi: ikkala nom ham **bitta** roʻyxatga ishora qiladi.",
+  "`b = a` не копирует список: оба имени указывают на **один и тот же** список."
+ ],
+ [
+  "Use `.copy()`, `list(a)` or `a[:]` for a separate list. Numbers and strings don't have this problem because they can't be changed.",
+  "Alohida roʻyxat uchun `.copy()`, `list(a)` yoki `a[:]` dan foydalaning. Sonlar va satrlarda bu muammo yoʻq, chunki ularni oʻzgartirib boʻlmaydi.",
+  "Для отдельного списка используйте `.copy()`, `list(a)` или `a[:]`. У чисел и строк такой проблемы нет, потому что их нельзя изменить."
+ ],
+ [
+  "Shallow copy vs deep copy",
+  "Yuzaki nusxa va chuqur nusxa",
+  "Поверхностная и глубокая копия"
+ ],
+ [
+  "`.copy()` copies only the outer list; inner lists are still shared. **`copy.deepcopy()`** copies everything.",
+  "`.copy()` faqat tashqi roʻyxatni nusxalaydi; ichki roʻyxatlar hamon umumiy. **`copy.deepcopy()`** esa hammasini nusxalaydi.",
+  "`.copy()` копирует только внешний список; вложенные списки остаются общими. **`copy.deepcopy()`** копирует всё."
+ ],
+ [
+  "Use `deepcopy` for lists of lists (or dicts of lists) when you need a fully separate copy.",
+  "Toʻliq alohida nusxa kerak boʻlganda roʻyxatlar roʻyxati (yoki roʻyxatli lugʻatlar) uchun `deepcopy` dan foydalaning.",
+  "Используйте `deepcopy` для списков списков (или словарей со списками), когда нужна полностью независимая копия."
+ ],
+ [
+  "Nested functions and closures",
+  "Ichma-ich funksiyalar va closure’lar",
+  "Вложенные функции и замыкания"
+ ],
+ [
+  "A function can be defined inside another one, and it remembers the outer function's variables — that's a **closure**.",
+  "Funksiyani boshqa funksiya ichida eʼlon qilish mumkin va u tashqi funksiyaning oʻzgaruvchilarini eslab qoladi — bu **closure**.",
+  "Функцию можно объявить внутри другой, и она запоминает переменные внешней функции — это **замыкание**."
+ ],
+ [
+  "Closures are how decorators work, and a neat way to make small \"configured\" functions.",
+  "Dekoratorlar closure’lar yordamida ishlaydi; ular kichik «sozlangan» funksiyalar yaratishning qulay usuli hamdir.",
+  "На замыканиях работают декораторы; это также удобный способ создавать маленькие «настроенные» функции."
+ ],
+ [
+  "nonlocal",
+  "nonlocal",
+  "nonlocal"
+ ],
+ [
+  "**`nonlocal`** lets an inner function change a variable of the function around it (like `global`, but one level up).",
+  "**`nonlocal`** ichki funksiyaga uni oʻrab turgan funksiyaning oʻzgaruvchisini oʻzgartirishga imkon beradi (`global` kabi, lekin bir daraja yuqorida).",
+  "**`nonlocal`** позволяет внутренней функции изменять переменную окружающей функции (как `global`, но на уровень выше)."
+ ],
+ [
+  "Without `nonlocal`, `count += 1` would raise UnboundLocalError.",
+  "`nonlocal` boʻlmasa, `count += 1` UnboundLocalError beradi.",
+  "Без `nonlocal` `count += 1` вызовет UnboundLocalError."
+ ],
+ [
+  "**`match`** (Python 3.10+) compares a value against several patterns, like a `switch` in other languages.",
+  "**`match`** (Python 3.10+) qiymatni bir nechta namunalar bilan solishtiradi, boshqa tillardagi `switch` kabi.",
+  "**`match`** (Python 3.10+) сравнивает значение с несколькими шаблонами, как `switch` в других языках."
+ ],
+ [
+  "`case _` catches everything else, and `|` means \"or\". For simple cases `if/elif` works just as well.",
+  "`case _` qolgan hamma narsani ushlaydi, `|` esa «yoki» degani. Oddiy holatlar uchun `if/elif` ham xuddi shunday yaxshi ishlaydi.",
+  "`case _` ловит всё остальное, а `|` означает «или». Для простых случаев `if/elif` работает так же хорошо."
+ ],
+ [
+  "Type hints",
+  "Tur izohlari (type hints)",
+  "Аннотации типов"
+ ],
+ [
+  "**Type hints** note what types a function expects and returns. Python doesn't enforce them; they help you, your editor and readers.",
+  "**Tur izohlari** funksiya qanday turlarni kutishi va qaytarishini koʻrsatadi. Python ularni majburlamaydi; ular sizga, muharriringizga va oʻquvchilarga yordam beradi.",
+  "**Аннотации типов** указывают, какие типы функция ожидает и возвращает. Python их не проверяет; они помогают вам, вашему редактору и читателям."
+ ],
+ [
+  "They're optional. In short contest code people usually skip them.",
+  "Ular ixtiyoriy. Qisqa musobaqa kodida odatda ular yozilmaydi.",
+  "Они необязательны. В коротком олимпиадном коде их обычно не пишут."
+ ],
+ [
+  "__str__ (how an object prints)",
+  "__str__ (obyekt qanday chiqariladi)",
+  "__str__ (как печатается объект)"
+ ],
+ [
+  "Define **`__str__`** in a class to decide what `print()` shows for its objects.",
+  "Klassda **`__str__`** ni eʼlon qilib, `print()` uning obyektlari uchun nimani koʻrsatishini belgilang.",
+  "Определите **`__str__`** в классе, чтобы решить, что `print()` показывает для его объектов."
+ ],
+ [
+  "Without it you'd see something like `<__main__.Point object at 0x…>`.",
+  "Usiz `<__main__.Point object at 0x…>` kabi narsani koʻrasiz.",
+  "Без него вы увидите что-то вроде `<__main__.Point object at 0x…>`."
+ ],
+ [
+  "Class attributes vs instance attributes",
+  "Klass atributlari va obyekt atributlari",
+  "Атрибуты класса и атрибуты объекта"
+ ],
+ [
+  "A **class attribute** is shared by all objects; an **instance attribute** (`self.x`) belongs to one object.",
+  "**Klass atributi** barcha obyektlar uchun umumiy; **obyekt atributi** (`self.x`) esa bitta obyektga tegishli.",
+  "**Атрибут класса** общий для всех объектов; **атрибут объекта** (`self.x`) принадлежит одному объекту."
+ ],
+ [
+  "Careful with lists as class attributes: they're shared, so changing one changes it for every object.",
+  "Roʻyxatlarni klass atributi qilishda ehtiyot boʻling: ular umumiy, shuning uchun birini oʻzgartirish hamma obyekt uchun oʻzgartiradi.",
+  "Осторожно со списками в атрибутах класса: они общие, поэтому изменение одного меняет его для всех объектов."
+ ],
+ [
+  "**`super()`** calls the parent class's version of a method, usually in `__init__`.",
+  "**`super()`** metodning ota klassdagi versiyasini chaqiradi, odatda `__init__` ichida.",
+  "**`super()`** вызывает версию метода из родительского класса, обычно в `__init__`."
+ ],
+ [
+  "It saves repeating the parent's setup code in every child class.",
+  "Bu ota klassning sozlash kodini har bir voris klassda takrorlashdan qutqaradi.",
+  "Это избавляет от повторения кода настройки родителя в каждом дочернем классе."
+ ],
+ [
+  "Making your own error type",
+  "Oʻz xatolik turingizni qanday yaratish mumkin",
+  "Как создать свой тип ошибки"
+ ],
+ [
+  "Create an error type by making a class that inherits from `Exception`.",
+  "Xatolik turini yaratish uchun `Exception` dan meros oladigan klass yarating.",
+  "Чтобы создать тип ошибки, сделайте класс, наследующий от `Exception`."
+ ],
+ [
+  "Named errors make it clear what went wrong and let callers catch exactly that problem.",
+  "Nomlangan xatoliklar nima notoʻgʻri ketganini aniq koʻrsatadi va chaqiruvchilarga aynan shu muammoni ushlash imkonini beradi.",
+  "Именованные ошибки ясно показывают, что пошло не так, и позволяют вызывающему коду ловить именно эту проблему."
+ ],
+ [
+  "A **raw string** (`r\"...\"`) treats backslashes as normal characters.",
+  "**Xom satr** (`r\"...\"`) teskari qiya chiziqlarni oddiy belgi sifatida qabul qiladi.",
+  "**Сырая строка** (`r\"...\"`) считает обратную косую черту обычным символом."
+ ],
+ [
+  "Use raw strings for Windows paths and for regular expressions.",
+  "Xom satrlardan Windows yoʻllari va regulyar ifodalar uchun foydalaning.",
+  "Используйте сырые строки для путей Windows и регулярных выражений."
+ ],
+ [
+  "Time complexity (Big O)",
+  "Vaqt murakkabligi (Big O)",
+  "Временная сложность (Big O)"
+ ],
+ [
+  "**Big O** describes how the work grows as the input grows. O(n) means \"about one step per item\"; O(n²) means \"steps per item × items\".",
+  "**Big O** kiritish kattalashgani sari ish qanday oʻsishini tavsiflaydi. O(n) — «har bir element uchun taxminan bitta qadam»; O(n²) — «element boshiga qadamlar × elementlar».",
+  "**Big O** описывает, как растёт объём работы с ростом входных данных. O(n) означает «примерно один шаг на элемент»; O(n²) — «шагов на элемент × элементов»."
+ ],
+ [
+  "With n = 100 000, O(n²) is 10 billion steps — too slow — while O(n log n) (sorting) is fine. If you get Time limit exceeded, look for a nested loop you can replace with a set, a dictionary or sorting.",
+  "n = 100 000 boʻlganda O(n²) — 10 milliard qadam, bu juda sekin, O(n log n) (saralash) esa bemalol ishlaydi. Time limit exceeded olsangiz, toʻplam, lugʻat yoki saralash bilan almashtirish mumkin boʻlgan ichma-ich siklni qidiring.",
+  "При n = 100 000 O(n²) — это 10 миллиардов шагов, слишком медленно, а O(n log n) (сортировка) — нормально. Если получили Time limit exceeded, ищите вложенный цикл, который можно заменить множеством, словарём или сортировкой."
+ ],
+ [
+  "Stack vs queue",
+  "Stek va navbat",
+  "Стек и очередь"
+ ],
+ [
+  "A **stack** gives back the newest item first (last in, first out); a **queue** gives back the oldest first (first in, first out).",
+  "**Stek** eng yangi elementni birinchi qaytaradi (oxirgi kelgan birinchi ketadi); **navbat** esa eng eskisini birinchi qaytaradi (birinchi kelgan birinchi ketadi).",
+  "**Стек** отдаёт сначала самый новый элемент (последним пришёл — первым ушёл); **очередь** — самый старый (первым пришёл — первым ушёл)."
+ ],
+ [
+  "Undo buttons and bracket checking use stacks; waiting lines and breadth-first search use queues.",
+  "Bekor qilish tugmalari va qavslarni tekshirish steklardan, kutish navbatlari va kenglik boʻyicha qidiruv esa navbatlardan foydalanadi.",
+  "Кнопки «отменить» и проверка скобок используют стеки; очереди ожидания и поиск в ширину — очереди."
+ ],
+ [
+  "How to number items starting from 1",
+  "Elementlarni 1 dan boshlab qanday raqamlash mumkin",
+  "Как нумеровать элементы с 1"
+ ],
+ [
+  "**How to number items starting from 1**",
+  "**Elementlarni 1 dan boshlab qanday raqamlash mumkin**",
+  "**Как нумеровать элементы с 1**"
+ ],
+ [
+  "`enumerate(list, start=1)` counts from 1 instead of 0 — perfect for numbered lists people read.",
+  "`enumerate(list, start=1)` 0 dan emas, 1 dan sanaydi — odamlar oʻqiydigan raqamli roʻyxatlar uchun juda mos.",
+  "`enumerate(list, start=1)` считает с 1, а не с 0 — идеально для нумерованных списков, которые читают люди."
+ ],
+ [
+  "How to loop over two lists of different lengths",
+  "Uzunligi har xil ikki roʻyxatni qanday aylanib chiqish mumkin",
+  "Как пройти циклом по двум спискам разной длины"
+ ],
+ [
+  "**How to loop over two lists of different lengths**",
+  "**Uzunligi har xil ikki roʻyxatni qanday aylanib chiqish mumkin**",
+  "**Как пройти циклом по двум спискам разной длины**"
+ ],
+ [
+  "`zip()` stops when the shorter list ends; `zip_longest` keeps going and fills the missing values.",
+  "`zip()` qisqaroq roʻyxat tugaganda toʻxtaydi; `zip_longest` esa davom etadi va yetishmagan qiymatlarni toʻldiradi.",
+  "`zip()` останавливается, когда заканчивается более короткий список; `zip_longest` продолжает и заполняет недостающие значения."
+ ],
+ [
+  "**`if __name__ == \"__main__\":`** runs code only when the file is run directly, not when it's imported by another file.",
+  "**`if __name__ == \"__main__\":`** kodni faqat fayl toʻgʻridan-toʻgʻri ishga tushirilganda bajaradi, boshqa fayl uni import qilganda emas.",
+  "**`if __name__ == \"__main__\":`** выполняет код, только когда файл запущен напрямую, а не импортирован другим файлом."
+ ],
+ [
+  "It lets one file be both a program and a module others can import. In a short contest solution you don't need it.",
+  "Bu bitta faylni ham dastur, ham boshqalar import qila oladigan modul qilish imkonini beradi. Qisqa musobaqa yechimida bu kerak emas.",
+  "Так один файл может быть и программой, и модулем, который импортируют другие. В коротком олимпиадном решении это не нужно."
+ ],
+ [
+  "How to get the same random numbers every time",
+  "Har safar bir xil tasodifiy sonlarni qanday olish mumkin",
+  "Как получать одни и те же случайные числа каждый раз"
+ ],
+ [
+  "**How to get the same random numbers every time**",
+  "**Har safar bir xil tasodifiy sonlarni qanday olish mumkin**",
+  "**Как получать одни и те же случайные числа каждый раз**"
+ ],
+ [
+  "With the same seed, `random` produces the same sequence — useful for testing.",
+  "Bir xil seed bilan `random` bir xil ketma-ketlikni hosil qiladi — bu sinash uchun foydali.",
+  "С одним и тем же seed `random` выдаёт одну и ту же последовательность — это полезно для тестирования."
+ ],
+ [
+  "How to remove punctuation from text",
+  "Matndan tinish belgilarini qanday olib tashlash mumkin",
+  "Как убрать знаки препинания из текста"
+ ],
+ [
+  "**How to remove punctuation from text**",
+  "**Matndan tinish belgilarini qanday olib tashlash mumkin**",
+  "**Как убрать знаки препинания из текста**"
+ ],
+ [
+  "`string.punctuation` lists the usual symbols; keep every character that isn't one of them.",
+  "`string.punctuation` odatiy belgilarni sanab beradi; ularning birortasi boʻlmagan har bir belgini qoldiring.",
+  "`string.punctuation` перечисляет обычные знаки; оставьте каждый символ, который не входит в их число."
+ ],
+ [
+  "How to check if a list is sorted",
+  "Roʻyxat saralanganini qanday tekshirish mumkin",
+  "Как проверить, отсортирован ли список"
+ ],
+ [
+  "**How to check if a list is sorted**",
+  "**Roʻyxat saralanganini qanday tekshirish mumkin**",
+  "**Как проверить, отсортирован ли список**"
+ ],
+ [
+  "Comparing with `sorted()` is the simplest; comparing each neighbour pair is faster for long lists.",
+  "`sorted()` bilan solishtirish eng oddiy usul; uzun roʻyxatlar uchun har bir qoʻshni juftlikni solishtirish tezroq.",
+  "Сравнение с `sorted()` — самый простой способ; для длинных списков быстрее сравнить каждую пару соседей."
+ ],
+ [
+  "How to find where the biggest number is",
+  "Eng katta son qayerda turganini qanday topish mumkin",
+  "Как найти, где стоит самое большое число"
+ ],
+ [
+  "**How to find where the biggest number is**",
+  "**Eng katta son qayerda turganini qanday topish mumkin**",
+  "**Как найти, где стоит самое большое число**"
+ ],
+ [
+  "`max()` finds the value and `.index()` finds its first position.",
+  "`max()` qiymatni topadi, `.index()` esa uning birinchi oʻrnini.",
+  "`max()` находит значение, а `.index()` — его первую позицию."
+ ],
+ [
+  "How to compare texts alphabetically",
+  "Matnlarni alifbo boʻyicha qanday solishtirish mumkin",
+  "Как сравнивать тексты по алфавиту"
+ ],
+ [
+  "**How to compare texts alphabetically**",
+  "**Matnlarni alifbo boʻyicha qanday solishtirish mumkin**",
+  "**Как сравнивать тексты по алфавиту**"
+ ],
+ [
+  "Texts are compared letter by letter by their codes, and every capital letter comes before every small one. Compare lower-cased versions for a normal alphabetical order.",
+  "Matnlar harfma-harf kodlari boʻyicha solishtiriladi va har bir bosh harf har bir kichik harfdan oldin keladi. Oddiy alifbo tartibi uchun kichik harfga oʻtkazilgan variantlarini solishtiring.",
+  "Тексты сравниваются буква за буквой по кодам, и любая заглавная буква идёт раньше любой строчной. Для обычного алфавитного порядка сравнивайте версии в нижнем регистре."
+ ],
+ [
+  "% and // with negative numbers",
+  "Manfiy sonlar bilan % va //",
+  "% и // с отрицательными числами"
+ ],
+ [
+  "In Python, `//` always rounds **down** and `%` takes the sign of the divisor.",
+  "Python’da `//` doim **pastga** yaxlitlaydi, `%` esa boʻluvchining ishorasini oladi.",
+  "В Python `//` всегда округляет **вниз**, а `%` берёт знак делителя."
+ ],
+ [
+  "So `n % 2` is always 0 or 1 for any whole number — safe for even/odd checks even with negative numbers.",
+  "Shuning uchun istalgan butun son uchun `n % 2` doim 0 yoki 1 — manfiy sonlarda ham juft/toq tekshiruvi xavfsiz.",
+  "Поэтому `n % 2` для любого целого числа всегда 0 или 1 — проверка на чётность безопасна даже для отрицательных чисел."
+ ],
+ [
+  "How to make a simple class (bank account)",
+  "Oddiy klassni qanday yaratish mumkin (bank hisobi)",
+  "Как сделать простой класс (банковский счёт)"
+ ],
+ [
+  "**How to make a simple class (bank account)**",
+  "**Oddiy klassni qanday yaratish mumkin (bank hisobi)**",
+  "**Как сделать простой класс (банковский счёт)**"
+ ],
+ [
+  "`__init__` sets up the data, methods change it, and each object keeps its own balance.",
+  "`__init__` maʼlumotlarni tayyorlaydi, metodlar ularni oʻzgartiradi va har bir obyekt oʻz balansini saqlaydi.",
+  "`__init__` задаёт данные, методы их изменяют, а каждый объект хранит свой баланс."
  ]
 ];

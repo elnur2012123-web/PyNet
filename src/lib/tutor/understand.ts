@@ -51,6 +51,13 @@ const UZ_TERMS: [string[], string][] = [
   [["qoldiqsiz bo'lin"], "divisible"], [["raqamlar yig'indi", "raqamlari yig'indi"], "sum of digits"], [["teskari son", "sonni teskari"], "reverse number"],
   [["ikki son", "ikkita son"], "add two numbers"], [["standart qiymat"], "default value"], [["qayerdan boshla", "nimadan boshla", "boshlasam", "boshlay"], "where to start"],
   [["izohlar", "ko'p qatorli izoh"], "multiline comment"], [["kalit bor", "kalit mavjud"], "key exists"],
+  [["ekub"], "gcd"], [["ekuk"], "lcm"], [["ikkilik qidiruv", "binar qidiruv"], "binary search"], [["kabisa"], "leap year"], [["anagramma"], "anagram"],
+  [["matritsa"], "matrix"], [["ikki o'lchamli"], "2d grid"], [["transponir"], "transpose"], [["boshiga nol", "nollar"], "leading zeros"],
+  [["sanalar orasi", "kunlar soni", "necha kun"], "days between dates"], [["stek"], "stack"], [["navbat"], "queue"],
+  [["bitta qatorda if", "qisqa if", "ternar"], "ternary one line if"], [["piramida"], "pyramid"], [["shifr", "sezar"], "caesar cipher"],
+  [["chastota", "necha marta uchra"], "frequency count each"], [["yuqori", "pastki"], "case"], [["hafta kuni"], "weekday"], [["foiz"], "percentage"],
+  [["vergul bilan", "minglik"], "thousands separator"], [["vaqtini o'lcha", "qancha vaqt oladi"], "measure time"], [["ikkilik", "o'nlik"], "binary decimal"],
+  [["stek va navbat"], "stack vs queue"], [["nusxa", "nusxala"], "copy"], [["meros"], "inheritance super"],
   [["dasturlash", "dastur"], "programming"], [["kompyuter"], "computer"], [["matematika"], "math"], [["ishga kir", "ish top"], "job"],
 ];
 const RU_TERMS: [string[], string][] = [
@@ -82,7 +89,12 @@ const RU_TERMS: [string[], string][] = [
   [["корень"], "sqrt"], [["лямбд"], "lambda"], [["генератор списк", "списковое включение"], "list comprehension"], [["по значению"], "sort by value"],
   [["сумма цифр", "сумму цифр"], "sum of digits"], [["перевернуть число"], "reverse number"], [["два числа", "двух чисел"], "add two numbers"],
   [["по умолчанию"], "default value"], [["с чего начать"], "where to start"], [["многострочн"], "multiline comment"], [["ключ есть", "есть ли ключ"], "key exists"],
-  [["json"], "json"], [["csv"], "csv"], [["программир", "программ"], "programming"], [["математик"], "math"], [["найти работу", "устроиться"], "job"],
+  [["json"], "json"], [["csv"], "csv"],
+  [["нод"], "gcd"], [["нок"], "lcm"], [["бинарн", "двоичный поиск", "двоичного поиска"], "binary search"], [["високосн"], "leap year"], [["анаграмм"], "anagram"],
+  [["матриц"], "matrix"], [["двумерн"], "2d grid"], [["транспон"], "transpose"], [["ведущ", "нули"], "leading zeros"], [["стек"], "stack"], [["очеред"], "queue"],
+  [["тернарн", "в одну строку if"], "ternary one line if"], [["пирамид"], "pyramid"], [["шифр", "цезар"], "caesar cipher"], [["частот"], "frequency"],
+  [["несколько чисел", "числа в одной строке", "в одной строке"], "numbers on one line map int input split"], [["день недели"], "weekday"], [["процент"], "percentage"],
+  [["разделител", "запятыми"], "thousands separator"], [["замер", "сколько времени"], "measure time"], [["копи"], "copy"], [["глубок"], "deep copy"], [["программир", "программ"], "programming"], [["математик"], "math"], [["найти работу", "устроиться"], "job"],
 ];
 
 /** Whole-message intents, checked in order. The English text is what the engine already understands. */
@@ -103,6 +115,7 @@ const INTENTS: [RegExp, string][] = [
   [/^(ha|xo'p|mayli|albatta|да|давай|хорошо|ок|ага)\b[.!]*$/, "yes"],
   [/(ishlamayapti|ishlamadi|ishlamaydi|xato beryapti|xato chiqyapti|xatoni top|tuzat|не работает|не запускается|выдаёт ошибку|выдает ошибку|исправь|найди ошибку)/, "it doesn't work, fix it"],
   [/(tushuntir|izohla|izoh ber|nima qiladi|объясни|растолкуй|что делает)/, "explain"],
+  [/0[.,]1\s*\+\s*0[.,]2/, "why is 0.1 + 0.2 not 0.3 float precision"],
   [/(farqi|farq nima|solishtir|разница|отличие|отличается|сравни)/, "difference between"],
   [/(dastur\w* .*(chiq(aman|ish|ib|sam)|to'xtat)|выйти из|выход из программ)/, "exit program"],
   [/(so'z\w* .*sana|so'zlar soni|слов[а]? в предложени|количество слов)/, "count words"],
@@ -127,7 +140,10 @@ const toLatin = (s: string) => s.replace(/[а-яўқғҳ]/g, (ch) => CYR2LAT[ch]
 const UZ_CYR_ONLY = /[ўқғҳ]/;
 
 const hasLatinWords = (s: string) => /[a-z]{3,}/i.test(s.replace(/`[^`]*`/g, ""));
-const isEnglish = (s: string) => !/[а-яёўқғҳ]/i.test(s) && !/\b(nima|qanday|qilib|uchun|bilan|emas|kerak|menga|nega|tushun|salom|rahmat|raxmat|misol|mashq|qilaman|qiladi|haqida|qachon|yana|batafsil|ishlamay|sikl|funksiya|satr|xato|maslahat|soddaroq|tushuntir|yaxlitla|xona|gacha|aylantir|tekshir|topaman|chiqar|yozaman|sanay|olaman|beraman|ishlat|yasa|qanaqa|qaysi|nechta|bormi|mumkinmi|qilsam|boshla|o'rgan)\w*|[oOgG][ʻ'‘’]/i.test(s.replace(/```[\s\S]*?```|`[^`]*`|(["']).*?\1/g, " "));
+/** Uzbek word endings: two or more such words mean the message is Uzbek even without a known keyword. */
+const UZ_ENDINGS = /^[a-zʻʼ'‘’]{3,}(lar|lari|larni|ning|dagi|idagi|ni|ga|da|dan|lash|lish|ish|moq|yapti|aman|asiz|ingiz|imiz|mi)$/i;
+const looksUzbek = (s: string) => (s.toLowerCase().match(/[a-zʻʼ'‘’]+/g) ?? []).filter((w) => UZ_ENDINGS.test(w)).length >= 2;
+const isEnglish = (s: string) => !looksUzbek(s.replace(/```[\s\S]*?```|`[^`]*`/g, " ")) && !/[а-яёўқғҳ]/i.test(s) && !/\b(nima|qanday|qilib|uchun|bilan|emas|kerak|menga|nega|tushun|salom|rahmat|raxmat|misol|mashq|qilaman|qiladi|haqida|qachon|yana|batafsil|ishlamay|sikl|funksiya|satr|xato|maslahat|soddaroq|tushuntir|bitta|ikkita|uchta|qator|farq|orasida|navbat|stek\b|yaxlitla|xona|gacha|aylantir|tekshir|topaman|chiqar|yozaman|sanay|olaman|beraman|ishlat|yasa|qanaqa|qaysi|nechta|bormi|mumkinmi|qilsam|boshla|o'rgan)\w*|[oOgG][ʻ'‘’]/i.test(s.replace(/```[\s\S]*?```|`[^`]*`|(["']).*?\1/g, " "));
 
 /** Quiz answers typed in Cyrillic: А, Б, В, С… → A, B, C */
 const CYR_LETTER: Record<string, string> = { а: "A", б: "B", в: "B", с: "C", ц: "C", д: "D", е: "E" };
